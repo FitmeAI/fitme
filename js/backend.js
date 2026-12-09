@@ -43,7 +43,7 @@
       phone = $('#lgC').value + d; $('#lgSend').disabled = true; msg('Sending code…');
       const { error } = await sb.auth.signInWithOtp({ phone });
       $('#lgSend').disabled = false;
-      if (error) return msg(error.message || 'Could not send the code. Try again.');
+      if (error) return msg(/unsupported phone provider|phone.*disabled/i.test(error.message || '') ? 'SMS login is not switched on yet. Please try again later.' : (error.message || 'Could not send the code. Try again.'));
       msg(''); $('#lgTo').textContent = phone; $('#lgA').classList.add('hide'); $('#lgB').classList.remove('hide'); $('#lgO').focus(); timer();
     };
     $('#lgA').addEventListener('submit', e => { e.preventDefault(); send(); });
