@@ -24,8 +24,8 @@
   function showLogin() {
     const el = document.createElement('div');
     el.id = 'login'; el.className = 'ov';
-    el.innerHTML = `<div class="in2 stack" style="max-width:440px;padding-top:8vh">
-      <div class="logo" style="font-size:28px"><i style="width:44px;height:44px;border-radius:12px"></i>FitMe</div>
+    el.innerHTML = `<div class="in2 stack" style="max-width:440px;padding-top:3vh">
+      <div class="hero" style="background-image:url('https://images.unsplash.com/photo-1574680376345-b2995af0324f?w=900&q=70&auto=format&fit=crop');min-height:300px"><div class="logo" style="font-size:24px;position:absolute;top:18px;left:18px"><i style="width:36px;height:36px;border-radius:11px"></i>FitMe</div><span class="small" style="color:var(--lime);font-weight:800;letter-spacing:.08em">YOUR AI FITNESS COACH</span><h2>Train your body.<br>Elevate your spirit.</h2></div>
       <h1>Log in with your mobile number</h1><p class="muted">We’ll text you a 6-digit code. New here? The same step creates your account.</p>
       <form id="lgA" class="stack"><label class="f" for="lgN">Mobile number</label><div class="unit"><select class="in" id="lgC" style="flex:0 0 120px">${[['+971','UAE +971'],['+91','India +91'],['+966','KSA +966'],['+974','Qatar +974'],['+968','Oman +968'],['+965','Kuwait +965'],['+973','Bahrain +973'],['+44','UK +44'],['+1','US/CA +1']].map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select><input class="in" id="lgN" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="50 123 4567" required></div>
         <button class="btn block" id="lgSend">Send code</button></form>

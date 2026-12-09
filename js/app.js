@@ -339,6 +339,20 @@ let selMus = 'chest';
 let tab = location.hash.slice(1) || 'today', trainSeg = 'plan', selDay = new Date().getDay(), foodOff = 0, libQ = '', libP = 'all', obStep = 0, ob = null;
 const TABS = [['today','Today','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],['train','Train','M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12'],['form','AI form','M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M12 8v8M9 11h6'],['food','Food','M7 3v8a3 3 0 0 0 6 0V3M10 3v18M17 3c-2 2-2 7 0 9v9'],['live','Live','M15 10l5-3v10l-5-3zM3 7h12v10H3z'],['coach','Coach','M4 5h16v11H9l-5 4z']];
 const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+/* photos: free Unsplash images, loaded from images.unsplash.com */
+const PH = { strength:'1574680376345-b2995af0324f', legs:'1722925541142-5db2668ca492', arms:'1574680088814-c9e8a10d8a4d', muscle:'1554344728-77cf90d9ed26', back:'1641337221253-fdc7237f6b61', cardio:'1581889470536-467bdbe30cd0', yoga:'1544367567-0f2fcb009e0b', yoga2:'1599901860904-17e6ed7083a0', calm:'1506126613408-eca07ce68773', home:'1571019613454-1cb2f99b2d8b', push:'1714646442330-9068099f5521', box:'1591504771094-a1ca4de142d7', stretch:'1552196527-bffef41ef674', food1:'1546069901-ba9599a7e63c', food2:'1512621776951-a57141f2eefd', food3:'1490645935967-10de6ba17061' };
+const ph = (k, w = 800) => `https://images.unsplash.com/photo-${PH[k] || PH.strength}?w=${w}&q=70&auto=format&fit=crop`;
+const bgph = (k, w) => `background-image:url('${ph(k, w)}')`;
+function photoFor(d) {
+  if (!d) return 'strength';
+  if (d.kind === 'yoga') return 'yoga'; if (d.kind === 'rest') return 'calm'; if (d.kind === 'cardio') return 'cardio';
+  if (d.kind === 'class') return /box/.test(d.cls || '') ? 'box' : 'home';
+  const t = (d.title + ' ' + d.focus).toLowerCase();
+  if (S.profile && S.profile.where === 'b') return 'push';
+  if (/leg|lower|squat|glute/.test(t)) return 'legs'; if (/arm|bicep|tricep/.test(t)) return 'arms'; if (/back|pull/.test(t)) return 'back';
+  return /full/.test(t) ? 'muscle' : 'strength';
+}
+const PLAYI = '<i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></i>';
 function toast(t) { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2600); }
 function go(t) { tab = t; if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t); render(); scrollTo(0, 0); }
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== tab) { tab = h; render(); } });
@@ -348,7 +362,8 @@ function render() {
   if (!S.profile || tab === 'onboard') { app.innerHTML = renderOnboard(); $('#tabs').classList.add('hide'); bindOnboard(); return; }
   $('#tabs').classList.remove('hide');
   $('#tabs').innerHTML = TABS.map(([k, n, d]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}" aria-label="${n}">${icon(d)}${n}</button>`).join('');
-  const head = `<header class="top"><div class="logo"><i>${fig('star')}</i>FitMe</div><div class="sp"></div><button class="av" data-tab="devices" aria-label="Watches and bands" title="Watches and bands">${icon('M8 3h8l1 4H7zM7 17h10l-1 4H8zM6 7h12v10H6zM12 10v3l2 1')}</button><button class="av" data-tab="me" aria-label="Profile and progress">${esc((S.profile.name || 'Me')[0].toUpperCase())}</button></header>`;
+  const hr = new Date().getHours(), hi = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+  const head = `<header class="top"><button class="hello" data-tab="me" style="background:none;border:0;padding:0;text-align:left" aria-label="Profile and progress"><span class="pic">${esc((S.profile.name || 'M')[0].toUpperCase())}</span><span><small>${hi}</small><b>Hello, ${esc(S.profile.name || 'there')}</b></span></button><div class="sp"></div><button class="av" data-tab="devices" aria-label="Watches and bands" title="Watches and bands">${icon('M8 3h8l1 4H7zM7 17h10l-1 4H8zM6 7h12v10H6zM12 10v3l2 1')}</button><button class="av" data-tab="live" aria-label="Live coaching" title="Live coaching">${icon('M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4')}</button></header>`;
   const V = { today: vToday, train: vTrain, form: vForm, food: vFood, coach: vCoach, me: vMe, devices: vDevices, live: vLive }[tab] || vToday;
   app.innerHTML = head + V();
   after[tab]?.();
@@ -376,7 +391,7 @@ function renderOnboard() {
   const s = obStep, im = ob.units === 'imperial';
   const ft = ob.hcm ? Math.floor(ob.hcm / 30.48) : '', inch = ob.hcm ? Math.round((ob.hcm / 2.54) % 12) : '', lb = v => v ? Math.round(v * 2.2046) : '';
   let body = '';
-  if (s === 0) body = `<h1>Hi! Let’s build your plan.</h1><p class="muted">A few questions so your coach can personalise training, yoga and meals. Takes about two minutes.</p>
+  if (s === 0) body = `<div class="hero" style="${bgph('strength', 900)};min-height:260px;margin-bottom:18px"><span class="small" style="color:var(--lime);font-weight:800;letter-spacing:.08em">FITME AI COACH</span><h2>Train your body.<br>Elevate your spirit.</h2></div><h1>Hi! Let’s build your plan.</h1><p class="muted">A few questions so your coach can personalise training, yoga and meals. Takes about two minutes.</p>
     <label class="f" for="nm">Your first name</label><input class="in" id="nm" data-f="name" value="${esc(ob.name)}" autocomplete="given-name">
     <label class="f" for="ph">Mobile number</label><div class="unit"><select class="in" id="cc" data-f="cc" style="flex:0 0 110px">${[['+971','UAE +971'],['+91','India +91'],['+966','KSA +966'],['+974','Qatar +974'],['+968','Oman +968'],['+965','Kuwait +965'],['+973','Bahrain +973'],['+44','UK +44'],['+1','US/CA +1']].map(([v, n]) => `<option value="${v}" ${(ob.cc || '+971') === v ? 'selected' : ''}>${n}</option>`).join('')}</select><input class="in" id="ph" data-f="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="50 123 4567" value="${esc(ob.phone || '')}"></div>
     <label class="f" for="ag">Age</label><input class="in" id="ag" data-f="age" type="number" inputmode="numeric" min="13" max="95" value="${esc(ob.age)}">
@@ -480,39 +495,48 @@ function weekBars() {
   const now = new Date(), start = addDays(now, -((now.getDay() + 6) % 7));
   return Array.from({ length: 7 }, (_, i) => { const d = addDays(start, i), k = dkey(d); const m = S.logs.workouts.filter(w => w.d === k).reduce((a, w) => a + (w.min || 0), 0); return { l: DOW[d.getDay()][0], m }; });
 }
+function ringsSvg(vals) {
+  // vals: [[fraction, colour], ...] outer to inner
+  const sz = 132, c = sz / 2;
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" style="transform:rotate(-90deg)" aria-hidden="true">${vals.map(([f, col], i) => { const r = 56 - i * 17, C = 2 * Math.PI * r; return `<circle cx="${c}" cy="${c}" r="${r}" stroke="${col}" stroke-opacity=".18" stroke-width="12" fill="none"/><circle cx="${c}" cy="${c}" r="${r}" stroke="${col}" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.max(0.001, Math.min(1, f)))}" style="filter:drop-shadow(0 0 5px ${col})"/>`; }).join('')}</svg>`;
+}
 function vToday() {
   const p = S.profile, mt = metrics(p), today = new Date(), d = dayPlan(today), fl = flags(p, mt);
   const doneToday = S.logs.workouts.some(w => w.d === dkey(today));
-  const fm = dayMeals(today), eaten = (S.logs.food[dkey(today)]?.eaten || []), kc = fm.filter(x => eaten.includes(x.i)).reduce((a, x) => a + x.kcal, 0);
-  const wb = weekBars(), mx = Math.max(30, ...wb.map(b => b.m));
-  const hr = today.getHours(), hi = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
-  const rd = readiness(), kt = kcalTarget(mt, rd);
+  const fm = dayMeals(today), fl0 = S.logs.food[dkey(today)] || {}, eaten = (fl0.eaten || []), kc = fm.filter(x => eaten.includes(x.i)).reduce((a, x) => a + x.kcal, 0);
+  const wb = weekBars(), mx = Math.max(30, ...wb.map(b => b.m)), minsToday = S.logs.workouts.filter(w => w.d === dkey(today)).reduce((a, w) => a + (w.min || 0), 0);
+  const rd = readiness(), kt = kcalTarget(mt, rd), glasses = Math.ceil(mt.water / 0.25), wt = fl0.water || 0;
+  const goalMin = d.kind === 'rest' ? 20 : dayMinutes(d), steps = S.wear.days[dkey()]?.steps;
+  const ic = (d2, col) => `<span class="ic" style="color:${col};background:color-mix(in srgb,${col} 16%,#111)">${icon(d2)}</span>`;
   return `<section class="stack">
-    <div><p class="muted">${hi},</p><h1>${esc(p.name)}</h1></div>
+    <div class="hero" style="${bgph(photoFor(d), 900)}">
+      <div class="top2"><span class="glass">${DOW[today.getDay()]} · ${d.kind === 'rest' ? 'Recovery day' : 'Today’s workout'}</span>${doneToday ? '<span class="glass" style="background:var(--lime);color:var(--onLime)">Done ✓</span>' : ''}</div>
+      <h2>${esc(d.title)}</h2><p class="muted">${esc(d.focus)}</p>${d.adjusted ? `<p class="small" style="color:var(--lime)"><b>${esc(typeof d.adjusted === 'string' ? d.adjusted : 'Adjusted by your coach')}</b></p>` : ''}
+      <div class="meta">${d.kind !== 'rest' ? `<span>⏱ ${dayMinutes(d)} min</span>${d.items ? `<span>${d.items.length} exercise${d.items.length > 1 ? "s" : ""}</span>` : ''}<span>${esc(LEVELS[p.lvl].n)}</span>` : '<span>Walk · stretch · sleep</span>'}</div>
+      ${d.kind === 'rest' ? `<button class="play" data-flow="${d.flowSug}">Bedtime yoga ${PLAYI}</button>` : `<button class="play" id="startToday">Start workout ${PLAYI}</button>`}
+    </div>
     ${readyCard(rd, true)}
-    <div class="grid wide2">
-      <div class="card lime stack"><div class="row between"><span class="tag" style="background:#0d14081a">${DOW[today.getDay()]} · ${d.kind === 'rest' ? 'Recovery' : 'Today’s session'}</span>${doneToday ? '<span class="tag dark" style="background:#0d1408;color:var(--lime)">Done ✓</span>' : ''}</div>
-        <div class="row" style="flex-wrap:nowrap;align-items:flex-end"><div class="grow"><h2 style="font-size:30px">${esc(d.title)}</h2><p>${esc(d.focus)}</p>${d.adjusted ? `<p class="small"><b>${esc(typeof d.adjusted === 'string' ? d.adjusted : 'Adjusted by your coach')}</b></p>` : ''}</div><div style="width:110px;flex:none;color:#0d1408">${fig(d.kind === 'yoga' ? 'tree' : d.kind === 'cardio' || d.kind === 'class' ? 'run' : d.kind === 'rest' ? 'tree' : figKey(d.items?.[0]?.id, exById(d.items?.[0]?.id)?.p))}</div></div>
-        ${d.kind === 'rest' ? `<div class="row"><button class="btn dark" data-flow="${d.flowSug}">Bedtime yoga</button><button class="btn ghost" style="border-color:#0d140840;color:#0d1408" data-cls="mobility">Mobility reset</button></div>`
-          : `<div class="row"><button class="btn dark" id="startToday">Start · ${dayMinutes(d)} min</button><button class="btn ghost" style="border-color:#0d140840;color:#0d1408" data-tab="train">See exercises</button></div>`}
-      </div>
-      <div class="card stack"><div class="row between"><h3>This week</h3><span class="tag lime num">${streak()} day streak</span></div>
-        <div class="bars">${wb.map(b => `<div><i class="${b.m ? '' : 'z'}" style="height:${Math.max(4, b.m / mx * 100)}%"></i>${b.l}</div>`).join('')}</div>
-        <p class="small muted">Minutes trained per day. Goal: ${p.days} sessions.</p></div>
-    </div>
-    ${fl.length ? `<div class="card warn"><h3>${esc(fl[0][0])}</h3><p class="small">${esc(fl[0][1])}</p>${fl.length > 1 ? `<p class="small"><a href="#me" style="color:inherit">See ${fl.length - 1} more health note${fl.length > 2 ? 's' : ''}</a></p>` : ''}</div>` : ''}
-    <div class="grid g3">
-      <div class="card"><div class="muted small">BMI</div><div class="big num" style="font-size:34px">${mt.bmi}</div><span class="tag" style="background:${mt.cat[1]};color:#0d1408">${mt.cat[0]}</span></div>
-      <div class="card" role="button" data-tab="food" tabindex="0"><div class="muted small">Calories eaten</div><div class="big num" style="font-size:34px">${kc}</div><div class="small muted num">of ${kt} kcal</div><div class="bar" style="margin-top:8px"><i style="width:${Math.min(100, kc / kt * 100)}%"></i></div></div>
-      <div class="card"><div class="muted small">Protein goal</div><div class="big num" style="font-size:34px">${mt.protein}<span style="font-size:18px">g</span></div><div class="small muted">Water ${mt.water} L</div></div>
-    </div>
-    <div class="card stack"><div class="row between"><h3>Ask your coach</h3><button class="btn ghost sm" data-tab="coach">Open chat</button></div>
-      <div class="row">${['I feel tired today','Make today harder','My knee hurts','What should I eat after training?'].map(q => `<button class="chip" data-ask="${esc(q)}">${q}</button>`).join('')}</div></div>
+    <div class="card"><div class="row between"><h3>Today’s activity</h3><span class="tag num" style="background:var(--lime);color:var(--onLime)">🔥 ${streak()} day streak</span></div>
+      <div class="rings" style="margin-top:12px">${ringsSvg([[kc / kt, 'var(--orange)'], [minsToday / goalMin, 'var(--lime)'], [wt / glasses, 'var(--sky)']])}
+      <div class="lg"><div><i style="background:var(--orange)"></i><div><b>${kc}</b><span>of ${kt} kcal eaten</span></div></div><div><i style="background:var(--lime)"></i><div><b>${minsToday}</b><span>of ${goalMin} min trained</span></div></div><div><i style="background:var(--sky)"></i><div><b>${(wt * 0.25).toFixed(1)}</b><span>of ${mt.water} L water</span></div></div></div></div></div>
     <div class="grid g2">
-      <button class="card" style="text-align:left" data-tab="live"><h3>Live with a coach</h3><p class="small muted">Book group classes or a private 1:1 video session, and chat with your coach.</p></button>
-      <button class="card" style="text-align:left" data-tab="form"><h3>AI form check</h3><p class="small muted">Record a set and get rep counts and posture tips.</p></button>
-      <button class="card" style="text-align:left" data-gotrain="yoga"><h3>Yoga and breathing</h3><p class="small muted">${D.flows.length} guided flows plus box breathing.</p></button>
+      <div class="card stat">${ic('M12 3v18M5 8h14M7 21h10', 'var(--lime)')}<div class="muted small">BMI</div><div class="v">${mt.bmi}</div><span class="tag" style="background:${mt.cat[1]};color:#0a0a0a;align-self:flex-start">${mt.cat[0]}</span></div>
+      <div class="card stat" role="button" data-tab="food" tabindex="0">${ic('M12 2c3 4 6 7 6 11a6 6 0 0 1-12 0c0-2 1-4 3-6 0 2 1 3 2 3 0-3 1-6 1-8z', 'var(--orange)')}<div class="muted small">Calories left</div><div class="v">${Math.max(0, kt - kc)}<small> kcal</small></div><div class="bar"><i style="width:${Math.min(100, kc / kt * 100)}%;background:var(--orange)"></i></div></div>
+      <div class="card stat">${ic('M6 4h12v4a6 6 0 0 1-12 0zM12 14v7M8 21h8', 'var(--violet)')}<div class="muted small">Protein goal</div><div class="v">${mt.protein}<small> g</small></div></div>
+      <div class="card stat" role="button" data-tab="devices" tabindex="0">${ic('M4 20l4-8 4 4 4-10 4 6', 'var(--sky)')}<div class="muted small">Steps</div><div class="v">${isFinite(steps) ? Math.round(steps).toLocaleString() : '--'}</div><div class="small muted">${isFinite(steps) ? 'from your watch' : 'Connect a watch'}</div></div>
     </div>
+    <div class="card stack"><div class="row between"><h3>This week</h3><span class="small muted">${wb.filter(b => b.m).length} of ${p.days} sessions</span></div>
+      <div class="bars">${wb.map(b => `<div><i class="${b.m ? '' : 'z'}" style="height:${Math.max(4, b.m / mx * 100)}%"></i>${b.l}</div>`).join('')}</div></div>
+    ${fl.length ? `<div class="card warn"><h3>${esc(fl[0][0])}</h3><p class="small">${esc(fl[0][1])}</p>${fl.length > 1 ? `<p class="small"><a href="#me" style="color:inherit">See ${fl.length - 1} more health note${fl.length > 2 ? 's' : ''}</a></p>` : ''}</div>` : ''}
+    <div class="sectionh"><h3>Explore</h3><button data-gotrain="classes">See all</button></div>
+    <div class="tiles">
+      <button class="hero sm" style="${bgph('box', 500)};text-align:left;color:#fff" data-tab="live"><span class="top2"><span class="glass">● Live</span></span><h3>Train live with a coach</h3><span class="small muted">Classes and 1:1 video</span></button>
+      <button class="hero sm" style="${bgph('legs', 500)};text-align:left;color:#fff" data-tab="form"><span class="top2"><span class="glass">AI</span></span><h3>AI form check</h3><span class="small muted">Rep count and posture tips</span></button>
+      <button class="hero sm" style="${bgph('yoga2', 500)};text-align:left;color:#fff" data-gotrain="yoga"><h3>Yoga and breathing</h3><span class="small muted">${D.flows.length} guided flows</span></button>
+      <button class="hero sm" style="${bgph('back', 500)};text-align:left;color:#fff" data-gotrain="muscles"><h3>Train by muscle</h3><span class="small muted">Advanced programs</span></button>
+    </div>
+    <div class="card stack"><div class="row between"><div class="row" style="gap:10px"><span class="pic" style="width:40px;height:40px;border-radius:50%;background:var(--lime);display:grid;place-items:center;color:var(--onLime)">${icon('M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z')}</span><div><h3>AI coach</h3><span class="small muted">Ask anything, it adjusts your day</span></div></div><button class="btn sm" data-tab="coach">Open</button></div>
+      <div class="row">${['I feel tired today','Make today harder','My knee hurts','What should I eat after training?'].map(q => `<button class="chip" data-ask="${esc(q)}">${q}</button>`).join('')}</div></div>
   </section>`;
 }
 const after = {};
@@ -608,7 +632,8 @@ function vTrain() {
     const now = new Date(), start = addDays(now, -now.getDay());
     const sd = addDays(start, selDay), d = dayPlan(sd);
     body = `<div class="week">${Array.from({ length: 7 }, (_, i) => { const x = addDays(start, i), pl = buildPlan(S.profile)[i]; return `<button class="${i === selDay ? 'on' : ''}" data-day="${i}" aria-label="${DOW[i]}">${DOW[i]}<b>${x.getDate()}</b><span class="dot ${pl.kind === 'rest' ? 'r' : ''}"></span></button>`; }).join('')}</div>
-    <div class="card stack"><div class="row between"><div><h2>${esc(d.title)}</h2><p class="muted">${esc(d.focus)}${d.kind !== 'rest' ? ` · about ${dayMinutes(d)} min` : ''}</p></div>${d.kind !== 'rest' ? `<button class="btn" id="startSel">Start</button>` : ''}</div>
+    <div class="hero" style="${bgph(photoFor(d), 900)};min-height:240px"><div class="top2"><span class="glass">${DOW[selDay]} ${sd.getDate()}</span>${d.kind !== 'rest' ? `<span class="glass num">⏱ ${dayMinutes(d)} min</span>` : ''}</div><h2>${esc(d.title)}</h2><p class="muted">${esc(d.focus)}</p>${d.kind !== 'rest' ? `<button class="play" id="startSel" style="margin-top:14px">Start workout ${PLAYI}</button>` : ''}</div>
+    <div class="card stack">
       ${d.items ? `<div class="list">${d.items.map(it => { const e = exById(it.id); return `<button data-ex="${e.id}" style="background:none;border:0;border-top:1px solid var(--line);text-align:left;width:100%"><span class="thumb" style="color:var(--limeInk)">${fig(figKey(e.id, e.p))}</span><span class="grow"><b>${esc(e.n)}</b><br><span class="small muted">${esc(e.m)}${it.rpe ? ' · ' + esc(it.rpe) : ''}</span></span><span class="tag num">${rxText(it)}</span></button>`; }).join('')}</div>
         <p class="small muted">Includes a 5-minute warm-up and 4-minute cool-down. Rest ${d.items[0].rest}s between sets on the first exercise.</p>` : ''}
       ${d.kind === 'yoga' ? flowList(d.flow) : ''}${d.kind === 'class' ? classList(d.cls) : ''}${d.kind === 'rest' ? `<p>Recovery is when you get fitter. Walk, stretch and sleep ${S.profile.sleep < 7 ? 'a little more than your current ' + S.profile.sleep + ' hours' : 'well'}.</p><div class="row"><button class="btn ghost" data-flow="bedtime">Bedtime yoga</button><button class="btn ghost" data-cls="mobility">Mobility reset</button></div>` : ''}
@@ -829,13 +854,13 @@ function vFood() {
   const proteinGap = mt.protein - plan('p');
   const groceries = {}; for (let i = 0; i < 7; i++) dayMeals(addDays(new Date(), i)).forEach(x => x.m.ing.forEach(g => { groceries[g] = (groceries[g] || 0) + 1; }));
   return `<section class="stack"><div class="row between"><h1>Food</h1><div class="row"><button class="btn ghost sm" data-fo="-1" aria-label="Previous day">‹</button><b>${label}</b><button class="btn ghost sm" data-fo="1" aria-label="Next day">›</button></div></div>
-    <div class="grid wide2"><div class="card row" style="flex-wrap:nowrap;gap:18px"><div class="ring" style="width:150px;flex:none"><svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${R}" stroke="var(--card2)" stroke-width="14" fill="none"/><circle cx="75" cy="75" r="${R}" stroke="var(--lime)" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.min(1, kc / mt.kcal))}"/></svg><div class="c"><div class="num" style="font-size:30px;font-weight:900">${kc}</div><div class="small muted">of ${mt.kcal} kcal</div></div></div>
+    <div class="grid wide2"><div class="card row" style="flex-wrap:nowrap;gap:18px"><div class="ring" style="width:150px;flex:none"><svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${R}" stroke="#ff8a1f2e" stroke-width="14" fill="none"/><circle cx="75" cy="75" r="${R}" stroke="var(--orange)" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.min(1, kc / mt.kcal))}" style="filter:drop-shadow(0 0 6px var(--orange))"/></svg><div class="c"><div class="num" style="font-size:30px;font-weight:900">${kc}</div><div class="small muted">of ${mt.kcal} kcal</div></div></div>
       <div class="grow stack">${[['Protein', 'p', mt.protein, 'var(--lime)'], ['Carbs', 'c', mt.carbs, 'var(--sky)'], ['Fat', 'fat', mt.fat, 'var(--violet)']].map(([n, f, t, c]) => `<div><div class="row between small"><b>${n}</b><span class="num muted">${sum(f)} / ${t} g</span></div><div class="bar"><i style="width:${Math.min(100, sum(f) / t * 100)}%;background:${c}"></i></div></div>`).join('')}</div></div>
       <div class="card stack"><div class="row between"><h3>Water</h3><span class="num muted small">${r1(log.water * .25)} / ${mt.water} L</span></div><div class="water">${Array.from({ length: glasses }, (_, i) => `<button class="${i < log.water ? 'on' : ''}" data-w="${i + 1}" aria-label="${i + 1} glasses"></button>`).join('')}</div><p class="small muted">Each glass is 250 ml.</p></div></div>
     ${rd?.kcalAdj ? `<div class="card"><p class="small"><b>${rd.kcalAdj > 0 ? '+' : ''}${rd.kcalAdj} kcal</b> added to today’s target from your watch’s activity data.</p></div>` : ''}
     ${proteinGap > 15 ? `<div class="card warn"><p class="small">This day’s menu is about ${proteinGap} g short of your protein goal. Add a ${p.diet === 'vegan' ? 'soy protein smoothie or extra tofu' : p.allergies.includes('dairy') ? 'portion of eggs, tofu or lean meat' : 'whey shake, Greek yogurt or extra eggs'} to close the gap.</p></div>` : ''}
     <div class="grid meals">${ms.map(x => { const on = log.eaten.includes(x.i); return `<div class="card stack"><div class="row between"><span class="tag">${x.slot[0].toUpperCase() + x.slot.slice(1)}</span><span class="num small muted">${x.kcal} kcal</span></div>
-      <div class="row" style="flex-wrap:nowrap;align-items:flex-start"><button class="check ${on ? 'on' : ''}" data-eat="${x.i}" aria-pressed="${on}" aria-label="Mark as eaten">${on ? '✓' : ''}</button><div class="grow"><h3>${esc(x.m.n)}</h3><p class="small muted">${x.f !== 1 ? `Portion ×${x.f} · ` : ''}P ${x.p}g · C ${x.c}g · F ${x.fat}g</p></div></div>
+      <div class="row" style="flex-wrap:nowrap;align-items:flex-start"><button class="check ${on ? 'on' : ''}" data-eat="${x.i}" aria-pressed="${on}" aria-label="Mark as eaten">${on ? '✓' : ''}</button><span class="food-ph" style="${bgph({ breakfast: 'food3', lunch: 'food1', dinner: 'food2' }[x.slot] || 'food2', 200)}"></span><div class="grow"><h3>${esc(x.m.n)}</h3><p class="small muted">${x.f !== 1 ? `Portion ×${x.f} · ` : ''}P ${x.p}g · C ${x.c}g · F ${x.fat}g</p></div></div>
       <details><summary class="small">Ingredients</summary><ul class="steps small">${x.m.ing.map(g => `<li>${esc(g)}${x.f !== 1 ? ` <span class="muted">(×${x.f})</span>` : ''}</li>`).join('')}</ul></details>
       <button class="btn ghost sm" data-swap="${x.i}">Swap meal</button></div>`; }).join('')}</div>
     <details class="card"><summary>Grocery list for the next 7 days</summary><ul class="steps small" style="columns:2">${Object.entries(groceries).sort().map(([g, n]) => `<li>${esc(g)}${n > 1 ? ` <span class="muted">×${n}</span>` : ''}</li>`).join('')}</ul></details>
