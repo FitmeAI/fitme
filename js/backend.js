@@ -9,6 +9,13 @@
   }
   const sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, autoRefreshToken: true } });
   window.FITME_SB = sb;
+  if (!C.smsLogin) { // number-only sign-in, data stays on this device until SMS login is switched on
+    window.FITME_LOGOUT = () => { try { localStorage.removeItem('fitme.phone'); localStorage.removeItem('fitme.v1'); } catch (e) {} location.reload(); };
+    window.claude = { use: async () => null };
+    let has = false; try { has = !!localStorage.getItem('fitme.phone'); } catch (e) {}
+    if (!has) { const go = () => showLogin(true); document.body ? go() : document.addEventListener('DOMContentLoaded', go); }
+    return;
+  }
   let session = null;
   const ready = (async () => {
     const { data } = await sb.auth.getSession(); session = data.session;
@@ -21,36 +28,43 @@
   })();
 
   /* ---------- login screen ---------- */
-  function showLogin() {
+  function showLogin(quick) {
+    const CCS = [['+971','🇦🇪 +971'],['+91','🇮🇳 +91'],['+966','🇸🇦 +966'],['+974','🇶🇦 +974'],['+968','🇴🇲 +968'],['+965','🇰🇼 +965'],['+973','🇧🇭 +973'],['+44','🇬🇧 +44'],['+1','🇺🇸 +1']];
     const el = document.createElement('div');
-    el.id = 'login'; el.className = 'ov';
-    el.innerHTML = `<div class="in2 stack" style="max-width:440px;padding-top:3vh">
-      <div class="hero" style="background-image:url('https://images.unsplash.com/photo-1574680376345-b2995af0324f?w=900&q=70&auto=format&fit=crop');min-height:300px"><div class="logo" style="font-size:24px;position:absolute;top:18px;left:18px"><i style="width:36px;height:36px;border-radius:11px"></i>FitMe</div><span class="small" style="color:var(--lime);font-weight:800;letter-spacing:.08em">YOUR AI FITNESS COACH</span><h2>Train your body.<br>Elevate your spirit.</h2></div>
-      <h1>Log in with your mobile number</h1><p class="muted">We’ll text you a 6-digit code. New here? The same step creates your account.</p>
-      <form id="lgA" class="stack"><label class="f" for="lgN">Mobile number</label><div class="unit"><select class="in" id="lgC" style="flex:0 0 120px">${[['+971','UAE +971'],['+91','India +91'],['+966','KSA +966'],['+974','Qatar +974'],['+968','Oman +968'],['+965','Kuwait +965'],['+973','Bahrain +973'],['+44','UK +44'],['+1','US/CA +1']].map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select><input class="in" id="lgN" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="50 123 4567" required></div>
-        <button class="btn block" id="lgSend">Send code</button></form>
-      <form id="lgB" class="stack hide"><label class="f" for="lgO">Enter the 6-digit code sent to <span id="lgTo"></span></label><input class="in" id="lgO" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" style="font-size:28px;letter-spacing:.4em;text-align:center" required>
-        <button class="btn block">Verify and continue</button><button type="button" class="btn ghost block" id="lgBack">Use a different number</button><button type="button" class="btn ghost sm" id="lgRe" disabled>Resend code</button></form>
-      <p class="small" id="lgMsg" role="alert"></p>
-      <p class="small muted">By continuing you agree to receive a one-time SMS. Standard message rates may apply.</p></div>`;
+    el.id = 'login'; el.className = 'ov login';
+    el.innerHTML = `<div class="lg-bg" aria-hidden="true"></div><div class="lg-wrap">
+      <div class="lg-top"><div class="logo"><i></i>FitMe</div><span class="lg-pill">AI coach</span></div>
+      <div class="lg-head"><span class="lg-eyebrow">YOUR PERSONAL AI FITNESS COACH</span>
+        <h1>Train smarter.<br><em>Every single day.</em></h1>
+        <p>Personal plans for gym, yoga and boxing, a diet built around you, and live coaches when you want them.</p>
+        <div class="lg-feats"><span>🏋️ Gym</span><span>🧘 Yoga</span><span>🥊 Boxing</span><span>🥗 Diet</span><span>⌚ Watch sync</span></div></div>
+      <div class="lg-card">
+        <form id="lgA"><label class="lg-l" for="lgN">${quick ? 'Enter your mobile number to get started' : 'Log in with your mobile number'}</label>
+          <div class="lg-phone"><select id="lgC" aria-label="Country code">${CCS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select><input id="lgN" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="50 123 4567" required></div>
+          <button class="btn block lg-go" id="lgSend">${quick ? 'Get started' : 'Send code'} <span aria-hidden="true">→</span></button></form>
+        <form id="lgB" class="hide"><label class="lg-l" for="lgO">Enter the 6-digit code sent to <span id="lgTo"></span></label><input class="in lg-otp" id="lgO" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+          <button class="btn block lg-go">Verify and continue</button><div class="row between" style="margin-top:8px"><button type="button" class="btn ghost sm" id="lgBack">Change number</button><button type="button" class="btn ghost sm" id="lgRe" disabled>Resend code</button></div></form>
+        <p class="small" id="lgMsg" role="alert" style="color:var(--coral);margin:8px 0 0"></p>
+        <p class="lg-fine">${quick ? 'Your number is your FitMe ID. No password needed.' : 'We’ll text you a one-time code. Standard message rates may apply.'}</p></div></div>`;
     document.body.appendChild(el);
     const $ = s => el.querySelector(s), msg = t => { $('#lgMsg').textContent = t; };
     let phone = '', t = 0;
-    const timer = () => { let n = 60; $('#lgRe').disabled = true; clearInterval(t); t = setInterval(() => { n--; $('#lgRe').textContent = n > 0 ? `Resend code in ${n}s` : 'Resend code'; if (n <= 0) { clearInterval(t); $('#lgRe').disabled = false; } }, 1000); };
+    const read = () => { const d = $('#lgN').value.replace(/\D/g, '').replace(/^0+/, ''); return d.length < 7 || d.length > 12 ? null : d; };
+    const timer = () => { let n = 60; $('#lgRe').disabled = true; clearInterval(t); t = setInterval(() => { n--; $('#lgRe').textContent = n > 0 ? `Resend in ${n}s` : 'Resend code'; if (n <= 0) { clearInterval(t); $('#lgRe').disabled = false; } }, 1000); };
     const send = async () => {
-      const d = $('#lgN').value.replace(/\D/g, '').replace(/^0+/, '');
-      if (d.length < 7 || d.length > 12) return msg('Please enter a valid mobile number.');
-      phone = $('#lgC').value + d; $('#lgSend').disabled = true; msg('Sending code…');
+      const d = read(); if (!d) return msg('Please enter a valid mobile number.');
+      if (quick) { try { localStorage.setItem('fitme.phone', JSON.stringify({ cc: $('#lgC').value, d })); } catch (e) {} location.reload(); return; }
+      phone = $('#lgC').value + d; $('#lgSend').disabled = true; msg('');
       const { error } = await sb.auth.signInWithOtp({ phone });
       $('#lgSend').disabled = false;
       if (error) return msg(/unsupported phone provider|phone.*disabled/i.test(error.message || '') ? 'SMS login is not switched on yet. Please try again later.' : (error.message || 'Could not send the code. Try again.'));
-      msg(''); $('#lgTo').textContent = phone; $('#lgA').classList.add('hide'); $('#lgB').classList.remove('hide'); $('#lgO').focus(); timer();
+      $('#lgTo').textContent = phone; $('#lgA').classList.add('hide'); $('#lgB').classList.remove('hide'); $('#lgO').focus(); timer();
     };
     $('#lgA').addEventListener('submit', e => { e.preventDefault(); send(); });
     $('#lgRe').addEventListener('click', send);
     $('#lgBack').addEventListener('click', () => { $('#lgB').classList.add('hide'); $('#lgA').classList.remove('hide'); msg(''); });
     $('#lgB').addEventListener('submit', async e => {
-      e.preventDefault(); msg('Checking…');
+      e.preventDefault(); msg('');
       const { error } = await sb.auth.verifyOtp({ phone, token: $('#lgO').value.trim(), type: 'sms' });
       if (error) return msg(error.message || 'That code didn’t work. Check it and try again.');
       location.reload();

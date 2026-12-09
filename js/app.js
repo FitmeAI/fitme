@@ -390,7 +390,8 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-tab]
 /* ---------- onboarding ---------- */
 const OB = ['You','Body','Goal','Level','Where','Schedule','Health','Food','Plan'];
 function obInit() {
-  ob = S.profile ? JSON.parse(JSON.stringify(S.profile)) : { name: '', age: '', sex: '', hcm: '', wkg: '', target: '', units: 'metric', goal: '', lvl: 0, where: '', styles: [], days: 3, mins: 45, cond: [], parq: '', act: 1, sleep: 7, diet: 'any', allergies: [], meals: 4, cuisine: ['in'] };
+  let lp = {}; try { lp = JSON.parse(localStorage.getItem('fitme.phone') || '{}') || {}; } catch (e) {}
+  ob = S.profile ? JSON.parse(JSON.stringify(S.profile)) : { cc: lp.cc || '+971', phone: lp.d || '', name: '', age: '', sex: '', hcm: '', wkg: '', target: '', units: 'metric', goal: '', lvl: 0, where: '', styles: [], days: 3, mins: 45, cond: [], parq: '', act: 1, sleep: 7, diet: 'any', allergies: [], meals: 4, cuisine: ['in'] };
   obStep = 0;
 }
 const opt = (key, val, n, d, multi) => { const on = multi ? ob[key].includes(val) : ob[key] === val; return `<button class="opt ${on ? 'on' : ''}" data-k="${key}" data-v="${val}" data-m="${multi ? 1 : 0}" aria-pressed="${on}"><b>${n}</b>${d ? `<span>${d}</span>` : ''}</button>`; };
