@@ -55,6 +55,12 @@ function say(t) {
 
 /* ---------- stick figures ---------- */
 const P = {
+  guard:{h:[48,16],n:[49,26],p:[52,54],a:[[42,36],[44,22]],b:[[58,34],[57,21]],l:[[44,73],[36,92]],r:[[58,73],[66,92]]},
+  jab:{h:[50,16],n:[51,26],p:[52,54],a:[[44,36],[45,22]],b:[[66,24],[84,22]],l:[[44,73],[36,92]],r:[[58,73],[66,92]]},
+  cross:{h:[54,17],n:[54,27],p:[52,54],a:[[66,25],[86,23]],b:[[60,34],[60,21]],l:[[44,73],[36,92]],r:[[58,73],[64,92]]},
+  hook:{h:[50,16],n:[51,26],p:[52,54],a:[[43,36],[45,22]],b:[[68,26],[64,15]],l:[[44,73],[36,92]],r:[[58,73],[66,92]]},
+  upper:{h:[50,17],n:[51,27],p:[53,55],a:[[44,36],[45,23]],b:[[60,42],[62,27]],l:[[44,74],[36,92]],r:[[59,74],[66,92]]},
+  duck:{h:[55,32],n:[54,40],p:[52,62],a:[[50,46],[52,34]],b:[[62,46],[62,34]],l:[[42,76],[36,92]],r:[[62,76],[68,92]]},
   stand:{h:[50,14],n:[50,24],p:[50,54],a:[[40,38],[36,52]],b:[[60,38],[64,52]],l:[[46,73],[44,92]],r:[[54,73],[56,92]]},
   mountain:{h:[50,14],n:[50,24],p:[50,54],a:[[46,39],[45,54]],b:[[54,39],[55,54]],l:[[48,73],[48,92]],r:[[52,73],[52,92]]},
   squat:{h:[44,30],n:[46,38],p:[60,62],a:[[34,44],[22,44]],b:[[34,47],[22,47]],l:[[38,64],[42,92]],r:[[40,67],[46,92]]},
@@ -114,7 +120,7 @@ function fig(k, cls = '') {
 }
 const figKey = (id, p) => figFor[id] || figFor[p] || 'stand';
 const moveFig = name => { const n = name.toLowerCase();
-  return /plank|climb|push/.test(n) ? 'plank' : /squat|wall/.test(n) ? 'squat' : /lunge/.test(n) ? 'lunge' : /bridge/.test(n) ? 'bridge' : /jack/.test(n) ? 'star' :
+  return /duck|weave|slip|roll|defence/.test(n) ? 'duck' : /hook/.test(n) ? 'hook' : /upper/.test(n) ? 'upper' : /stance|footwork/.test(n) ? 'guard' : /jab|cross|punch|round|box|combo|counter|angle|inside|1-2/.test(n) ? 'jab' : /sprawl|burpee/.test(n) ? 'plank' : /plank|climb|push/.test(n) ? 'plank' : /squat|wall/.test(n) ? 'squat' : /lunge/.test(n) ? 'lunge' : /bridge/.test(n) ? 'bridge' : /jack/.test(n) ? 'star' :
     /cat|bird|thread/.test(n) ? 'table' : /child/.test(n) ? 'child' : /bug/.test(n) ? 'happy' : /circle|neck/.test(n) ? 'mountain' : /stretch|hamstring/.test(n) ? 'lowlunge' :
     /breath/.test(n) ? 'breathe' : /calf/.test(n) ? 'stand' : 'run'; };
 
@@ -219,6 +225,14 @@ function weekTemplate(p) {
   };
   let w = map[g][n].map(x => ({ ...x }));
   if (p.styles?.includes('yoga') && g !== 'flex' && n >= 4) w[w.length - 1] = Y(g === 'strength' ? 'hips' : 'power');
+  if (p.styles?.includes('boxing') && !p.cond.includes('preg')) {
+    const av = avoidSet(p, metrics(p)), hi = av.has('hi') || av.has('impact');
+    const bx = p.lvl === 1 || hi ? 'box_fund' : p.lvl === 2 ? (p.where === 'b' ? 'box_hiit' : 'box_bag') : (p.where === 'b' ? 'box_hiit' : 'box_fight');
+    let i = w.findIndex(x => x.kind === 'cardio'); if (i < 0) i = w.findIndex(x => x.kind === 'class' && x.cls !== 'mobility');
+    if (i < 0 && n >= 3) i = g === 'muscle' || g === 'strength' ? (n >= 5 ? n - 1 : -1) : n - 1;
+    if (i >= 0) w[i] = K(bx);
+    if (p.styles.includes('boxing') && (g === 'fat' || g === 'endure' || g === 'fit')) { const j = w.findIndex((x, k) => k !== i && x.kind === 'cardio'); if (j >= 0) w[j] = K(hi ? 'box_fund' : 'box_hiit'); }
+  }
   if (p.cond.includes('preg')) w = w.map(x => x.kind === 'cardio' ? K('lowimpact') : x);
   return w;
 }
@@ -299,6 +313,9 @@ function buildPlan(p) {
 function dayPlan(date) {
   const p = S.profile; if (!p) return null;
   let d = JSON.parse(JSON.stringify(buildPlan(p)[date.getDay()]));
+  if (!p.start) { p.start = dkey(); save(); }
+  const wk = Math.floor((date - new Date(p.start)) / 6048e5);
+  if (d.items && p.lvl > 1 && wk > 0 && wk % 6 === 5) { d.items.forEach(it => { it.sets = Math.max(2, it.sets - 1); if (it.rpe) it.rpe = 'Deload: RPE 6, smooth and fast'; }); d.adjusted = 'Deload week: lighter so you recover and come back stronger'; }
   const mode = S.mode[dkey(date)];
   if (mode === 'recovery' && d.kind !== 'rest') d = { kind: 'class', title: 'Recovery: Mobility reset', focus: 'Adjusted by your coach', cls: 'mobility', adjusted: true };
   else if (mode === 'lighter' && d.items) { d.items.forEach(it => { it.sets = Math.max(1, it.sets - 1); }); d.adjusted = 'Lighter: one set fewer per exercise'; }
@@ -405,7 +422,7 @@ function renderOnboard() {
   if (s === 2) body = `<h1>What’s your main goal?</h1><p class="muted">Pick the one that matters most right now.</p><div class="opts" style="margin-top:16px">${Object.entries(GOALS).map(([k, g]) => opt('goal', k, g.n, g.d)).join('')}</div>`;
   if (s === 3) body = `<h1>Your training experience</h1><p class="muted">Be honest; we’ll progress you quickly if it’s too easy.</p><div class="opts" style="margin-top:16px">${[1,2,3].map(l => opt('lvl', l, LEVELS[l].n, LEVELS[l].d)).join('')}</div>`;
   if (s === 4) body = `<h1>Where will you train?</h1><div class="opts" style="margin-top:16px">${Object.entries(WHERE).map(([k, w]) => opt('where', k, w.n, w.d)).join('')}</div>
-    <label class="f">What do you enjoy? (pick any)</label>${chips('styles', [['weights','Weights'],['yoga','Yoga'],['hiit','HIIT'],['cardio','Cardio'],['classes','Follow-along classes']], true)}`;
+    <label class="f">What do you enjoy? (pick any)</label>${chips('styles', [['weights','Weights'],['yoga','Yoga'],['hiit','HIIT'],['cardio','Cardio'],['boxing','Boxing'],['classes','Follow-along classes']], true)}`;
   if (s === 5) body = `<h1>Your weekly schedule</h1><label class="f">Days per week</label>${chips('days', [2,3,4,5,6].map(n => [n, n + ' days']))}
     <label class="f">Minutes per session</label>${chips('mins', [20,30,45,60,90].map(n => [n, n + ' min']))}
     <label class="f">Daily activity outside workouts</label><div class="opts">${ACT.map((a, i) => opt('act', i, a[0], a[1])).join('')}</div>`;
@@ -626,7 +643,7 @@ after.devices = () => {
 
 /* ---------- Train ---------- */
 function vTrain() {
-  const segs = [['plan','My plan'],['muscles','By muscle'],['yoga','Yoga'],['classes','Classes'],['library','Exercise library']];
+  const segs = [['plan','My plan'],['muscles','By muscle'],['boxing','Boxing'],['yoga','Yoga'],['classes','Classes'],['library','Exercise library']];
   let body = '';
   if (trainSeg === 'plan') {
     const now = new Date(), start = addDays(now, -now.getDay());
@@ -656,13 +673,24 @@ function vTrain() {
   }
   if (trainSeg === 'yoga') {
     const av = avoidSet(S.profile, metrics(S.profile));
-    body = `<div class="grid g2">${D.flows.map(f => { const min = Math.round(f.seq.reduce((a, x) => a + x[1], 0) / 60); return `<div class="card stack"><div class="row between"><span class="tag">${f.lvl}</span><span class="tag num">${min} min</span></div><div class="row" style="flex-wrap:nowrap"><div class="grow"><h3>${f.n}</h3><p class="small muted">${f.mood} · ${f.seq.length} poses</p></div><span class="thumb" style="color:var(--limeInk)">${fig(figFor[f.seq[2][0]])}</span></div><button class="btn sm" data-flow="${f.id}">Start flow</button></div>`; }).join('')}</div>
+    body = `<div class="grid g2">${D.flows.map(f => { const min = Math.round(f.seq.reduce((a, x) => a + x[1], 0) / 60); return `<div class="card stack"><div class="cph" style="${bgph({ morning: 'yoga', desk: 'stretch', lowback: 'yoga2', hips: 'yoga2', power: 'yoga', bedtime: 'calm' }[f.id] || 'yoga', 600)}"></div><div class="row between"><span class="tag">${f.lvl}</span><span class="tag num">${min} min</span></div><div class="row" style="flex-wrap:nowrap"><div class="grow"><h3>${f.n}</h3><p class="small muted">${f.mood} · ${f.seq.length} poses</p></div><span class="thumb" style="color:var(--limeInk)">${fig(figFor[f.seq[2][0]])}</span></div><button class="btn sm" data-flow="${f.id}">Start flow</button></div>`; }).join('')}</div>
     <div class="card stack"><h3>Box breathing</h3><p class="small muted">Breathe in 4, hold 4, out 4, hold 4. Calms your heart rate before bed or a heavy lift.</p><div style="display:grid;place-items:center;height:200px"><div id="breath" style="width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,var(--lime),color-mix(in srgb,var(--lime) 30%,transparent));display:grid;place-items:center;font-weight:800;color:#0d1408;transform:scale(.6);transition:transform 4s ease-in-out">Ready</div></div><button class="btn ghost" id="breathBtn">Start breathing</button></div>
     <h3>Pose guide</h3><div class="grid g2">${D.yoga.map(y => `<details class="card"><summary><span class="row" style="flex-wrap:nowrap;display:inline-flex"><span class="thumb" style="color:var(--limeInk)">${fig(figFor[y.id])}</span><span><b>${y.n}</b><br><span class="small muted">${y.sk}</span></span></span></summary><ol class="steps">${y.steps.map(s => `<li>${s}</li>`).join('')}</ol><p class="small"><b>Benefit:</b> ${y.benefit}</p>${y.avoid.some(a => av.has(a) || S.profile.cond.includes(a)) ? '<p class="small" style="color:var(--coral)"><b>Take care:</b> modify or skip this one given your health answers.</p>' : ''}</details>`).join('')}</div>`;
   }
+  if (trainSeg === 'boxing') {
+    const av = avoidSet(S.profile, metrics(S.profile)), bxs = D.classes.filter(c => c.box);
+    body = `<div class="hero" style="${bgph('box', 900)};min-height:230px"><div class="top2"><span class="glass">Boxing</span><span class="glass">${bxs.length} programs</span></div><h2>Box like a fighter</h2><p class="muted">Technique, bag rounds and fight conditioning with a voice coach calling your combos.</p></div>
+    <div class="card"><h3>Punch numbers</h3><p class="small muted">Your coach calls combos by number. Learn these and you can follow any round.</p>
+      <div class="pnum">${D.boxTech.filter(t => t.num).map(t => `<button data-bt="${t.id}"><b>${t.num}</b><span>${t.n}</span></button>`).join('')}</div></div>
+    <div class="sectionh"><h3>Programs</h3><span class="small muted">Voice combo caller: turn on Voice in the player</span></div>
+    <div class="grid meals">${bxs.map(c => { const bad = c.hi && (av.has('hi') || av.has('impact')); return `<div class="card stack"><div class="cph" style="${bgph(c.id === 'box_hiit' ? 'home' : c.id === 'box_fund' ? 'box' : 'muscle', 600)}"></div><div class="row between"><span class="tag lime">${c.lvl}</span><span class="tag num">${c.min} min</span></div><h3>${c.n}</h3><p class="small muted">${esc(c.gear)} · ${c.block.filter(x => /^Round/.test(x[0])).length ? c.block.filter(x => /^Round/.test(x[0])).length + ' rounds' : c.rounds + ' circuits of ' + c.block.length + ' moves'}</p>${bad ? '<p class="small" style="color:var(--coral)">High intensity: not advised with your health answers. Start with Boxing fundamentals.</p>' : ''}<button class="btn sm ${bad ? 'ghost' : ''}" data-cls="${c.id}">Start</button></div>`; }).join('')}</div>
+    <div class="sectionh"><h3>Technique guide</h3></div>
+    <div class="grid meals">${D.boxTech.map(t => `<details class="card" id="bt_${t.id}"><summary><span class="row" style="flex-wrap:nowrap;display:inline-flex"><span class="thumb" style="color:var(--limeInk)">${fig(t.fig)}</span><span><b>${t.num ? t.num + ' · ' : ''}${t.n}</b><br><span class="small muted">${esc(t.cue)}</span></span></span></summary><ol class="steps">${t.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="small" style="color:var(--coral)"><b>Avoid:</b> ${esc(t.mistake)}</p></details>`).join('')}</div>
+    <div class="card"><h3>Gear and safety</h3><ul class="steps small">${D.boxSafety.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${S.profile.cond.includes('shoulder') ? '<p class="small" style="color:var(--coral)">You noted a shoulder issue: keep punches at 60% power, skip hooks if they hurt, and stop on any sharp pain.</p>' : ''}</div>`;
+  }
   if (trainSeg === 'classes') {
     const av = avoidSet(S.profile, metrics(S.profile));
-    body = `<div class="card row between"><div class="grow"><h3>Want a real coach?</h3><p class="small muted">Join live video classes or book a private 1:1.</p></div><button class="btn sm" data-tab="live">See live sessions</button></div><p class="muted">Follow-along sessions led by your coach, with timers and voice cues. Turn on voice in the player.</p><div class="grid g2">${D.classes.map(c => { const bad = c.hi && (av.has('hi') || av.has('impact')); return `<div class="card stack"><div class="row between"><span class="tag lime">${c.tag}</span><span class="tag num">${c.min} min</span></div><div class="row" style="flex-wrap:nowrap"><div class="grow"><h3>${c.n}</h3><p class="small muted">${c.lvl} · ${c.rounds} round${c.rounds > 1 ? 's' : ''} of ${c.block.length} moves</p></div><span class="thumb" style="color:var(--limeInk)">${fig(moveFig(c.block[0][0]))}</span></div>${bad ? '<p class="small" style="color:var(--coral)">High-impact: not in your plan for safety. Try Low-impact cardio instead.</p>' : ''}<button class="btn sm ${bad ? 'ghost' : ''}" data-cls="${c.id}">Join class</button></div>`; }).join('')}</div>`;
+    body = `<div class="card row between"><div class="grow"><h3>Want a real coach?</h3><p class="small muted">Join live video classes or book a private 1:1.</p></div><button class="btn sm" data-tab="live">See live sessions</button></div><p class="muted">Follow-along sessions led by your coach, with timers and voice cues. Turn on voice in the player.</p><div class="grid g2">${D.classes.map(c => { const bad = c.hi && (av.has('hi') || av.has('impact')); return `<div class="card stack"><div class="cph" style="${bgph({ Cardio: 'cardio', Core: 'push', Recovery: 'stretch', Strength: 'home', Boxing: 'box' }[c.tag] || 'home', 600)}"></div><div class="row between"><span class="tag lime">${c.tag}</span><span class="tag num">${c.min} min</span></div><div class="row" style="flex-wrap:nowrap"><div class="grow"><h3>${c.n}</h3><p class="small muted">${c.lvl} · ${c.rounds} round${c.rounds > 1 ? 's' : ''} of ${c.block.length} moves</p></div><span class="thumb" style="color:var(--limeInk)">${fig(moveFig(c.block[0][0]))}</span></div>${bad ? '<p class="small" style="color:var(--coral)">High-impact: not in your plan for safety. Try Low-impact cardio instead.</p>' : ''}<button class="btn sm ${bad ? 'ghost' : ''}" data-cls="${c.id}">Join class</button></div>`; }).join('')}</div>`;
   }
   if (trainSeg === 'library') {
     const pats = [['all','All'],['squat','Squat'],['hinge','Hinge'],['lunge','Lunge'],['hpush','Push'],['vpush','Press'],['hpull','Row'],['vpull','Pull-down'],['bi','Biceps'],['tri','Triceps'],['core','Core'],['cardio','Cardio']];
@@ -681,11 +709,12 @@ function bodyMap(sel) {
   return `<svg class="bodymap" viewBox="0 0 250 245" role="group" aria-label="Body map">${sil(0)}${sil(130)}${front}${back}</svg>`;
 }
 function flowList(id) { const f = D.flows.find(f => f.id === id); return `<div class="list">${f.seq.map(([pid, s]) => { const y = D.yoga.find(y => y.id === pid); return `<div><span class="thumb" style="color:var(--limeInk)">${fig(figFor[pid])}</span><span class="grow"><b>${y.n}</b><br><span class="small muted">${y.sk}</span></span><span class="tag num">${s}s</span></div>`; }).join('')}</div><button class="btn block" data-flow="${id}">Start flow</button>`; }
-function classList(id) { const c = D.classes.find(c => c.id === id); return `<div class="list">${c.block.map(([n, s]) => `<div><span class="thumb" style="color:var(--limeInk)">${fig(moveFig(n))}</span><b class="grow">${n}</b><span class="tag num">${s}s</span></div>`).join('')}</div><p class="small muted">${c.rounds} round${c.rounds > 1 ? 's' : ''}, ${c.rest}s rest between moves.</p>`; }
+function classList(id) { const c = D.classes.find(c => c.id === id); return `<div class="list">${c.block.map(([n, s]) => `<div><span class="thumb" style="color:var(--limeInk)">${fig(moveFig(n))}</span><b class="grow">${n}</b><span class="tag num">${s}s</span></div>`).join('')}</div><p class="small muted">${c.box ? `${esc(c.gear)}. Rest is shown after each round.` : `${c.rounds} round${c.rounds > 1 ? 's' : ''}, ${c.rest}s rest between moves.`}</p>`; }
 after.train = () => {
   bindCommon();
   document.querySelectorAll('[data-seg]').forEach(b => b.addEventListener('click', () => { trainSeg = b.dataset.seg; render(); }));
   document.querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => { selDay = +b.dataset.day; render(); }));
+  document.querySelectorAll('[data-bt]').forEach(b => b.addEventListener('click', () => { const d2 = $('#bt_' + b.dataset.bt); if (d2) { d2.open = true; d2.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }));
   $('#startSel')?.addEventListener('click', () => { const now = new Date(); startDay(dayPlan(addDays(now, selDay - now.getDay()))); });
   document.querySelectorAll('[data-mus]').forEach(b => { b.addEventListener('click', () => { selMus = b.dataset.mus; render(); }); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selMus = b.dataset.mus; render(); } }); });
   $('#startMus')?.addEventListener('click', () => { const w = muscleWorkout([selMus], S.profile); if (w.items.length) startDay(w); });
@@ -732,7 +761,16 @@ function stepsForDay(d) {
   return st;
 }
 function flowSteps(id) { const f = D.flows.find(f => f.id === id); return f.seq.map(([pid, s], i) => { const y = D.yoga.find(y => y.id === pid); return { type: 'time', name: y.n, sub: y.sk, sec: s, fig: figFor[pid], group: `Pose ${i + 1} of ${f.seq.length}`, tips: y.steps }; }); }
-function classSteps(id) { const c = D.classes.find(c => c.id === id), st = []; for (let r = 1; r <= c.rounds; r++) c.block.forEach(([n, s], i) => { st.push({ type: 'time', name: n, sec: s, fig: moveFig(n), group: `Round ${r} of ${c.rounds}` }); if (c.rest && !(r === c.rounds && i === c.block.length - 1)) st.push({ type: 'rest', name: 'Rest, next: ' + (c.block[i + 1] || c.block[0])[0], sec: c.rest, fig: 'breathe', group: 'Rest' }); }); return st; }
+function classSteps(id) {
+  const c = D.classes.find(c => c.id === id), st = [];
+  for (let r = 1; r <= c.rounds; r++) c.block.forEach((x, i) => {
+    const [n, sec, rst, calls, tip] = x, last = r === c.rounds && i === c.block.length - 1;
+    st.push({ type: 'time', name: n, sec, fig: moveFig(n), group: c.rounds > 1 ? `Round ${r} of ${c.rounds}` : c.box ? 'Boxing' : c.tag, calls: calls || null, tips: tip ? [tip] : null });
+    const rs = rst ?? c.rest;
+    if (rs && !last) st.push({ type: 'rest', name: 'Rest, next: ' + (c.block[i + 1] || c.block[0])[0], sec: rs, fig: 'breathe', group: 'Rest' });
+  });
+  return st;
+}
 function startDay(d) { if (!d || d.kind === 'rest') return; openPlayer(d.title, stepsForDay(d)); }
 function startFlow(id) { openPlayer(D.flows.find(f => f.id === id).n, flowSteps(id)); }
 function startClass(id) { openPlayer(D.classes.find(c => c.id === id).n, classSteps(id)); }
@@ -752,11 +790,11 @@ function plStep(i) {
     <div class="bar"><i style="width:${pct}%"></i></div>
     <div class="row between small muted"><span>${esc(s.group)}</span><span class="num">${PL.i + 1} / ${PL.steps.length}</span></div>
     <div class="stage" style="color:${s.type === 'rest' ? 'var(--sky)' : 'var(--limeInk)'}">${fig(s.fig, 'fig')}</div>
-    <div style="text-align:center"><h1>${esc(s.name)}</h1>${s.sub ? `<p class="muted">${esc(s.sub)}</p>` : ''}${s.set ? `<p class="muted">Set ${s.set} of ${s.sets}${s.rpe ? ' · ' + esc(s.rpe) : ''}</p>` : ''}</div>
+    <div style="text-align:center"><h1>${esc(s.name)}</h1>${s.sub ? `<p class="muted">${esc(s.sub)}</p>` : ''}${s.set ? `<p class="muted">Set ${s.set} of ${s.sets}${s.rpe ? ' · ' + esc(s.rpe) : ''}</p>` : ''}${s.type === 'reps' && s.set === 1 && s.ex && overloadHint(s.ex.id, s.reps) ? `<p class="small" style="color:var(--lime)"><b>Coach:</b> ${esc(overloadHint(s.ex.id, s.reps))}</p>` : ''}</div>
     ${s.type === 'reps' ? `<div class="timer">${esc(s.reps)}<span style="font-size:24px"> reps</span></div>
       <div class="grid g2"><div><label class="f" for="lr">Reps done</label><input class="in" id="lr" type="number" inputmode="numeric" value="${parseInt(s.reps) || ''}"></div>${S.profile.where !== 'b' ? `<div><label class="f" for="lw">Weight (${S.profile.units === 'imperial' ? 'lb' : 'kg'})</label><input class="in" id="lw" type="number" inputmode="decimal" value="${esc(lastWeight(s.ex.id))}"></div>` : ''}</div>
       <button class="btn block" id="plDone">Set done</button>`
-      : `<div class="timer" id="plT">${mmss(s.sec)}</div><div class="row" style="justify-content:center"><button class="btn ghost" id="plP">Pause</button>${s.type === 'rest' ? '<button class="btn ghost" id="plAdd">+15s</button>' : ''}<button class="btn" id="plSkip">${s.type === 'rest' ? 'Skip rest' : 'Next'}</button></div>`}
+      : `${s.calls ? `<div id="plCall" class="call">${esc(s.calls[0])}</div>` : ''}<div class="timer" id="plT">${mmss(s.sec)}</div><div class="row" style="justify-content:center"><button class="btn ghost" id="plP">Pause</button>${s.type === 'rest' ? '<button class="btn ghost" id="plAdd">+15s</button>' : ''}<button class="btn" id="plSkip">${s.type === 'rest' ? 'Skip rest' : 'Next'}</button></div>`}
     <div class="row between"><button class="btn ghost sm" id="plPrev" ${PL.i ? '' : 'disabled'}>Previous</button>${nxt ? `<span class="small muted">Next: ${esc(nxt.name)}</span>` : '<span class="small muted">Last one!</span>'}</div>
     ${s.ex ? `<details class="card"><summary>How to do it</summary><ol class="steps">${s.ex.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="small"><b>Cues:</b> ${s.ex.cues.map(esc).join(' · ')}</p>${s.ex.track ? `<button class="btn ghost sm" data-form2="${s.ex.track}">AI form check for this move</button>` : ''}</details>` : ''}
     ${s.tips ? `<div class="card"><ol class="steps">${s.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>` : ''}
@@ -770,11 +808,12 @@ function plStep(i) {
     $('#plDone').onclick = () => { PL.log.push({ ex: s.ex.id, reps: +$('#lr').value || 0, kg: $('#lw') ? toKg(+$('#lw').value || 0) : 0 }); plStep(PL.i + 1); };
   } else {
     say(s.type === 'rest' ? `Rest. ${s.sec} seconds.` : `${s.name}. ${s.sec} seconds. Go!`);
-    PL.end = Date.now() + s.sec * 1000; PL.paused = false; let warned = false;
+    PL.end = Date.now() + s.sec * 1000; PL.paused = false; PL.ci = -1; let warned = false;
     PL.tick = setInterval(() => {
       if (PL.paused) return;
       const left = (PL.end - Date.now()) / 1000; const el = $('#plT'); if (!el) { clearInterval(PL.tick); return; }
       el.textContent = mmss(Math.ceil(left));
+      if (s.calls) { const k = Math.floor((s.sec - left) / 5); if (k !== PL.ci) { PL.ci = k; const c = k === 0 ? s.calls[0] : s.calls[(Math.random() * s.calls.length) | 0], el2 = $('#plCall'); if (el2) { el2.textContent = c; el2.classList.remove('pop'); void el2.offsetWidth; el2.classList.add('pop'); } if (k > 0 && left > 4) say(c); } }
       if (!warned && left <= 3.5 && s.sec > 8) { warned = true; say(s.type === 'rest' ? 'Get ready' : 'Three, two, one'); }
       if (left <= 0) { clearInterval(PL.tick); plStep(PL.i + 1); }
     }, 200);
@@ -784,6 +823,14 @@ function plStep(i) {
   }
 }
 const toKg = v => S.profile.units === 'imperial' ? r1(v / 2.2046) : v;
+function overloadHint(id, reps) {
+  let best = null;
+  for (let i = S.logs.workouts.length - 1; i >= 0 && !best; i--) { const ss = (S.logs.workouts[i].sets || []).filter(x => x.ex === id && x.kg); if (ss.length) best = ss.reduce((a, x) => (x.kg > a.kg || (x.kg === a.kg && x.reps > a.reps)) ? x : a); }
+  if (!best) return '';
+  const top = Math.max(...String(reps).split(/[^0-9]+/).filter(Boolean).map(Number)), im = S.profile.units === 'imperial';
+  const w = im ? Math.round(best.kg * 2.2046) + ' lb' : best.kg + ' kg', up = im ? '5 lb' : '2.5 kg';
+  return best.reps >= top ? `Last time: ${w} × ${best.reps}. You hit the top of the range, so add ${up} today.` : `Last time: ${w} × ${best.reps}. Same weight, aim for ${best.reps + 1} reps.`;
+}
 function lastWeight(id) { for (let i = S.logs.workouts.length - 1; i >= 0; i--) { const s = (S.logs.workouts[i].sets || []).filter(x => x.ex === id && x.kg); if (s.length) { const k = s[s.length - 1].kg; return S.profile.units === 'imperial' ? Math.round(k * 2.2046) : k; } } return ''; }
 function plFinish(early) {
   clearInterval(PL.tick);

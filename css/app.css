@@ -216,3 +216,12 @@ nav.tabs button[data-tab=form] svg{background:var(--lime);color:var(--onLime);bo
 .food-ph{width:64px;height:64px;border-radius:18px;flex:none;background:#222 center/cover}
 .cam{border:1px solid #232323;box-shadow:0 0 40px #d4ff3a14}
 .cam .reps{box-shadow:var(--glow);border-radius:50%;width:86px;height:86px;display:grid;place-content:center;padding:0}
+/* boxing + photo strips */
+.cph{height:130px;border-radius:18px;background:#1c1c1c center/cover no-repeat;margin:-4px -4px 0}
+.pnum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.pnum button{background:#151515;border:1px solid #262626;border-radius:18px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pnum b{font-size:30px;font-weight:900;color:var(--lime);line-height:1;text-shadow:0 0 14px #d4ff3a66}
+.pnum span{font-size:12px;color:var(--mute);font-weight:700}
+.call{text-align:center;font-size:clamp(30px,9vw,52px);font-weight:900;color:var(--lime);letter-spacing:.02em;text-shadow:0 0 22px #d4ff3a88;min-height:1.2em}
+.call.pop{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(.7);opacity:.3}100%{transform:scale(1);opacity:1}}
