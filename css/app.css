@@ -256,3 +256,5 @@ h1,h2,.hero h2,.lg-head h1{font-weight:800;letter-spacing:-.025em}
 h3{font-weight:700;letter-spacing:-.01em}
 .btn{font-weight:700;letter-spacing:.005em}
 .big,.timer,.stat .v{font-weight:800}
+.logo i{background:none;overflow:hidden;border-radius:30%}
+.logo i svg{width:100%;height:100%;display:block}

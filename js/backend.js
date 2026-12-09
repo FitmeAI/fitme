@@ -1,5 +1,6 @@
 /* FitMe standalone backend: mobile-number (SMS code) login + Supabase storage.
    Provides the same window.claude.use('db' | 'user' | 'sample') interface the app uses, backed by Supabase. */
+window.FITME_LOGO = '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="fmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecff7a"/><stop offset="1" stop-color="#b5f000"/></linearGradient></defs><rect width="100" height="100" rx="28" fill="url(#fmg)"/><path d="M35 75V27h33M35 50h23" stroke="#0a0a0a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="71" cy="68" r="8" fill="#0a0a0a"/></svg>';
 (() => {
   const C = window.FITME_CONFIG || {};
   if (!/^https:\/\//.test(C.url || '') || !window.supabase) {
@@ -33,7 +34,7 @@
     const el = document.createElement('div');
     el.id = 'login'; el.className = 'ov login';
     el.innerHTML = `<div class="lg-bg" aria-hidden="true"></div><div class="lg-wrap">
-      <div class="lg-top"><div class="logo"><i></i>FitMe</div><span class="lg-pill">AI coach</span></div>
+      <div class="lg-top"><div class="logo"><i>${window.FITME_LOGO}</i>FitMe</div><span class="lg-pill">AI coach</span></div>
       <div class="lg-head"><span class="lg-eyebrow">YOUR PERSONAL AI FITNESS COACH</span>
         <h1>Train smarter.<br><em>Every single day.</em></h1>
         <p>Personal plans for gym, yoga and boxing, a diet built around you, and live coaches when you want them.</p>

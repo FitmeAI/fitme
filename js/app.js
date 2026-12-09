@@ -404,6 +404,7 @@ function bmiDial(b) {
     <div class="v"><b class="num">${b ? r1(b) : '--'}</b><span class="muted small">${b ? 'BMI · ' + bmiCat(b)[0] : 'BMI'}</span></div></div>`;
 }
 function obBMI() { const h = +ob.hcm, w = +ob.wkg; return h > 90 && w > 25 ? w / (h / 100) ** 2 : 0; }
+const loginPhone = () => { try { return !!localStorage.getItem('fitme.phone'); } catch (e) { return false; } };
 function renderOnboard() {
   if (!ob) obInit();
   const s = obStep, im = ob.units === 'imperial';
@@ -411,8 +412,8 @@ function renderOnboard() {
   let body = '';
   if (s === 0) body = `<div class="hero" style="${bgph('strength', 900)};min-height:260px;margin-bottom:18px"><span class="small" style="color:var(--lime);font-weight:800;letter-spacing:.08em">FITME AI COACH</span><h2>Train your body.<br>Elevate your spirit.</h2></div><h1>Hi! Let’s build your plan.</h1><p class="muted">A few questions so your coach can personalise training, yoga and meals. Takes about two minutes.</p>
     <label class="f" for="nm">Your first name</label><input class="in" id="nm" data-f="name" value="${esc(ob.name)}" autocomplete="given-name">
-    <label class="f" for="ph">Mobile number</label><div class="unit"><select class="in" id="cc" data-f="cc" style="flex:0 0 110px">${[['+971','UAE +971'],['+91','India +91'],['+966','KSA +966'],['+974','Qatar +974'],['+968','Oman +968'],['+965','Kuwait +965'],['+973','Bahrain +973'],['+44','UK +44'],['+1','US/CA +1']].map(([v, n]) => `<option value="${v}" ${(ob.cc || '+971') === v ? 'selected' : ''}>${n}</option>`).join('')}</select><input class="in" id="ph" data-f="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="50 123 4567" value="${esc(ob.phone || '')}"></div>
-    <label class="f" for="ag">Age</label><input class="in" id="ag" data-f="age" type="number" inputmode="numeric" min="13" max="95" value="${esc(ob.age)}">
+    ${loginPhone() ? '' : `<label class="f" for="ph">Mobile number</label><div class="unit"><select class="in" id="cc" data-f="cc" style="flex:0 0 110px">${[['+971','UAE +971'],['+91','India +91'],['+966','KSA +966'],['+974','Qatar +974'],['+968','Oman +968'],['+965','Kuwait +965'],['+973','Bahrain +973'],['+44','UK +44'],['+1','US/CA +1']].map(([v, n]) => `<option value="${v}" ${(ob.cc || '+971') === v ? 'selected' : ''}>${n}</option>`).join('')}</select><input class="in" id="ph" data-f="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="50 123 4567" value="${esc(ob.phone || '')}"></div>
+    `}<label class="f" for="ag">Age</label><input class="in" id="ag" data-f="age" type="number" inputmode="numeric" min="13" max="95" value="${esc(ob.age)}">
     <label class="f">Sex (used for calorie maths)</label>${chips('sex', [['m','Male'],['f','Female']])}`;
   if (s === 1) body = `<h1>Height and weight</h1><p class="muted">We use these for your BMI and daily calories.</p>
     ${chips('units', [['metric','cm · kg'],['imperial','ft · lb']])}
@@ -444,7 +445,7 @@ function renderOnboard() {
       ${fl.map(([t, d]) => `<div class="card warn" style="margin-top:12px"><h3>${esc(t)}</h3><p class="small">${esc(d)}</p></div>`).join('')}
       <div class="card" style="margin-top:12px"><h3>Your week</h3><div class="list" style="margin-top:6px">${wk.map((d, i) => `<div><b style="width:42px">${DOW[i]}</b><div class="grow"><b>${esc(d.title)}</b><div class="small muted">${esc(d.focus)}</div></div>${d.kind !== 'rest' ? `<span class="tag num">${dayMinutes(d)} min</span>` : ''}</div>`).join('')}</div></div>`;
   }
-  return `<div class="ob"><div class="top"><div class="logo"><i>${fig('star')}</i>FitMe</div><div class="sp"></div><span class="muted small">Step ${s + 1} of ${OB.length}</span></div>
+  return `<div class="ob"><div class="top"><div class="logo"><i>${window.FITME_LOGO || fig('star')}</i>FitMe</div><div class="sp"></div><span class="muted small">Step ${s + 1} of ${OB.length}</span></div>
     <div class="prog"><i style="width:${(s + 1) / OB.length * 100}%"></i></div>${body}
     <p class="small muted" id="obErr" role="alert"></p>
     <div class="nav">${s ? `<button class="btn ghost" id="obBack">Back</button>` : ''}<button class="btn grow" id="obNext">${s === 8 ? 'Start training' : s === 7 ? 'Build my plan' : 'Continue'}</button></div>
