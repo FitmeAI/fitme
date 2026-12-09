@@ -2,6 +2,11 @@
    Provides the same window.claude.use('db' | 'user' | 'sample') interface the app uses, backed by Supabase. */
 (() => {
   const C = window.FITME_CONFIG || {};
+  if (!/^https:\/\//.test(C.url || '') || !window.supabase) {
+    document.addEventListener('DOMContentLoaded', () => { const el = document.createElement('div'); el.className = 'ov'; el.innerHTML = '<div class="in2 stack" style="max-width:440px;padding-top:12vh"><h1>FitMe is almost ready</h1><p class="muted">We’re finishing the server setup. Please check back soon.</p></div>'; document.body.appendChild(el); });
+    window.claude = { use: async () => new Promise(() => {}) };
+    return;
+  }
   const sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, autoRefreshToken: true } });
   window.FITME_SB = sb;
   let session = null;
