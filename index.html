@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#050505">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=43">
+<link rel="stylesheet" href="css/app.css?v=44">
 <link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" href="icon.svg?v=3" type="image/svg+xml"><link rel="icon" href="favicon-32.png?v=3" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3"><meta name="apple-mobile-web-app-title" content="FitMe AI"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,18 +16,49 @@
 <style>body{padding-top:env(safe-area-inset-top)}</style>
 </head>
 <body>
+<div id="spl" aria-hidden="true"><div class="sp-glow"></div>
+<svg class="sp-ic" viewBox="0 0 512 512"><defs><linearGradient id="spg" gradientUnits="userSpaceOnUse" x1="80" y1="60" x2="440" y2="450"><stop offset="0" stop-color="#e9ff6a"/><stop offset=".55" stop-color="#b8ff2e"/><stop offset="1" stop-color="#2ee6a6"/></linearGradient><clipPath id="spc"><rect width="512" height="512" rx="116"/></clipPath><linearGradient id="sps" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<g class="s-bg"><g clip-path="url(#spc)"><rect width="512" height="512" fill="url(#spg)"/><path d="M0 0H330C250 60 160 160 0 300Z" fill="#fff" opacity=".16"/><rect class="s-sh" x="-300" y="-100" width="160" height="760" fill="url(#sps)" transform="rotate(20)"/></g>
+<g fill="#0a0a0a" transform="translate(-6 6)"><rect class="s-st" x="150" y="110" width="74" height="300" rx="24"/><rect class="s-tb" x="150" y="128" width="230" height="56" rx="18"/>
+<g class="s-db"><rect class="s-mb" x="150" y="242" width="150" height="54" rx="18"/><rect class="s-p1" x="294" y="209" width="46" height="120" rx="16"/><rect class="s-p2" x="348" y="227" width="30" height="84" rx="13"/></g></g></g></svg>
+<div class="sp-wm">FitMe <b>AI</b></div><div class="sp-tag">Your AI fitness coach</div></div>
+<style>
+#spl{position:fixed;inset:0;z-index:9999;background:#050505;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;animation:spOut .45s 2.9s ease forwards;font-family:Outfit,"Plus Jakarta Sans",system-ui,sans-serif}
+.sp-glow{position:absolute;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,#c6ff3a55,#2ee6a611 55%,#0000 70%);opacity:0;animation:spGlow 1.6s 1.2s ease-out forwards}
+.sp-ic{width:132px;height:132px;position:relative;overflow:visible;filter:drop-shadow(0 18px 40px #b8ff2e40)}
+.sp-ic *{transform-box:fill-box}
+.s-bg{transform-origin:center;animation:spPop .7s cubic-bezier(.3,1.6,.5,1) both}
+.s-st{transform-origin:50% 100%;transform:scaleY(0);animation:spGrowY .38s .45s cubic-bezier(.2,.9,.3,1.2) forwards}
+.s-tb{transform-origin:0 50%;transform:scaleX(0);animation:spGrowX .34s .72s cubic-bezier(.2,.9,.3,1.2) forwards}
+.s-mb{transform-origin:0 50%;transform:scaleX(0);animation:spGrowX .3s .92s cubic-bezier(.2,.9,.3,1.2) forwards}
+.s-p1,.s-p2{transform-origin:center;transform:scale(0);animation:spPlate .36s 1.12s cubic-bezier(.3,1.7,.5,1) forwards}.s-p2{animation-delay:1.22s}
+.s-db{animation:spRep .9s 1.55s ease-in-out 1}
+.s-sh{animation:spShine .8s 2.15s ease-in-out forwards}
+.sp-wm{margin-top:26px;color:#fff;font-weight:800;font-size:34px;letter-spacing:-.02em;opacity:0;transform:translateY(14px);animation:spUp .5s 1.6s ease forwards}.sp-wm b{color:#d4ff3a}
+.sp-tag{margin-top:6px;color:#8a8a8a;font:600 14px "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.06em;opacity:0;animation:spUp .5s 1.9s ease forwards}
+@keyframes spPop{0%{transform:scale(.2) rotate(-12deg);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes spGrowY{to{transform:scaleY(1)}}@keyframes spGrowX{to{transform:scaleX(1)}}
+@keyframes spPlate{to{transform:scale(1)}}
+@keyframes spRep{0%,100%{transform:translateY(0)}35%{transform:translateY(-104px)}55%{transform:translateY(-104px)}}
+@keyframes spShine{to{transform:rotate(20) translateX(900px)}}
+@keyframes spUp{to{opacity:1;transform:none}}
+@keyframes spGlow{0%{opacity:0;transform:scale(.5)}40%{opacity:1}100%{opacity:.6;transform:scale(1.15)}}
+@keyframes spOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#spl{animation:spOut .3s .6s forwards}#spl *{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+<script>(function(){var e=document.getElementById('spl');try{if(sessionStorage.getItem('fmSpl')){e.remove();return}sessionStorage.setItem('fmSpl','1')}catch(x){}var k=function(){e&&e.parentNode&&e.remove()};e.addEventListener('click',function(){e.style.animation='spOut .25s forwards';setTimeout(k,300)});setTimeout(k,3500)})();</script>
 <main class="app" id="app"><p style="padding:40px 0">Loading FitMe AI…</p></main>
 <nav class="tabs hide" id="tabs" aria-label="Main"></nav>
 <script src="vendor/supabase.js"></script>
-<script src="js/config.js?v=43"></script>
-<script src="js/backend.js?v=43"></script>
-<script src="js/data.js?v=43"></script>
-<script src="js/muscles.js?v=43"></script>
-<script src="js/boxing.js?v=43"></script>
-<script src="js/wear.js?v=43"></script>
-<script src="js/sleep.js?v=43"></script>
-<script src="js/figs.js?v=43"></script>
-<script src="js/app.js?v=43"></script>
-<script src="js/anim.js?v=43"></script>
+<script src="js/config.js?v=44"></script>
+<script src="js/backend.js?v=44"></script>
+<script src="js/data.js?v=44"></script>
+<script src="js/muscles.js?v=44"></script>
+<script src="js/boxing.js?v=44"></script>
+<script src="js/wear.js?v=44"></script>
+<script src="js/sleep.js?v=44"></script>
+<script src="js/figs.js?v=44"></script>
+<script src="js/app.js?v=44"></script>
+<script src="js/anim.js?v=44"></script>
 </body>
 </html>
