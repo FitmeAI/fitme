@@ -430,6 +430,7 @@ const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 /* photos: free Unsplash images, self-hosted in img/ (see assets_list.txt) */
 const PH = { strength:'1574680376345-b2995af0324f', legs:'1722925541142-5db2668ca492', arms:'1574680088814-c9e8a10d8a4d', muscle:'1554344728-77cf90d9ed26', back:'1641337221253-fdc7237f6b61', cardio:'1581889470536-467bdbe30cd0', yoga:'1544367567-0f2fcb009e0b', yoga2:'1599901860904-17e6ed7083a0', calm:'1506126613408-eca07ce68773', home:'1571019613454-1cb2f99b2d8b', push:'1714646442330-9068099f5521', box:'1591504771094-a1ca4de142d7', stretch:'1552196527-bffef41ef674', food1:'1546069901-ba9599a7e63c', food2:'1512621776951-a57141f2eefd', food3:'1490645935967-10de6ba17061', ySun:'1606663368493-131f4f97c095', yTwist:'1767611129027-c8c9e40c02e3', yChild:'1767611102585-baf80e9be291', yPigeon:'1791371783222-f6e4ef6983db', yWarrior:'1767611131739-a009e323f62f', yRest:'1767611104976-86ce57776dc3' };
 Object.assign(PH, { cBoxFund: '1606335543042-57c525922933', cBoxBag: '1762744828343-42b6d865dd8e', cBoxHiit: '1622599504752-14e0a7eba919', cBoxFight: '1506799699865-4c8d6491b32b', boxHero: '1716307046875-4c4ba2f43cab', cHiit: '1536922246289-88c42f957773', cLow: '1606903037631-f09fd0bd74b4', cCore: '1767611097425-87ceea79a3f0', cMob: '1593431763017-c689a61b729a', cLegs: '1649887974297-4be052375a67', tLive: '1758875569399-99a7d80ace43', tForm: '1764426445448-95103b0024a6', tMuscle: '1704223523169-52feeed90365', tWalk: '1480179087180-d9f0ec044897', tExpert: '1675270745543-883eae091a5c', onboard: '1517838277536-f5f99be501cd' });
+Object.assign(PH, { catChair: '1781698334159-d92aaaa0eef6', catTaichi: '1758798469179-dea5d63257ba', catPilates: '1747239069226-55382c570116', catCali: '1634225251578-d5f6ffced78a' });
 const CLSPH = { box_fund: 'cBoxFund', box_bag: 'cBoxBag', box_hiit: 'cBoxHiit', box_fight: 'cBoxFight', box: 'box', hiit20: 'cHiit', lowimpact: 'cLow', core15: 'cCore', mobility: 'cMob', legs: 'cLegs' };
 const FLOWPH = { morning: 'ySun', desk: 'yTwist', lowback: 'yChild', hips: 'yPigeon', power: 'yWarrior', bedtime: 'yRest' };
 const ph = (k, w = 800) => `img/${PH[k] || k === 'aiform' ? k : 'strength'}${w <= 500 ? '-sm' : ''}.jpg`;
@@ -455,7 +456,7 @@ function render() {
   $('#tabs').innerHTML = TABS.map(([k, n, d]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}" aria-label="${n}">${icon(d)}${n}</button>`).join('');
   const hr = new Date().getHours(), hi = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
   const head = `<header class="top"><button class="hello" data-tab="me" style="background:none;border:0;padding:0;text-align:left" aria-label="Profile and progress"><span class="pic">${esc((S.profile.name || 'M')[0].toUpperCase())}</span><span><small>${hi}</small><b>Hello, ${esc((S.profile.name || 'there').split(' ')[0])}</b></span></button><div class="sp"></div><button class="av" data-tab="devices" aria-label="Watches and bands" title="Watches and bands">${icon('M8 3h8l1 4H7zM7 17h10l-1 4H8zM6 7h12v10H6zM12 10v3l2 1')}</button><button class="av" data-tab="live" aria-label="Live coaching" title="Live coaching">${icon('M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4')}</button></header>`;
-  const V = { today: vToday, train: vTrain, form: vForm, food: vFood, coach: vCoach, me: vMe, devices: vDevices, live: vLive, sleep: vSleep, walk: vWalk, experts: vExperts, weight: vWeight }[tab] || vToday;
+  const V = { today: vToday, train: vTrain, form: vForm, food: vFood, coach: vCoach, me: vMe, devices: vDevices, live: vLive, sleep: vSleep, walk: vWalk, experts: vExperts, weight: vWeight, program: vProgram, progress: vProgress }[tab] || vToday;
   app.innerHTML = head + V();
   after[tab]?.();
 }
@@ -736,7 +737,8 @@ function vToday() {
     ${S.logs.workouts.length < 3 && !S.waBooked?.coach ? waCard() : ''}
     ${readyCard(rd, true)}
     ${sleepMini()}
-    <div class="card"><div class="row between"><h3>Today’s activity</h3><span class="tag num" style="background:var(--lime);color:var(--onLime)">🔥 ${streak()} day streak</span></div>
+    ${streakCard(true)}
+    <div class="card"><div class="row between"><h3>Today’s activity</h3><button class="tag" data-tab="progress" style="border:0">Progress ›</button></div>
       <div class="rings" style="margin-top:12px">${ringsSvg([[kc / kt, 'var(--orange)'], [minsToday / goalMin, 'var(--lime)'], [wt / glasses, 'var(--sky)']])}
       <div class="lg"><div><i style="background:var(--orange)"></i><div><b>${kc}</b><span>of ${kt} kcal eaten</span></div></div><div><i style="background:var(--lime)"></i><div><b>${minsToday}</b><span>of ${goalMin} min trained</span></div></div><div><i style="background:var(--sky)"></i><div><b>${(wt * 0.25).toFixed(1)}</b><span>of ${mt.water} L water</span></div></div></div></div></div>
     <div class="grid g2">
@@ -752,6 +754,7 @@ function vToday() {
     <div class="tiles">
       <button class="hero sm" style="${bgph('tLive', 500)};background-position:30% 40%;text-align:left;color:#fff" data-tab="live"><span class="top2"><span class="glass">● Live</span></span><h3>Train live with a coach</h3><span class="small muted">Classes and 1:1 video</span></button>
       <button class="hero sm" style="${bgph('aiform', 500)};background-position:center 30%;text-align:left;color:#fff" data-tab="form"><span class="top2"><span class="glass">AI</span></span><h3>AI form check</h3><span class="small muted">Rep count and posture tips</span></button>
+      <button class="hero sm" style="${bgph('catPilates', 500)};text-align:left;color:#fff" data-gotrain="programs"><span class="top2"><span class="glass">30 days</span></span><h3>Home programs</h3><span class="small muted">Chair yoga, tai chi, pilates</span></button>
       <button class="hero sm" style="${bgph('yoga2', 500)};text-align:left;color:#fff" data-gotrain="yoga"><h3>Yoga and breathing</h3><span class="small muted">${D.flows.length} guided flows</span></button>
       <button class="hero sm" style="${bgph('tWalk', 500)};text-align:left;color:#fff" data-tab="walk"><span class="top2"><span class="glass">GPS</span></span><h3>Track a walk</h3><span class="small muted">Km, speed, steps, calories</span></button>
       <button class="hero sm" style="${bgph('tMuscle', 500)};text-align:left;color:#fff" data-gotrain="muscles"><h3>Train by muscle</h3><span class="small muted">Advanced programs</span></button>
@@ -1204,7 +1207,7 @@ after.devices = () => {
 
 /* ---------- Train ---------- */
 function vTrain() {
-  const segs = [['plan','My plan'],['muscles','By muscle'],['boxing','Boxing'],['yoga','Yoga'],['classes','Classes'],['library','Exercise library']];
+  const segs = [['plan','My plan'],['programs','Home programs'],['muscles','By muscle'],['boxing','Boxing'],['yoga','Yoga'],['classes','Classes'],['library','Exercise library']];
   let body = '';
   if (trainSeg === 'plan') {
     const now = new Date(), start = addDays(now, -now.getDay());
@@ -1218,6 +1221,7 @@ function vTrain() {
     </div>
     <p class="small muted">Plan built for: ${esc(GOALS[S.profile.goal].n)}, ${esc(LEVELS[S.profile.lvl].n.toLowerCase())}, ${esc(WHERE[S.profile.where].n.toLowerCase())}, ${S.profile.days} days a week. <a href="#onboard" style="color:inherit" id="redo">Change answers</a></p>`;
   }
+  if (trainSeg === 'programs') body = progTrain();
   if (trainSeg === 'muscles') {
     const m = D.muscles.find(x => x.id === selMus) || D.muscles[0], w = muscleWorkout([m.id], S.profile), p = S.profile;
     const techs = [...new Set(m.ex.map(x => x[4]).filter(Boolean))];
@@ -1360,7 +1364,7 @@ function plStep(i) {
     ${s.ex ? `<details class="card"><summary>How to do it</summary><ol class="steps">${s.ex.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="small"><b>Cues:</b> ${s.ex.cues.map(esc).join(' · ')}</p>${s.ex.track ? `<button class="btn ghost sm" data-form2="${s.ex.track}">AI form check for this move</button>` : ''}</details>` : ''}
     ${s.tips ? `<div class="card"><ol class="steps">${s.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>` : ''}
   </div>`;
-  $('#plX').onclick = () => { if (PL.log.length || Date.now() - PL.t0 > 120000) plFinish(true); else { clearInterval(PL.tick); ov.remove(); PL = null; } };
+  $('#plX').onclick = () => { if (PL.log.length || Date.now() - PL.t0 > 120000) plFinish(true); else { clearInterval(PL.tick); ov.remove(); PL = null; window.PROG_RUN = null; } };
   $('#plV').onclick = () => { voiceOn = !voiceOn; if (voiceOn) say(s.name); plStep(PL.i); };
   $('#plPrev').onclick = () => plStep(PL.i - 1);
   ov.querySelector('[data-form2]')?.addEventListener('click', ev => { formEx = ev.target.dataset.form2; plFinish(true); go('form'); });
@@ -1398,6 +1402,7 @@ function plFinish(early) {
   const min = Math.max(1, Math.round((Date.now() - PL.t0) / 60000)), vol = Math.round(PL.log.reduce((a, x) => a + x.reps * x.kg, 0));
   const kcal = Math.round(min * (S.profile.wkg * 0.075));
   S.logs.workouts.push({ d: dkey(), t: PL.title, min, sets: PL.log, vol, done: !early });
+  if (!early && window.PROG_RUN) progDone(); else window.PROG_RUN = null;
   save();
   say(early ? 'Session saved.' : 'Workout complete. Great job!');
   $('#player').innerHTML = `<div class="in2 stack" style="text-align:center;padding-top:6vh"><div style="width:160px;margin:0 auto;color:var(--limeInk)">${fig('star')}</div>
@@ -1555,7 +1560,7 @@ function vMe() {
   const p = S.profile, mt = metrics(p), fl = flags(p, mt), im = p.units === 'imperial';
   const hist = S.logs.workouts.slice(-8).reverse();
   return `<section class="stack"><div><h1>${esc(p.name)}</h1>${p.phone ? `<p class="muted num">${esc((p.cc || '') + ' ' + p.phone)}</p>` : `<p><button class="btn ghost sm" id="addPh">Add your mobile number</button></p>`}</div>
-    <div class="grid g3"><div class="card"><div class="small muted">Weight</div><div class="big num" style="font-size:32px">${im ? Math.round(p.wkg * 2.2046) + ' lb' : p.wkg + ' kg'}</div></div><div class="card"><div class="small muted">BMI</div><div class="big num" style="font-size:32px">${mt.bmi}</div><span class="small">${mt.cat[0]}</span></div><div class="card"><div class="small muted">Workouts</div><div class="big num" style="font-size:32px">${S.logs.workouts.length}</div><span class="small">${streak()} day streak</span></div></div>
+    <div class="grid g3"><div class="card"><div class="small muted">Weight</div><div class="big num" style="font-size:32px">${im ? Math.round(p.wkg * 2.2046) + ' lb' : p.wkg + ' kg'}</div></div><div class="card"><div class="small muted">BMI</div><div class="big num" style="font-size:32px">${mt.bmi}</div><span class="small">${mt.cat[0]}</span></div><div class="card" data-tab="progress" style="cursor:pointer"><div class="small muted">Workouts ›</div><div class="big num" style="font-size:32px">${S.logs.workouts.length}</div><span class="small">${streak()} day streak</span></div></div>
     <div class="card stack"><div class="row between"><h3>Weight trend</h3><button type="button" class="btn ghost sm" data-tab="weight">Open tracker</button></div><div class="row between"><span class="small muted">Quick log</span><form class="row" id="wf"><input class="in" id="wIn" type="number" step=".1" inputmode="decimal" placeholder="${im ? 'lb' : 'kg'}" style="width:110px;min-height:44px"><button class="btn sm">Log</button></form></div><div class="fig" id="wchart"><svg></svg></div></div>
     <div class="card"><h3>Recent sessions</h3><div class="list" style="margin-top:6px">${hist.map(w => `<div><span class="grow"><b>${esc(w.t)}</b><br><span class="small muted">${esc(w.d)}</span></span><span class="tag num">${w.min} min</span>${w.vol ? `<span class="tag num">${w.vol} kg</span>` : ''}</div>`).join('') || '<p class="muted">No sessions yet. Your first one is waiting on the Today tab.</p>'}</div></div>
     <div class="card stack"><h3>Your numbers</h3><div class="grid g2 small"><div>Maintenance <b class="num">${mt.tdee} kcal</b></div><div>BMR <b class="num">${mt.bmr} kcal</b></div><div>Target <b class="num">${mt.kcal} kcal</b></div><div>Healthy weight <b class="num">${mt.healthyLo}–${mt.healthyHi} kg</b></div></div>
@@ -1736,6 +1741,111 @@ after.live = () => {
   document.querySelectorAll('[data-lopen]').forEach(b => b.onclick = () => { LV.openChat = b.dataset.lopen; const c = LV.chats.find(c => c.id === LV.openChat); if (c?.unreadCoach) LV.db.collection('chats').doc(c.id).update({ unreadCoach: false }).catch(() => {}); render(); });
   $('#lrf')?.addEventListener('submit', async e => { e.preventDefault(); const v = $('#lri').value.trim(); if (!v || !LV.openChat) return; $('#lri').value = ''; try { await lvSend(LV.openChat, 'coach', v); } catch (er) { err(er); } });
   document.querySelectorAll('#app .chat').forEach(c => { c.scrollTop = c.scrollHeight; });
+};
+
+/* FitMe AI home programs (30-day style), streak and progress charts */
+const PROGS = [
+  { id: 'chair', n: 'Chair yoga', days: 30, min: 15, ph: 'catChair', sub: 'Gentle, seated, joint friendly', lvl: 'All levels',
+    warm: [['Seated breathing', 40, 'breathe'], ['Neck circles', 40, 'neck']], cool: [['Seated forward fold', 45, 'fold'], ['Seated breathing', 45, 'breathe']],
+    pool: [['Arm circles', 40, 'armcircle'], ['Seated twist', 45, 'twist'], ['Seated knee lifts', 40, 'x_marching'], ['Chair sit-to-stand', 40, 'x_bwsquat'], ['Seated side stretch', 40, 'mountain'], ['Seated cat-cow', 45, 'table'], ['Calf raises holding the chair', 40, 'x_calfraise'], ['Seated butterfly', 45, 'butterfly'], ['Chair pose with support', 30, 'chair'], ['Hip circles', 40, 'hipcircle']] },
+  { id: 'taichi', n: 'Tai chi', days: 21, min: 12, ph: 'catTaichi', sub: 'Slow flowing balance and calm', lvl: 'All levels',
+    warm: [['Opening breath', 45, 'mountain'], ['Arm circles', 40, 'armcircle']], cool: [['Closing breath', 60, 'breathe']],
+    pool: [['Horse stance hold', 40, 'squat'], ['Wave hands like clouds', 50, 'warrior2'], ['Golden rooster balance', 30, 'tree'], ['Brush knee and push', 45, 'lunge'], ['Hip circles', 40, 'hipcircle'], ['Part the horse’s mane', 50, 'warrior'], ['Slow squat and rise', 40, 'x_bwsquat'], ['Neck circles', 30, 'neck']] },
+  { id: 'pilates', n: 'Pilates', days: 28, min: 20, ph: 'catPilates', sub: 'Core, posture and control', lvl: 'Beginner to intermediate',
+    warm: [['Cat-cow', 45, 'table'], ['Glute bridges', 40, 'x_bridge']], cool: [['Swan stretch', 40, 'cobra'], ['Child’s pose', 50, 'child']],
+    pool: [['The hundred', 40, 'boat'], ['Dead bug', 40, 'x_deadbug'], ['Bird dog', 40, 'x_birddog'], ['Side plank left', 30, 'x_sideplank'], ['Side plank right', 30, 'x_sideplank'], ['Leg raises', 40, 'x_legraise'], ['Plank', 40, 'x_plank'], ['Criss-cross', 40, 'x_bicycle'], ['Single-leg bridge', 35, 'bridge'], ['Teaser hold', 30, 'boat']] },
+  { id: 'cali', n: 'Calisthenics', days: 30, min: 20, ph: 'catCali', sub: 'Bodyweight strength, push and pull', lvl: 'Beginner to advanced',
+    warm: [['Jumping jacks', 40, 'x_jacks'], ['Arm circles', 30, 'armcircle']], cool: [['Child’s pose', 45, 'child'], ['Low lunge stretch', 45, 'lowlunge']],
+    pool: [['Push-ups', 40, 'x_pushup'], ['Bodyweight squats', 45, 'x_bwsquat'], ['Reverse lunges', 45, 'x_revlunge'], ['Pike push-ups', 35, 'x_pikepush'], ['Plank', 40, 'x_plank'], ['Glute bridges', 40, 'x_bridge'], ['Mountain climbers', 35, 'x_climbers'], ['Leg raises', 35, 'x_legraise'], ['Jump squats', 30, 'x_jumpsquat'], ['Burpees', 30, 'x_burpee']] },
+  { id: 'wall', n: 'Wall pilates', days: 14, min: 15, ph: 'yoga2', sub: 'Toned legs and glutes at home', lvl: 'All levels',
+    warm: [['March in place', 40, 'x_marching'], ['Hip circles', 30, 'hipcircle']], cool: [['Legs up the wall', 60, 'legsup']],
+    pool: [['Wall sit', 40, 'x_wallsit'], ['Wall glute bridge', 40, 'x_bridge'], ['Wall push-ups', 40, 'x_inclinepush'], ['Calf raises', 40, 'x_calfraise'], ['Dead bug', 40, 'x_deadbug'], ['Reverse lunges', 40, 'x_revlunge'], ['Plank', 35, 'x_plank'], ['Wall chair pose', 30, 'chair']] },
+];
+const RESTDAY = [['Neck circles', 40, 'neck'], ['Cat-cow', 50, 'table'], ['Hip circles', 40, 'hipcircle'], ['Low lunge stretch', 50, 'lowlunge'], ['Child’s pose', 60, 'child'], ['Breathing', 60, 'breathe']];
+let progId = 'chair';
+window.PROG_RUN = null;
+const progState = id => { S.prog = S.prog || {}; return S.prog[id] = S.prog[id] || { done: {} }; };
+const progNext = p => { const st = progState(p.id); for (let d = 1; d <= p.days; d++) if (!st.done[d]) return d; return p.days + 1; };
+function progDay(p, d) {
+  const w = Math.ceil(d / 7), recov = d % 7 === 0;
+  if (recov) return { recov, moves: RESTDAY.map(x => [...x]), rounds: 1, rest: 10 };
+  const k = 5, start = ((d - 1) * 3) % p.pool.length, moves = [];
+  for (let i = 0; i < k; i++) moves.push(p.pool[(start + i) % p.pool.length]);
+  const add = Math.min(15, (w - 1) * 5);
+  return { recov, rounds: w >= 3 ? 3 : 2, rest: 15, moves: moves.map(([n, s, f]) => [n, s + add, f]) };
+}
+function progSteps(p, d) {
+  const x = progDay(p, d), st = [];
+  if (!x.recov) p.warm.forEach(([n, s, f]) => st.push({ type: 'time', name: n, sec: s, fig: f, group: 'Warm-up' }));
+  for (let r = 1; r <= x.rounds; r++) x.moves.forEach(([n, s, f], i) => {
+    st.push({ type: 'time', name: n, sec: s, fig: f, group: x.recov ? 'Recovery day' : `Round ${r} of ${x.rounds}` });
+    const last = r === x.rounds && i === x.moves.length - 1;
+    if (!last) st.push({ type: 'rest', name: 'Rest, next: ' + (x.moves[i + 1] || x.moves[0])[0], sec: x.rest, fig: 'breathe', group: 'Rest' });
+  });
+  if (!x.recov) p.cool.forEach(([n, s, f]) => st.push({ type: 'time', name: n, sec: s, fig: f, group: 'Cool-down' }));
+  return st;
+}
+const progMin = (p, d) => Math.max(5, Math.round(progSteps(p, d).reduce((a, s) => a + s.sec, 0) / 60));
+function progStart(id, d) { const p = PROGS.find(x => x.id === id); window.PROG_RUN = { id, d }; openPlayer(`${p.n}: Day ${d}`, progSteps(p, d)); }
+function progDone() { const r = window.PROG_RUN; window.PROG_RUN = null; if (!r) return; progState(r.id).done[r.d] = dkey(); save(); }
+function progCards() {
+  return PROGS.map(p => { const nx = progNext(p), done = Math.min(p.days, nx - 1); return `<button class="pcat" data-prog="${p.id}" style="${bgph(p.ph, 500)}"><em>${done ? `Day ${Math.min(nx, p.days)} of ${p.days}` : p.days + ' days'}</em><div><b>${p.n}</b><span>${p.sub}</span>${done ? `<i class="pbar"><u style="width:${done / p.days * 100}%"></u></i>` : ''}</div></button>`; }).join('');
+}
+function progTrain() { return `<p class="muted">No equipment. Beginner friendly. For men and women. One short session a day, and it gets a little harder every week.</p>${progCards()}`; }
+const DAYCK = '<span class="ck"><svg viewBox="0 0 16 16"><path d="M3 8l3 3 7-7" stroke="#000" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></span>';
+function vProgram() {
+  const p = PROGS.find(x => x.id === progId) || PROGS[0], st = progState(p.id), nx = progNext(p), done = Object.keys(st.done).length, pct = Math.round(done / p.days * 100), fin = nx > p.days;
+  const cells = Array.from({ length: p.days }, (_, i) => { const d = i + 1, isD = !!st.done[d], cur = d === nx, lock = d > nx, x = progDay(p, d), f = x.recov ? 'breathe' : x.moves[0][2];
+    return `<button class="pd ${isD ? 'done' : ''} ${cur ? 'today' : ''} ${lock ? 'lock' : ''}" data-pday="${d}" ${lock ? 'disabled' : ''}>${isD ? DAYCK : ''}<span class="pf">${fig(f)}</span>DAY ${d}</button>`; }).join('');
+  const x = fin ? null : progDay(p, nx);
+  return `<section class="stack"><button class="btn ghost sm" data-tab="train" style="align-self:flex-start">‹ Programs</button>
+    <div class="phero" style="${bgph(p.ph, 900)}"><span class="eb">${p.days}-DAY PROGRAM</span><h1>${p.n}</h1><span class="muted">About ${p.min} min a day · ${p.lvl}</span></div>
+    <div><div class="row between"><b>${fin ? 'Program complete 🎉' : `Day ${nx} of ${p.days}`}</b><b class="lime">${pct}%</b></div><div class="pbar big"><u style="width:${pct}%"></u></div><span class="small muted">${done ? `${done} day${done > 1 ? 's' : ''} done. ${fin ? 'Amazing work. Start again or pick another program.' : 'Keep going, you’re on a roll.'}` : 'Day 1 starts easy. Tap it to begin.'}</span></div>
+    ${x ? `<div class="card pnext"><div class="row between"><div><span class="small muted">${x.recov ? 'Recovery day' : 'Today’s session'}</span><h3>${x.moves.slice(0, 3).map(m => m[0]).join(', ')}${x.moves.length > 3 ? ' and more' : ''}</h3></div><span class="tag num">${progMin(p, nx)} min</span></div><button class="play" id="pGo">Start Day ${nx} ${PLAYI}</button></div>` : `<button class="btn block" id="pReset">Start the program again</button>`}
+    <div class="pdays">${cells}</div></section>`;
+}
+after.program = () => {
+  bindCommon?.();
+  document.querySelectorAll('[data-pday]').forEach(b => b.addEventListener('click', () => progStart(progId, +b.dataset.pday)));
+  $('#pGo')?.addEventListener('click', () => progStart(progId, progNext(PROGS.find(x => x.id === progId))));
+  $('#pReset')?.addEventListener('click', () => { S.prog[progId] = { done: {} }; save(); render(); });
+};
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-prog]'); if (!b) return; progId = b.dataset.prog; go('program'); });
+
+/* ---- streak and progress ---- */
+function bestStreak() { const ds = [...new Set(S.logs.workouts.map(w => w.d))].sort(); let best = 0, run = 0, prev = null; ds.forEach(k => { const d = new Date(k + 'T12:00'); run = prev && Math.round((d - prev) / 864e5) <= 2 ? run + 1 : 1; best = Math.max(best, run); prev = d; }); return best; }
+function streakCard(link) {
+  const n = streak(), wk = [], t = new Date(), done = new Set(S.logs.workouts.map(w => w.d));
+  for (let i = 6; i >= 0; i--) { const d = addDays(t, -i); wk.push(`<span class="${done.has(dkey(d)) ? 'y' : ''} ${i === 0 ? 't' : ''}">${'SMTWTFS'[d.getDay()]}</span>`); }
+  return `<${link ? 'button data-tab="progress"' : 'div'} class="streak"><svg class="flame" viewBox="0 0 66 76"><defs><linearGradient id="flg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd24a"/><stop offset="1" stop-color="#ff5a1f"/></linearGradient></defs><path d="M33 2C36 18 52 26 54 44 56 62 45 74 33 74 19 74 10 64 10 50 10 38 18 32 20 22 26 30 26 36 30 38 31 26 28 14 33 2Z" fill="url(#flg)"/><text x="33" y="60" text-anchor="middle" font-family="Outfit,system-ui" font-weight="800" font-size="24" fill="#fff">${n}</text></svg>
+    <div class="grow"><b>${n} day streak</b><p>${done.has(dkey(t)) ? 'Done for today. See you tomorrow!' : n ? 'Work out today to keep it going.' : 'Do any workout today to start a streak.'}</p><div class="wk">${wk.join('')}</div></div>${link ? '<span class="sarr">›</span>' : ''}</${link ? 'button' : 'div'}>`;
+}
+let progRange = 'week';
+function barChart(vals, labels, mx, grad, avg, unit, today) {
+  const top = Math.max(mx, 1);
+  return `<div class="bars2">${vals.map((v, i) => `<div><i class="${v ? '' : 'z'}" style="height:${v ? Math.max(4, v / top * 100) : 4}%;${v ? `background:${grad}` : ''}" title="${v} ${unit}"></i></div>`).join('')}${avg ? `<span class="avg" style="bottom:${avg / top * 100}%"><em>avg ${avg}</em></span>` : ''}</div><div class="blbl">${labels.map((l, i) => `<span class="${i === today ? 't' : ''}">${l}</span>`).join('')}</div>`;
+}
+function vProgress() {
+  const W = S.logs.workouts, kc = m => Math.round(m * S.profile.wkg * 0.075), t = new Date();
+  let keys = [], labels = [];
+  if (progRange === 'week') for (let i = 6; i >= 0; i--) { const d = addDays(t, -i); keys.push([dkey(d)]); labels.push('SMTWTFS'[d.getDay()]); }
+  else for (let w = 3; w >= 0; w--) { const ks = []; for (let i = 6; i >= 0; i--) ks.push(dkey(addDays(t, -(w * 7 + i)))); keys.push(ks); labels.push(w === 0 ? 'This wk' : w === 1 ? 'Last wk' : w + 'w ago'); }
+  const mins = keys.map(ks => W.filter(w => ks.includes(w.d)).reduce((a, w) => a + (w.min || 0), 0)), cal = mins.map(kc);
+  const act = mins.filter(Boolean), avgM = act.length ? Math.round(act.reduce((a, b) => a + b, 0) / act.length) : 0, cals = cal.filter(Boolean), avgC = cals.length ? Math.round(cals.reduce((a, b) => a + b, 0) / cals.length) : 0;
+  const tot = mins.reduce((a, b) => a + b, 0), totC = cal.reduce((a, b) => a + b, 0), sess = keys.flat().reduce((a, k) => a + W.filter(w => w.d === k).length, 0);
+  const seg = `<div class="seg2"><button class="${progRange === 'week' ? 'on' : ''}" data-rng="week">Week</button><button class="${progRange === 'month' ? 'on' : ''}" data-rng="month">Month</button></div>`;
+  const prs = PROGS.filter(p => Object.keys(progState(p.id).done).length);
+  return `<section class="stack"><h1>Your progress</h1>${streakCard(false)}
+    <div class="grid g3"><div class="card"><div class="big num" style="font-size:30px">${sess}</div><div class="small muted">sessions</div></div><div class="card"><div class="big num" style="font-size:30px">${tot}</div><div class="small muted">minutes</div></div><div class="card"><div class="big num" style="font-size:30px">${bestStreak()}</div><div class="small muted">best streak</div></div></div>
+    <div class="card ch"><div class="chh"><div><small>ACTIVE TIME</small><b>${avgM} <u>min avg</u></b></div>${seg}</div>${barChart(mins, labels, Math.max(...mins, 30), 'linear-gradient(180deg,#e9ff6a,#2ee6a6)', avgM, 'min', progRange === 'week' ? 6 : 3)}</div>
+    <div class="card ch"><div class="chh"><div><small>CALORIES BURNED</small><b>${totC.toLocaleString()} <u>kcal ${progRange === 'week' ? 'this week' : 'in 4 weeks'}</u></b></div>${seg}</div>${barChart(cal, labels, Math.max(...cal, 200), 'linear-gradient(180deg,#ffb23e,#ff3d6e)', avgC, 'kcal', progRange === 'week' ? 6 : 3)}<p class="small muted" style="margin-top:8px">Estimated from your workout time and body weight.</p></div>
+    ${prs.length ? `<div class="card"><h3>Your programs</h3><div class="list" style="margin-top:6px">${prs.map(p => { const d = Object.keys(progState(p.id).done).length; return `<div data-prog="${p.id}" style="cursor:pointer"><div class="grow"><b>${p.n}</b><div class="pbar"><u style="width:${d / p.days * 100}%"></u></div></div><span class="tag num">${d}/${p.days}</span></div>`; }).join('')}</div></div>` : `<div class="card row between"><div class="grow"><h3>Try a 30-day program</h3><p class="small muted">Chair yoga, tai chi, pilates and calisthenics at home.</p></div><button class="btn sm" data-gotrain="programs">See programs</button></div>`}
+    <button class="btn ghost" data-tab="weight">Body weight tracker</button></section>`;
+}
+after.progress = () => {
+  bindCommon?.();
+  document.querySelectorAll('[data-rng]').forEach(b => b.addEventListener('click', () => { progRange = b.dataset.rng; render(); }));
+  document.querySelectorAll('[data-gotrain]').forEach(b => b.addEventListener('click', () => { trainSeg = b.dataset.gotrain; go('train'); }));
 };
 
 render();
