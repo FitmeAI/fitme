@@ -149,7 +149,7 @@ const figFor = {
 function fig(k, cls = '') {
   const q = P[k] || P.stand;
   const L = (a, b) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
-  let s = `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><g stroke="currentColor" stroke-width="5.5" stroke-linecap="round" fill="none">`;
+  let s = `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true" data-k="${P[k] ? k : 'stand'}"><g stroke="currentColor" stroke-width="5.5" stroke-linecap="round" fill="none">`;
   s += `<line x1="4" y1="96" x2="96" y2="96" stroke-width="2" opacity=".25"/>`;
   for (const e of q.eq || []) {
     const [t, x, y, x2, y2] = e;
@@ -168,8 +168,9 @@ function fig(k, cls = '') {
   return s;
 }
 if (window.FIGS) Object.assign(P, window.FIGS);
+P.neck = P.mountain; P.armcircle = P.stand; P.hipcircle = P.stand; window.__P = P;
 const figKey = (id, p) => P['x_' + id] ? 'x_' + id : figFor[id] || figFor[p] || 'stand';
-const MOVEX = [[/jumping jack/, 'x_jacks'], [/step jack/, 'x_stepjacks'], [/burpee/, 'x_burpee'], [/mountain climb/, 'x_climbers'], [/high knee|knee drive/, 'x_highknees'], [/march/, 'x_marching'], [/jump squat/, 'x_jumpsquat'], [/bodyweight squat/, 'x_bwsquat'], [/reverse lunge/, 'x_revlunge'], [/glute bridge/, 'x_bridge'], [/wall sit/, 'x_wallsit'], [/calf raise/, 'x_calfraise'], [/side plank/, 'x_sideplank'], [/plank shoulder|plank/, 'x_plank'], [/dead bug/, 'x_deadbug'], [/bird dog/, 'x_birddog'], [/russian twist|bicycle/, 'x_bicycle'], [/hollow/, 'x_dragon'], [/skater/, 'x_skaters'], [/jump rope|skip/, 'x_jacks'], [/push-up|push up/, 'x_pushup'], [/sprawl/, 'x_burpee']];
+const MOVEX = [[/neck/, 'neck'], [/arm circle/, 'armcircle'], [/hip circle/, 'hipcircle'], [/calf raise/, 'x_calfraise'], [/jumping jack/, 'x_jacks'], [/step jack/, 'x_stepjacks'], [/burpee/, 'x_burpee'], [/mountain climb/, 'x_climbers'], [/high knee|knee drive/, 'x_highknees'], [/march/, 'x_marching'], [/jump squat/, 'x_jumpsquat'], [/bodyweight squat/, 'x_bwsquat'], [/reverse lunge/, 'x_revlunge'], [/glute bridge/, 'x_bridge'], [/wall sit/, 'x_wallsit'], [/calf raise/, 'x_calfraise'], [/side plank/, 'x_sideplank'], [/plank shoulder|plank/, 'x_plank'], [/dead bug/, 'x_deadbug'], [/bird dog/, 'x_birddog'], [/russian twist|bicycle/, 'x_bicycle'], [/hollow/, 'x_dragon'], [/skater/, 'x_skaters'], [/jump rope|skip/, 'x_jacks'], [/push-up|push up/, 'x_pushup'], [/sprawl/, 'x_burpee']];
 const moveFig = name => { const n = name.toLowerCase(); const mx = MOVEX.find(([re]) => re.test(n)); if (mx) return mx[1];
   return /duck|weave|slip|roll|defence/.test(n) ? 'duck' : /hook/.test(n) ? 'hook' : /upper/.test(n) ? 'upper' : /stance|footwork/.test(n) ? 'guard' : /jab|cross|punch|round|box|combo|counter|angle|inside|1-2/.test(n) ? 'jab' : /sprawl|burpee/.test(n) ? 'plank' : /plank|climb|push/.test(n) ? 'plank' : /squat|wall/.test(n) ? 'squat' : /lunge/.test(n) ? 'lunge' : /bridge/.test(n) ? 'bridge' : /jack/.test(n) ? 'star' :
     /cat|bird|thread/.test(n) ? 'table' : /child/.test(n) ? 'child' : /bug/.test(n) ? 'happy' : /circle|neck/.test(n) ? 'mountain' : /stretch|hamstring/.test(n) ? 'lowlunge' :
