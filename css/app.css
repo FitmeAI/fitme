@@ -624,3 +624,5 @@ body.light .top .av{background:#f1f2f4;border-color:#e6e8ec;color:#111}
 .wkcta{position:fixed;left:0;right:0;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 74px);display:flex;justify-content:center;z-index:15;pointer-events:none}
 .wkstart{pointer-events:auto;width:min(520px,calc(100% - 32px));background:#111214;color:#fff;border:0;border-radius:999px;padding:16px;font-weight:700;font-size:17px;display:flex;gap:8px;justify-content:center;align-items:center;box-shadow:0 10px 30px #0003}
 .wkstart svg{width:16px;height:16px;fill:#fff}
+.wkt b,.wkc b{text-shadow:0 1px 8px #0009}
+body.light nav.tabs button{font-size:10px}

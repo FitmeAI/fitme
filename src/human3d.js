@@ -118,7 +118,7 @@ function barbell(plates, len = 1.7) { const g = new THREE.Group(); g.add(cyl(.01
 function plate(r) { const p = cyl(r, .04, rubber()); return p; }
 function bench(a, b) {
   const g = new THREE.Group(), d = b.clone().sub(a), len = d.length(), mid = a.clone().add(b).multiplyScalar(.5);
-  const top = new THREE.Mesh(new THREE.BoxGeometry(len, .07, .34), pad()); top.castShadow = top.receiveShadow = true;
+  const vert = Math.abs(d.y) > len * .7, top = new THREE.Mesh(new THREE.BoxGeometry(len, vert ? .05 : .07, vert ? 1.4 : .34), vert ? mat('wall', 0xf2f3f5, { metalness: 0, roughness: .9 }) : pad()); top.castShadow = top.receiveShadow = true;
   top.position.copy(mid); top.rotation.z = Math.atan2(d.y, d.x); g.add(top);
   if (Math.abs(d.y) < len * .5 && mid.y > .12) for (const t of [.1, .9]) { const p = a.clone().lerp(b, t), leg = new THREE.Mesh(new THREE.BoxGeometry(.04, p.y - .03, .22), mat('frame', 0x3a3e45, { metalness: .6 })); leg.position.set(p.x, (p.y - .03) / 2, 0); leg.castShadow = true; g.add(leg); }
   return g;
@@ -165,7 +165,7 @@ function frameCam(spec, S) {
   for (let t = 0; t < 6000; t += 200) { const f = FIGANIM.poseAt(spec, t); for (const k in f) { xs.push((f[k][0] - 50) * S); ys.push((96 - f[k][1]) * S); } }
   const x0 = Math.min(...xs) - .18, x1 = Math.max(...xs) + .18, y1 = Math.max(...ys) + .2, y0 = -.05;
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, tf = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-  const dist = Math.max((y1 - y0) / (2 * tf), (x1 - x0) * .9 / (2 * tf * cam.aspect)) * 1.12 + .4;
+  const dist = Math.max((y1 - y0) / (2 * tf), (x1 - x0) * .9 / (2 * tf * cam.aspect)) * 1.12 + (cam.aspect === 1 ? .1 : .4);
   const dir = V(-.5, .2, 1).normalize();
   cam.position.set(cx + dir.x * dist, cy + dir.y * dist, dir.z * dist); cam.lookAt(cx, cy, 0);
   keyL.target.position.set(cx, 0, 0);
@@ -181,30 +181,56 @@ function supine(k, B0) {
   const torsoFlat = Math.abs(B0.n[1] - B0.p[1]) < Math.abs(B0.n[0] - B0.p[0]) * .6;
   return torsoFlat && Math.min(B0.lk[1], B0.rk[1]) < B0.p[1] - 6 && Math.max(B0.ah[1], B0.bh[1]) >= B0.n[1] - 2 && !/plank|push|cobra|table|down|child|crawl|bird|mountain|superman|swim/.test(k);
 }
-function tick(now) {
-  requestAnimationFrame(tick);
-  if (H.fixed != null) now = H.fixed; else if (++frame % 2) return; // ~30 fps
-  const svg = [...document.querySelectorAll('.stage svg.fig[data-k]')].find(s => s.parentNode.getBoundingClientRect().width > 0);
-  if (!svg || !window.FIGANIM) { if (canvas && canvas.parentNode) canvas.remove(); return; }
-  const stage = svg.parentNode, sex = window.__SEX === 'm' ? 'm' : 'f';
-  load(sex); const m = cache[sex]; if (!m) return;
-  if (!renderer) setup();
-  if (cur !== m) { if (cur) { scene.remove(cur.wrap); if (cur.props) scene.remove(cur.props.g); cur.props = null; } scene.add(m.wrap); cur = m; lastK = ''; }
-  if (canvas.parentNode !== stage) { stage.appendChild(canvas); stage.classList.add('is3d'); }
-  const w = stage.clientWidth - 2, h = Math.round(Math.min(w * 1.05, 420));
+function inView(el) { const r = el.getBoundingClientRect(); return r.width > 0 && r.right > 20 && r.left < innerWidth - 20 && r.bottom > 0 && r.top < innerHeight; }
+function live(m, svg, now) {
+  const stage = svg.parentNode;
+  if (canvas.parentNode !== stage) { stage.appendChild(canvas); stage.classList.add('is3d'); lastK = ''; }
+  const w = stage.clientWidth - (stage.classList.contains('wk3d') ? 0 : 2), h = Math.round(Math.min(w * (stage.classList.contains('wk3d') ? .8 : 1.05), 420));
   if (canvas.width !== Math.round(w * renderer.getPixelRatio()) || canvas.height !== Math.round(h * renderer.getPixelRatio())) { renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); lastK = ''; }
-  const k = svg.dataset.k, spec = FIGANIM.spec(k), B0 = spec.B;
+  draw(m, svg.dataset.k, now, true);
+}
+function draw(m, k, now, track) {
+  const spec = FIGANIM.spec(k), B0 = spec.B;
   const leg2 = Math.hypot(B0.p[0] - B0.lk[0], B0.p[1] - B0.lk[1]) + Math.hypot(B0.lk[0] - B0.lf[0], B0.lk[1] - B0.lf[1]);
   const S = m.leg / leg2;
-  if (k !== lastK || !m.props || m.props.k !== k) { frameCam(spec, S); lastK = k; m.front = frontal(B0); m.up = !m.front && supine(k, B0); m.wrap.rotation.y = m.front ? 0 : -Math.PI / 2; buildProps(m, k, S); }
+  if (!track || k !== lastK || !m.props || m.props.k !== k) { frameCam(spec, S); if (track) lastK = k; m.front = frontal(B0); m.up = !m.front && supine(k, B0); m.wrap.rotation.y = m.front ? 0 : -Math.PI / 2; buildProps(m, k, S); }
   const f = FIGANIM.poseAt(spec, now); pose(m, f, S, m.up);
   const bar = m.props.items.find(x => x.e[0] === 'bar' && Math.min(Math.abs(B0.ah[1] - x.e[2]), Math.abs(B0.bh[1] - x.e[2])) < 10);
   if (bar && m.hands) { const hy = (m.B.L_Hand.getWorldPosition(V()).y + m.B.R_Hand.getWorldPosition(V()).y) / 2, by = (96 - bar.e[2]) * S; m.wrap.position.y = Math.min(.6, Math.max(0, by - hy - .02)); m.wrap.updateMatrixWorld(true); }
   updateProps(m, f, B0, S);
   renderer.render(scene, cam);
 }
+// still thumbnails of any move: <img data-snap="poseKey">
+const SNAP = {};
+function snaps(m) {
+  const imgs = [...document.querySelectorAll('img[data-snap]:not([src])')]; if (!imgs.length) return false;
+  const pr = renderer.getPixelRatio(), ow = canvas.width / pr, oh = canvas.height / pr, oa = cam.aspect;
+  renderer.setSize(200, 200); cam.aspect = 1; cam.updateProjectionMatrix(); renderer.setClearColor(0xeceef1, 1);
+  let n = 0;
+  for (const img of imgs) {
+    const k = img.dataset.snap;
+    if (!SNAP[k]) { if (n++ >= 3) break; draw(m, k, 900, false); SNAP[k] = canvas.toDataURL('image/jpeg', .86); }
+    img.src = SNAP[k];
+  }
+  renderer.setClearColor(0x000000, 0); renderer.setSize(ow || 1, oh || 1); cam.aspect = oa; cam.updateProjectionMatrix(); lastK = '';
+  return true;
+}
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (H.fixed != null) now = H.fixed; else if (++frame % 2) return; // ~30 fps
+  if (!window.FIGANIM) return;
+  const svg = [...document.querySelectorAll('.stage svg.fig[data-k]')].find(s => inView(s.parentNode));
+  const want = svg || document.querySelector('img[data-snap]:not([src])');
+  if (!want) { if (canvas && canvas.parentNode) { canvas.parentNode.classList.remove('is3d'); canvas.remove(); } return; }
+  const sex = window.__SEX === 'm' ? 'm' : 'f';
+  load(sex); const m = cache[sex]; if (!m) return;
+  if (!renderer) setup();
+  if (cur !== m) { if (cur) { scene.remove(cur.wrap); if (cur.props) scene.remove(cur.props.g); cur.props = null; } scene.add(m.wrap); cur = m; lastK = ''; for (const k in SNAP) delete SNAP[k]; document.querySelectorAll('img[data-snap]').forEach(i => i.removeAttribute('src')); }
+  if (snaps(m)) return;
+  if (svg) live(m, svg, now);
+  else if (canvas.parentNode) { canvas.parentNode.classList.remove('is3d'); canvas.remove(); }
+}
 const params = new URLSearchParams(location.search);
-
 const H = window.HUMAN3D = { cache, cur: () => cur, V, fixed: null };
 
 if (!params.has('no3d')) requestAnimationFrame(tick);

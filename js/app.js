@@ -452,11 +452,12 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
 function render() {
   const app = $('#app');
   if (!S.profile || tab === 'onboard') { app.innerHTML = renderOnboard(); $('#tabs').classList.add('hide'); bindOnboard(); return; }
+  window.__SEX = S.profile.sex;
   $('#tabs').classList.remove('hide');
   $('#tabs').innerHTML = TABS.map(([k, n, d]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}" aria-label="${n}">${icon(d)}${n}</button>`).join('');
   const hr = new Date().getHours(), hi = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
   const head = `<header class="top"><button class="hello" data-tab="me" style="background:none;border:0;padding:0;text-align:left" aria-label="Profile and progress"><span class="pic">${esc((S.profile.name || 'M')[0].toUpperCase())}</span><span><small>${hi}</small><b>Hello, ${esc((S.profile.name || 'there').split(' ')[0])}</b></span></button><div class="sp"></div><button class="av" data-tab="devices" aria-label="Watches and bands" title="Watches and bands">${icon('M8 3h8l1 4H7zM7 17h10l-1 4H8zM6 7h12v10H6zM12 10v3l2 1')}</button><button class="av" data-tab="live" aria-label="Live coaching" title="Live coaching">${icon('M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4')}</button></header>`;
-  const V = { today: vToday, train: vTrain, form: vForm, food: vFood, coach: vCoach, me: vMe, devices: vDevices, live: vLive, sleep: vSleep, walk: vWalk, experts: vExperts, weight: vWeight, program: vProgram, progress: vProgress, workouts: vWorkouts, wcat: vWCat, wk: vWk }[tab] || vToday;
+  const V = { today: vToday, train: vTrain, form: vForm, food: vFood, coach: vCoach, me: vMe, devices: vDevices, live: vLive, sleep: vSleep, walk: vWalk, experts: vExperts, weight: vWeight, program: vProgram, progress: vProgress, workouts: gVWorkouts, wcat: gVWCat, wk: gVWk }[tab] || vToday;
   document.body.classList.toggle('light', ['workouts', 'wcat', 'wk'].includes(tab));
   app.innerHTML = head + V();
   after[tab]?.();
@@ -1869,9 +1870,9 @@ after.progress = () => {
 
 /* ---------- Workouts tab: light catalogue of guided workouts ---------- */
 Object.assign(PH, { wc01: 1, wc02: 1, wc04: 1, wc05: 1, wc06: 1, wc07: 1, wc08: 1, wc09: 1, wc11: 1, wc12: 1, wc15: 1, wc19: 1, wc20: 1, wc22: 1, wc25: 1, wc27: 1, wc33: 1 });
-const WNEED = { mat: ['Mat', 'M3 15h18v3H3zM5 15c0-3 2-5 5-5h9'], chair: ['Chair', 'M7 3v9h10V3M6 12h12M7 12v9M17 12v9'], db: ['Dumbbells', 'M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12'], band: ['Resistance band', 'M5 12c0-4 3-7 7-7s7 3 7 7-3 7-7 7-7-3-7-7'], wall: ['A wall', 'M4 3h16v18H4zM4 9h16M4 15h16M10 3v6M14 9v6M10 15v6'], none: ['Nothing, just you', 'M12 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4M8 21l2-7-2-4h8l-2 4 2 7'] };
-const WTGT = { butt: ['Butt', 'wc33'], abs: ['Abs', 'wc20'], full: ['Full body', 'wc25'], legs: ['Legs', 'wc07'], arms: ['Arms', 'wc08'] };
-const WCAT = [
+const GWNEED = { mat: ['Mat', 'M3 15h18v3H3zM5 15c0-3 2-5 5-5h9'], chair: ['Chair', 'M7 3v9h10V3M6 12h12M7 12v9M17 12v9'], db: ['Dumbbells', 'M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12'], band: ['Resistance band', 'M5 12c0-4 3-7 7-7s7 3 7 7-3 7-7 7-7-3-7-7'], wall: ['A wall', 'M4 3h16v18H4zM4 9h16M4 15h16M10 3v6M14 9v6M10 15v6'], none: ['Nothing, just you', 'M12 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4M8 21l2-7-2-4h8l-2 4 2 7'] };
+const GWTGT = { butt: ['Butt', 'wc33'], abs: ['Abs', 'wc20'], full: ['Full body', 'wc25'], legs: ['Legs', 'wc07'], arms: ['Arms', 'wc08'] };
+const GWCAT = [
   { id: 'chair', n: 'Chair yoga', ph: 'catChair', b: 'NEW', met: 2.5 }, { id: 'senior', n: 'Fit at 60+', ph: 'wc02', b: 'POPULAR', met: 3 },
   { id: 'cali', n: 'Calisthenics', ph: 'catCali', b: 'NEW', met: 6 }, { id: 'taichi', n: 'Tai chi', ph: 'catTaichi', met: 3 },
   { id: 'wall', n: 'Wall pilates', ph: 'wc19', met: 3.5 }, { id: 'walk', n: 'Indoor walking', ph: 'wc04', met: 4 },
@@ -1881,125 +1882,125 @@ const WCAT = [
   { id: 'hiit', n: 'HIIT burn', ph: 'wc07', b: 'POPULAR', met: 8 }, { id: 'unwind', n: 'Unwind and recharge', ph: 'wc12', met: 2 },
   { id: 'gentle', n: 'Gentle days', ph: 'wc22', met: 2.5 }, { id: 'tone', n: 'Tone up', ph: 'wc27', met: 4.5 },
 ];
-const M = (n, s, f) => [n, s, f];
-const WK = [
+const WM = (n, s, f) => [n, s, f];
+const WKS = [
   // chair yoga
-  { id: 'ch1', cat: 'chair', n: 'Morning chair flow', lvl: 1, need: ['chair'], tgt: ['full'], d: 'Wake up stiff joints without getting on the floor. Slow breathing, gentle twists and easy leg lifts.', sets: [[1, [M('Seated breathing', 40, 'breathe'), M('Neck circles', 40, 'neck'), M('Arm circles', 40, 'armcircle')]], [2, [M('Seated twist', 40, 'twist'), M('Seated knee lifts', 40, 'x_marching'), M('Seated side stretch', 40, 'mountain')]]] },
-  { id: 'ch2', cat: 'chair', n: 'Chair strength', lvl: 1, need: ['chair'], tgt: ['legs'], d: 'Build stronger legs for stairs and getting up, using a chair for support.', sets: [[2, [M('Chair sit-to-stand', 40, 'x_bwsquat'), M('Calf raises holding the chair', 40, 'x_calfraise'), M('Chair pose with support', 30, 'chair'), M('Seated knee lifts', 40, 'x_marching')]]] },
-  { id: 'ch3', cat: 'chair', n: 'Desk break stretch', lvl: 1, need: ['chair'], tgt: ['full'], d: 'Five minutes to undo hours of sitting. Neck, back and hips.', sets: [[1, [M('Neck circles', 40, 'neck'), M('Seated cat-cow', 45, 'table'), M('Seated twist', 40, 'twist'), M('Seated forward fold', 45, 'fold'), M('Hip circles', 40, 'hipcircle')]]] },
+  { id: 'ch1', cat: 'chair', n: 'Morning chair flow', lvl: 1, need: ['chair'], tgt: ['full'], d: 'Wake up stiff joints without getting on the floor. Slow breathing, gentle twists and easy leg lifts.', sets: [[1, [WM('Seated breathing', 40, 'breathe'), WM('Neck circles', 40, 'neck'), WM('Arm circles', 40, 'armcircle')]], [2, [WM('Seated twist', 40, 'twist'), WM('Seated knee lifts', 40, 'x_marching'), WM('Seated side stretch', 40, 'mountain')]]] },
+  { id: 'ch2', cat: 'chair', n: 'Chair strength', lvl: 1, need: ['chair'], tgt: ['legs'], d: 'Build stronger legs for stairs and getting up, using a chair for support.', sets: [[2, [WM('Chair sit-to-stand', 40, 'x_bwsquat'), WM('Calf raises holding the chair', 40, 'x_calfraise'), WM('Chair pose with support', 30, 'chair'), WM('Seated knee lifts', 40, 'x_marching')]]] },
+  { id: 'ch3', cat: 'chair', n: 'Desk break stretch', lvl: 1, need: ['chair'], tgt: ['full'], d: 'Five minutes to undo hours of sitting. Neck, back and hips.', sets: [[1, [WM('Neck circles', 40, 'neck'), WM('Seated cat-cow', 45, 'table'), WM('Seated twist', 40, 'twist'), WM('Seated forward fold', 45, 'fold'), WM('Hip circles', 40, 'hipcircle')]]] },
   // 60+
-  { id: 'sn1', cat: 'senior', n: 'Balance and steadiness', lvl: 1, need: ['chair'], tgt: ['legs'], d: 'Practise the balance that keeps you steady on your feet, with a chair close by.', sets: [[2, [M('March in place', 40, 'x_marching'), M('Tree pose holding the chair', 30, 'tree'), M('Calf raises', 40, 'x_calfraise'), M('Slow squat and rise', 40, 'x_bwsquat')]]] },
-  { id: 'sn2', cat: 'senior', n: 'Easy full-body moves', lvl: 1, need: ['none'], tgt: ['full'], d: 'Light, joint-friendly movement for every major muscle.', sets: [[2, [M('Arm circles', 40, 'armcircle'), M('Wall push-ups', 40, 'x_inclinepush'), M('Step jacks', 40, 'x_stepjacks'), M('Hip circles', 40, 'hipcircle')]]] },
+  { id: 'sn1', cat: 'senior', n: 'Balance and steadiness', lvl: 1, need: ['chair'], tgt: ['legs'], d: 'Practise the balance that keeps you steady on your feet, with a chair close by.', sets: [[2, [WM('March in place', 40, 'x_marching'), WM('Tree pose holding the chair', 30, 'tree'), WM('Calf raises', 40, 'x_calfraise'), WM('Slow squat and rise', 40, 'x_bwsquat')]]] },
+  { id: 'sn2', cat: 'senior', n: 'Easy full-body moves', lvl: 1, need: ['none'], tgt: ['full'], d: 'Light, joint-friendly movement for every major muscle.', sets: [[2, [WM('Arm circles', 40, 'armcircle'), WM('Wall push-ups', 40, 'x_inclinepush'), WM('Step jacks', 40, 'x_stepjacks'), WM('Hip circles', 40, 'hipcircle')]]] },
   // calisthenics
-  { id: 'cl1', cat: 'cali', n: 'Push-up starter', lvl: 1, need: ['mat'], tgt: ['arms'], d: 'Work up to your first full push-up with easier versions first.', sets: [[3, [M('Wall push-ups', 40, 'x_inclinepush'), M('Knee push-ups', 35, 'x_kneepush'), M('Plank', 30, 'x_plank')]]] },
-  { id: 'cl2', cat: 'cali', n: 'Bodyweight strength', lvl: 2, need: ['mat'], tgt: ['full'], d: 'Push, squat and brace. A classic calisthenics circuit you can do anywhere.', sets: [[3, [M('Push-ups', 40, 'x_pushup'), M('Bodyweight squats', 45, 'x_bwsquat'), M('Reverse lunges', 45, 'x_revlunge'), M('Pike push-ups', 35, 'x_pikepush'), M('Leg raises', 35, 'x_legraise')]]] },
-  { id: 'cl3', cat: 'cali', n: 'Athlete circuit', lvl: 3, need: ['mat'], tgt: ['full'], d: 'Explosive moves and hard holds for experienced exercisers.', sets: [[3, [M('Burpees', 40, 'x_burpee'), M('Jump squats', 40, 'x_jumpsquat'), M('Diamond push-ups', 40, 'x_diamond'), M('Mountain climbers', 40, 'x_climbers'), M('Plank', 45, 'x_plank')]]] },
+  { id: 'cl1', cat: 'cali', n: 'Push-up starter', lvl: 1, need: ['mat'], tgt: ['arms'], d: 'Work up to your first full push-up with easier versions first.', sets: [[3, [WM('Wall push-ups', 40, 'x_inclinepush'), WM('Knee push-ups', 35, 'x_kneepush'), WM('Plank', 30, 'x_plank')]]] },
+  { id: 'cl2', cat: 'cali', n: 'Bodyweight strength', lvl: 2, need: ['mat'], tgt: ['full'], d: 'Push, squat and brace. A classic calisthenics circuit you can do anywhere.', sets: [[3, [WM('Push-ups', 40, 'x_pushup'), WM('Bodyweight squats', 45, 'x_bwsquat'), WM('Reverse lunges', 45, 'x_revlunge'), WM('Pike push-ups', 35, 'x_pikepush'), WM('Leg raises', 35, 'x_legraise')]]] },
+  { id: 'cl3', cat: 'cali', n: 'Athlete circuit', lvl: 3, need: ['mat'], tgt: ['full'], d: 'Explosive moves and hard holds for experienced exercisers.', sets: [[3, [WM('Burpees', 40, 'x_burpee'), WM('Jump squats', 40, 'x_jumpsquat'), WM('Diamond push-ups', 40, 'x_diamond'), WM('Mountain climbers', 40, 'x_climbers'), WM('Plank', 45, 'x_plank')]]] },
   // tai chi
-  { id: 'tc1', cat: 'taichi', n: 'Tai chi for calm', lvl: 1, need: ['none'], tgt: ['full'], d: 'Slow, flowing moves to settle your breath and loosen your body.', sets: [[2, [M('Opening breath', 45, 'mountain'), M('Wave hands like clouds', 50, 'warrior2'), M('Part the horse’s mane', 50, 'warrior'), M('Closing breath', 45, 'breathe')]]] },
-  { id: 'tc2', cat: 'taichi', n: 'Balance flow', lvl: 2, need: ['none'], tgt: ['legs'], d: 'Single-leg holds and deep stances to build balance and leg strength.', sets: [[2, [M('Horse stance hold', 40, 'squat'), M('Golden rooster balance', 30, 'tree'), M('Brush knee and push', 45, 'lunge'), M('Slow squat and rise', 40, 'x_bwsquat')]]] },
+  { id: 'tc1', cat: 'taichi', n: 'Tai chi for calm', lvl: 1, need: ['none'], tgt: ['full'], d: 'Slow, flowing moves to settle your breath and loosen your body.', sets: [[2, [WM('Opening breath', 45, 'mountain'), WM('Wave hands like clouds', 50, 'warrior2'), WM('Part the horse’s mane', 50, 'warrior'), WM('Closing breath', 45, 'breathe')]]] },
+  { id: 'tc2', cat: 'taichi', n: 'Balance flow', lvl: 2, need: ['none'], tgt: ['legs'], d: 'Single-leg holds and deep stances to build balance and leg strength.', sets: [[2, [WM('Horse stance hold', 40, 'squat'), WM('Golden rooster balance', 30, 'tree'), WM('Brush knee and push', 45, 'lunge'), WM('Slow squat and rise', 40, 'x_bwsquat')]]] },
   // wall pilates
-  { id: 'wp1', cat: 'wall', n: 'Wall pilates legs', lvl: 1, need: ['wall', 'mat'], tgt: ['legs', 'butt'], d: 'Use the wall to sculpt legs and glutes with control.', sets: [[2, [M('Wall sit', 40, 'x_wallsit'), M('Wall glute bridge', 40, 'x_bridge'), M('Calf raises', 40, 'x_calfraise'), M('Wall chair pose', 30, 'chair')]]] },
-  { id: 'wp2', cat: 'wall', n: 'Wall pilates core', lvl: 2, need: ['wall', 'mat'], tgt: ['abs'], d: 'Core control with your feet on the wall.', sets: [[2, [M('Dead bug', 40, 'x_deadbug'), M('Wall glute bridge', 40, 'x_bridge'), M('Wall push-ups', 40, 'x_inclinepush'), M('Plank', 35, 'x_plank')]]] },
+  { id: 'wp1', cat: 'wall', n: 'Wall pilates legs', lvl: 1, need: ['wall', 'mat'], tgt: ['legs', 'butt'], d: 'Use the wall to sculpt legs and glutes with control.', sets: [[2, [WM('Wall sit', 40, 'x_wallsit'), WM('Wall glute bridge', 40, 'x_bridge'), WM('Calf raises', 40, 'x_calfraise'), WM('Wall chair pose', 30, 'chair')]]] },
+  { id: 'wp2', cat: 'wall', n: 'Wall pilates core', lvl: 2, need: ['wall', 'mat'], tgt: ['abs'], d: 'Core control with your feet on the wall.', sets: [[2, [WM('Dead bug', 40, 'x_deadbug'), WM('Wall glute bridge', 40, 'x_bridge'), WM('Wall push-ups', 40, 'x_inclinepush'), WM('Plank', 35, 'x_plank')]]] },
   // walking
-  { id: 'wl1', cat: 'walk', n: '15-minute walk at home', lvl: 1, need: ['none'], tgt: ['full'], d: 'Brisk indoor walking with arm moves. No treadmill needed.', sets: [[1, [M('March in place', 120, 'x_marching'), M('Brisk walk', 180, 'x_brisk'), M('High knees, easy', 60, 'x_highknees'), M('Step jacks', 120, 'x_stepjacks'), M('Brisk walk', 180, 'x_brisk'), M('March and breathe', 120, 'x_marching')]]] },
-  { id: 'wl2', cat: 'walk', n: 'Power walk intervals', lvl: 2, need: ['none'], tgt: ['legs'], d: 'Alternate brisk walking with short faster bursts.', sets: [[4, [M('Brisk walk', 90, 'x_brisk'), M('High knees', 30, 'x_highknees'), M('Step jacks', 45, 'x_stepjacks')]]] },
+  { id: 'wl1', cat: 'walk', n: '15-minute walk at home', lvl: 1, need: ['none'], tgt: ['full'], d: 'Brisk indoor walking with arm moves. No treadmill needed.', sets: [[1, [WM('March in place', 120, 'x_marching'), WM('Brisk walk', 180, 'x_brisk'), WM('High knees, easy', 60, 'x_highknees'), WM('Step jacks', 120, 'x_stepjacks'), WM('Brisk walk', 180, 'x_brisk'), WM('March and breathe', 120, 'x_marching')]]] },
+  { id: 'wl2', cat: 'walk', n: 'Power walk intervals', lvl: 2, need: ['none'], tgt: ['legs'], d: 'Alternate brisk walking with short faster bursts.', sets: [[4, [WM('Brisk walk', 90, 'x_brisk'), WM('High knees', 30, 'x_highknees'), WM('Step jacks', 45, 'x_stepjacks')]]] },
   // pilates
-  { id: 'pl1', cat: 'pilates', n: 'Pilates core basics', lvl: 1, need: ['mat'], tgt: ['abs'], d: 'The key mat pilates moves for a strong, flat core.', sets: [[2, [M('The hundred', 40, 'boat'), M('Dead bug', 40, 'x_deadbug'), M('Bird dog', 40, 'x_birddog'), M('Glute bridges', 40, 'x_bridge')]]] },
-  { id: 'pl2', cat: 'pilates', n: 'Pilates sculpt', lvl: 2, need: ['mat'], tgt: ['abs', 'butt'], d: 'Slow, controlled moves that target your core and glutes.', sets: [[2, [M('Criss-cross', 40, 'x_bicycle'), M('Side plank left', 30, 'x_sideplank'), M('Side plank right', 30, 'x_sideplank'), M('Single-leg bridge', 35, 'bridge'), M('Teaser hold', 30, 'boat')]]] },
+  { id: 'pl1', cat: 'pilates', n: 'Pilates core basics', lvl: 1, need: ['mat'], tgt: ['abs'], d: 'The key mat pilates moves for a strong, flat core.', sets: [[2, [WM('The hundred', 40, 'boat'), WM('Dead bug', 40, 'x_deadbug'), WM('Bird dog', 40, 'x_birddog'), WM('Glute bridges', 40, 'x_bridge')]]] },
+  { id: 'pl2', cat: 'pilates', n: 'Pilates sculpt', lvl: 2, need: ['mat'], tgt: ['abs', 'butt'], d: 'Slow, controlled moves that target your core and glutes.', sets: [[2, [WM('Criss-cross', 40, 'x_bicycle'), WM('Side plank left', 30, 'x_sideplank'), WM('Side plank right', 30, 'x_sideplank'), WM('Single-leg bridge', 35, 'bridge'), WM('Teaser hold', 30, 'boat')]]] },
   // yoga
-  { id: 'yg1', cat: 'yoga', n: 'Sun-up yoga', lvl: 1, need: ['mat'], tgt: ['full'], d: 'A gentle flow to start the day feeling open and awake.', sets: [[1, [M('Mountain pose', 40, 'mountain'), M('Forward fold', 40, 'standfold'), M('Downward dog', 45, 'downdog'), M('Cobra', 35, 'cobra'), M('Child’s pose', 45, 'child'), M('Warrior I', 40, 'warrior'), M('Warrior II', 40, 'warrior2')]]] },
-  { id: 'yg2', cat: 'yoga', n: 'Strong yoga flow', lvl: 2, need: ['mat'], tgt: ['legs', 'abs'], d: 'Standing poses and holds that build strength and balance.', sets: [[2, [M('Chair pose', 35, 'chair'), M('Warrior II', 40, 'warrior2'), M('Triangle', 40, 'triangle'), M('Tree pose', 30, 'tree'), M('Boat pose', 30, 'boat')]]] },
+  { id: 'yg1', cat: 'yoga', n: 'Sun-up yoga', lvl: 1, need: ['mat'], tgt: ['full'], d: 'A gentle flow to start the day feeling open and awake.', sets: [[1, [WM('Mountain pose', 40, 'mountain'), WM('Forward fold', 40, 'standfold'), WM('Downward dog', 45, 'downdog'), WM('Cobra', 35, 'cobra'), WM('Child’s pose', 45, 'child'), WM('Warrior I', 40, 'warrior'), WM('Warrior II', 40, 'warrior2')]]] },
+  { id: 'yg2', cat: 'yoga', n: 'Strong yoga flow', lvl: 2, need: ['mat'], tgt: ['legs', 'abs'], d: 'Standing poses and holds that build strength and balance.', sets: [[2, [WM('Chair pose', 35, 'chair'), WM('Warrior II', 40, 'warrior2'), WM('Triangle', 40, 'triangle'), WM('Tree pose', 30, 'tree'), WM('Boat pose', 30, 'boat')]]] },
   // stretch
-  { id: 'st1', cat: 'stretch', n: 'Full-body stretch', lvl: 1, need: ['mat'], tgt: ['full'], d: 'Loosen tight hips, hamstrings and shoulders after a workout or a long day.', sets: [[1, [M('Neck circles', 40, 'neck'), M('Cat-cow', 45, 'table'), M('Low lunge stretch', 45, 'lowlunge'), M('Pigeon stretch', 45, 'pigeon'), M('Seated forward fold', 45, 'fold'), M('Lying twist', 45, 'twist'), M('Child’s pose', 50, 'child')]]] },
-  { id: 'st2', cat: 'stretch', n: 'Hip opener', lvl: 1, need: ['mat'], tgt: ['legs'], d: 'Release tight hips from sitting.', sets: [[1, [M('Hip circles', 40, 'hipcircle'), M('Low lunge stretch', 50, 'lowlunge'), M('Butterfly', 45, 'butterfly'), M('Pigeon stretch', 50, 'pigeon'), M('Happy baby', 45, 'happy')]]] },
+  { id: 'st1', cat: 'stretch', n: 'Full-body stretch', lvl: 1, need: ['mat'], tgt: ['full'], d: 'Loosen tight hips, hamstrings and shoulders after a workout or a long day.', sets: [[1, [WM('Neck circles', 40, 'neck'), WM('Cat-cow', 45, 'table'), WM('Low lunge stretch', 45, 'lowlunge'), WM('Pigeon stretch', 45, 'pigeon'), WM('Seated forward fold', 45, 'fold'), WM('Lying twist', 45, 'twist'), WM('Child’s pose', 50, 'child')]]] },
+  { id: 'st2', cat: 'stretch', n: 'Hip opener', lvl: 1, need: ['mat'], tgt: ['legs'], d: 'Release tight hips from sitting.', sets: [[1, [WM('Hip circles', 40, 'hipcircle'), WM('Low lunge stretch', 50, 'lowlunge'), WM('Butterfly', 45, 'butterfly'), WM('Pigeon stretch', 50, 'pigeon'), WM('Happy baby', 45, 'happy')]]] },
   // dumbbells
-  { id: 'db1', cat: 'db', n: 'Dumbbell full body', lvl: 2, need: ['db'], tgt: ['full'], d: 'One pair of dumbbells, every major muscle.', sets: [[3, [M('Goblet squat', 40, 'x_goblet'), M('Dumbbell row', 40, 'x_dbrow'), M('Shoulder press', 40, 'x_dbpress'), M('Romanian deadlift', 40, 'x_rdl'), M('Biceps curl', 40, 'x_dbcurl')]]] },
-  { id: 'db2', cat: 'db', n: 'Toned arms', lvl: 1, need: ['db'], tgt: ['arms'], d: 'Light dumbbells for shoulders, biceps and triceps.', sets: [[3, [M('Biceps curl', 40, 'x_dbcurl'), M('Hammer curl', 40, 'x_hammer'), M('Lateral raise', 35, 'x_latraise'), M('Overhead triceps extension', 40, 'x_ohext')]]] },
+  { id: 'db1', cat: 'db', n: 'Dumbbell full body', lvl: 2, need: ['db'], tgt: ['full'], d: 'One pair of dumbbells, every major muscle.', sets: [[3, [WM('Goblet squat', 40, 'x_goblet'), WM('Dumbbell row', 40, 'x_dbrow'), WM('Shoulder press', 40, 'x_dbpress'), WM('Romanian deadlift', 40, 'x_rdl'), WM('Biceps curl', 40, 'x_dbcurl')]]] },
+  { id: 'db2', cat: 'db', n: 'Toned arms', lvl: 1, need: ['db'], tgt: ['arms'], d: 'Light dumbbells for shoulders, biceps and triceps.', sets: [[3, [WM('Biceps curl', 40, 'x_dbcurl'), WM('Hammer curl', 40, 'x_hammer'), WM('Lateral raise', 35, 'x_latraise'), WM('Overhead triceps extension', 40, 'x_ohext')]]] },
   // band
-  { id: 'bd1', cat: 'band', n: 'Band booty burn', lvl: 1, need: ['band', 'mat'], tgt: ['butt'], d: 'Glute work with a mini band. Feel the burn on the sides of your hips.', sets: [[3, [M('Banded glute bridge', 40, 'x_bridge'), M('Banded squat', 40, 'x_bwsquat'), M('Donkey kicks', 40, 'table'), M('Band pull-apart', 35, 'x_bandpull')]]] },
-  { id: 'bd2', cat: 'band', n: 'Band upper body', lvl: 2, need: ['band'], tgt: ['arms'], d: 'Back, shoulders and arms with a long band.', sets: [[3, [M('Band pull-apart', 40, 'x_bandpull'), M('Band row', 40, 'x_dbrow'), M('Band shoulder press', 40, 'x_dbpress'), M('Band curl', 40, 'x_dbcurl')]]] },
+  { id: 'bd1', cat: 'band', n: 'Band booty burn', lvl: 1, need: ['band', 'mat'], tgt: ['butt'], d: 'Glute work with a mini band. Feel the burn on the sides of your hips.', sets: [[3, [WM('Banded glute bridge', 40, 'x_bridge'), WM('Banded squat', 40, 'x_bwsquat'), WM('Donkey kicks', 40, 'table'), WM('Band pull-apart', 35, 'x_bandpull')]]] },
+  { id: 'bd2', cat: 'band', n: 'Band upper body', lvl: 2, need: ['band'], tgt: ['arms'], d: 'Back, shoulders and arms with a long band.', sets: [[3, [WM('Band pull-apart', 40, 'x_bandpull'), WM('Band row', 40, 'x_dbrow'), WM('Band shoulder press', 40, 'x_dbpress'), WM('Band curl', 40, 'x_dbcurl')]]] },
   // lazy
-  { id: 'lz1', cat: 'lazy', n: 'In-bed toning', lvl: 1, need: ['none'], tgt: ['abs', 'butt'], d: 'Easy moves you can do lying down. Perfect for slow mornings.', sets: [[2, [M('Glute bridges', 40, 'x_bridge'), M('Dead bug', 40, 'x_deadbug'), M('Leg raises', 35, 'x_legraise'), M('Knee hugs', 40, 'happy')]]] },
-  { id: 'lz2', cat: 'lazy', n: 'Couch-side workout', lvl: 1, need: ['chair'], tgt: ['full'], d: 'Get moving in front of the TV. No getting changed needed.', sets: [[2, [M('Sit-to-stand', 40, 'x_bwsquat'), M('Seated knee lifts', 40, 'x_marching'), M('Chair dips', 35, 'x_benchdip'), M('Arm circles', 40, 'armcircle')]]] },
+  { id: 'lz1', cat: 'lazy', n: 'In-bed toning', lvl: 1, need: ['none'], tgt: ['abs', 'butt'], d: 'Easy moves you can do lying down. Perfect for slow mornings.', sets: [[2, [WM('Glute bridges', 40, 'x_bridge'), WM('Dead bug', 40, 'x_deadbug'), WM('Leg raises', 35, 'x_legraise'), WM('Knee hugs', 40, 'happy')]]] },
+  { id: 'lz2', cat: 'lazy', n: 'Couch-side workout', lvl: 1, need: ['chair'], tgt: ['full'], d: 'Get moving in front of the TV. No getting changed needed.', sets: [[2, [WM('Sit-to-stand', 40, 'x_bwsquat'), WM('Seated knee lifts', 40, 'x_marching'), WM('Chair dips', 35, 'x_benchdip'), WM('Arm circles', 40, 'armcircle')]]] },
   // hiit
-  { id: 'ht1', cat: 'hiit', n: 'Fat-burn HIIT', lvl: 2, need: ['none'], tgt: ['full'], d: 'Short, hard bursts to raise your heart rate fast.', sets: [[3, [M('Jumping jacks', 40, 'x_jacks'), M('Squat jumps', 30, 'x_jumpsquat'), M('Mountain climbers', 35, 'x_climbers'), M('High knees', 35, 'x_highknees'), M('Skaters', 35, 'x_skaters')]]] },
-  { id: 'ht2', cat: 'hiit', n: 'Burpee blast', lvl: 3, need: ['mat'], tgt: ['full'], d: 'For experienced exercisers. Push your limits.', sets: [[4, [M('Burpees', 40, 'x_burpee'), M('Jump squats', 40, 'x_jumpsquat'), M('Push-ups', 40, 'x_pushup'), M('Mountain climbers', 40, 'x_climbers')]]] },
+  { id: 'ht1', cat: 'hiit', n: 'Fat-burn HIIT', lvl: 2, need: ['none'], tgt: ['full'], d: 'Short, hard bursts to raise your heart rate fast.', sets: [[3, [WM('Jumping jacks', 40, 'x_jacks'), WM('Squat jumps', 30, 'x_jumpsquat'), WM('Mountain climbers', 35, 'x_climbers'), WM('High knees', 35, 'x_highknees'), WM('Skaters', 35, 'x_skaters')]]] },
+  { id: 'ht2', cat: 'hiit', n: 'Burpee blast', lvl: 3, need: ['mat'], tgt: ['full'], d: 'For experienced exercisers. Push your limits.', sets: [[4, [WM('Burpees', 40, 'x_burpee'), WM('Jump squats', 40, 'x_jumpsquat'), WM('Push-ups', 40, 'x_pushup'), WM('Mountain climbers', 40, 'x_climbers')]]] },
   // unwind
-  { id: 'uw1', cat: 'unwind', n: 'Evening wind-down', lvl: 1, need: ['mat'], tgt: ['full'], d: 'Slow stretches and breathing to switch off before bed.', sets: [[1, [M('Deep breathing', 60, 'breathe'), M('Cat-cow', 45, 'table'), M('Child’s pose', 60, 'child'), M('Legs up stretch', 60, 'legsup'), M('Relax and breathe', 90, 'corpse')]]] },
-  { id: 'uw2', cat: 'unwind', n: 'Stress release', lvl: 1, need: ['mat'], tgt: ['full'], d: 'Ease tension in your neck, shoulders and back.', sets: [[1, [M('Neck circles', 45, 'neck'), M('Arm circles', 40, 'armcircle'), M('Seated twist', 45, 'twist'), M('Forward fold', 45, 'standfold'), M('Breathing', 60, 'breathe')]]] },
+  { id: 'uw1', cat: 'unwind', n: 'Evening wind-down', lvl: 1, need: ['mat'], tgt: ['full'], d: 'Slow stretches and breathing to switch off before bed.', sets: [[1, [WM('Deep breathing', 60, 'breathe'), WM('Cat-cow', 45, 'table'), WM('Child’s pose', 60, 'child'), WM('Legs up stretch', 60, 'legsup'), WM('Relax and breathe', 90, 'corpse')]]] },
+  { id: 'uw2', cat: 'unwind', n: 'Stress release', lvl: 1, need: ['mat'], tgt: ['full'], d: 'Ease tension in your neck, shoulders and back.', sets: [[1, [WM('Neck circles', 45, 'neck'), WM('Arm circles', 40, 'armcircle'), WM('Seated twist', 45, 'twist'), WM('Forward fold', 45, 'standfold'), WM('Breathing', 60, 'breathe')]]] },
   // gentle days
-  { id: 'gd1', cat: 'gentle', n: 'Period-friendly flow', lvl: 1, need: ['mat'], tgt: ['full'], d: 'Soft movement that can ease cramps and low energy. Stop if anything hurts.', sets: [[1, [M('Deep breathing', 60, 'breathe'), M('Cat-cow', 50, 'table'), M('Child’s pose', 60, 'child'), M('Butterfly', 50, 'butterfly'), M('Lying twist', 50, 'twist'), M('Legs up stretch', 60, 'legsup')]]] },
-  { id: 'gd2', cat: 'gentle', n: 'Low-energy toning', lvl: 1, need: ['mat'], tgt: ['butt'], d: 'Gentle strength when you want to move but not push hard.', sets: [[2, [M('Glute bridges', 40, 'x_bridge'), M('Bird dog', 40, 'x_birddog'), M('Side-lying leg lift', 40, 'x_sideplank'), M('Child’s pose', 40, 'child')]]] },
+  { id: 'gd1', cat: 'gentle', n: 'Period-friendly flow', lvl: 1, need: ['mat'], tgt: ['full'], d: 'Soft movement that can ease cramps and low energy. Stop if anything hurts.', sets: [[1, [WM('Deep breathing', 60, 'breathe'), WM('Cat-cow', 50, 'table'), WM('Child’s pose', 60, 'child'), WM('Butterfly', 50, 'butterfly'), WM('Lying twist', 50, 'twist'), WM('Legs up stretch', 60, 'legsup')]]] },
+  { id: 'gd2', cat: 'gentle', n: 'Low-energy toning', lvl: 1, need: ['mat'], tgt: ['butt'], d: 'Gentle strength when you want to move but not push hard.', sets: [[2, [WM('Glute bridges', 40, 'x_bridge'), WM('Bird dog', 40, 'x_birddog'), WM('Side-lying leg lift', 40, 'x_sideplank'), WM('Child’s pose', 40, 'child')]]] },
   // tone
-  { id: 'tn1', cat: 'tone', n: 'Total body tone', lvl: 2, need: ['mat'], tgt: ['full'], d: 'Squats, lunges and planks to firm up from head to toe.', sets: [[3, [M('Bodyweight squats', 45, 'x_bwsquat'), M('Reverse lunges', 45, 'x_revlunge'), M('Push-ups', 35, 'x_pushup'), M('Glute bridges', 40, 'x_bridge'), M('Plank', 40, 'x_plank')]]] },
-  { id: 'tn2', cat: 'tone', n: 'Booty and legs', lvl: 2, need: ['mat'], tgt: ['butt', 'legs'], d: 'Shape and lift your glutes and legs.', sets: [[3, [M('Sumo squats', 45, 'x_bwsquat'), M('Single-leg bridge', 35, 'bridge'), M('Split squats', 40, 'x_splitsquat'), M('Donkey kicks', 40, 'table'), M('Wall sit', 40, 'x_wallsit')]]] },
-  { id: 'tn3', cat: 'tone', n: 'Flat belly', lvl: 1, need: ['mat'], tgt: ['abs'], d: 'A focused core session with easy-to-follow moves.', sets: [[2, [M('Crunch hold', 35, 'boat'), M('Bicycle crunches', 40, 'x_bicycle'), M('Leg raises', 35, 'x_legraise'), M('Plank', 35, 'x_plank'), M('Dead bug', 40, 'x_deadbug')]]] },
+  { id: 'tn1', cat: 'tone', n: 'Total body tone', lvl: 2, need: ['mat'], tgt: ['full'], d: 'Squats, lunges and planks to firm up from head to toe.', sets: [[3, [WM('Bodyweight squats', 45, 'x_bwsquat'), WM('Reverse lunges', 45, 'x_revlunge'), WM('Push-ups', 35, 'x_pushup'), WM('Glute bridges', 40, 'x_bridge'), WM('Plank', 40, 'x_plank')]]] },
+  { id: 'tn2', cat: 'tone', n: 'Booty and legs', lvl: 2, need: ['mat'], tgt: ['butt', 'legs'], d: 'Shape and lift your glutes and legs.', sets: [[3, [WM('Sumo squats', 45, 'x_bwsquat'), WM('Single-leg bridge', 35, 'bridge'), WM('Split squats', 40, 'x_splitsquat'), WM('Donkey kicks', 40, 'table'), WM('Wall sit', 40, 'x_wallsit')]]] },
+  { id: 'tn3', cat: 'tone', n: 'Flat belly', lvl: 1, need: ['mat'], tgt: ['abs'], d: 'A focused core session with easy-to-follow moves.', sets: [[2, [WM('Crunch hold', 35, 'boat'), WM('Bicycle crunches', 40, 'x_bicycle'), WM('Leg raises', 35, 'x_legraise'), WM('Plank', 35, 'x_plank'), WM('Dead bug', 40, 'x_deadbug')]]] },
 ];
-const WREST = 10, WLVL = ['', 'Beginner', 'Intermediate', 'Advanced'];
-const wkSec = w => w.sets.reduce((a, [r, ms]) => a + r * (ms.reduce((b, m) => b + m[1], 0) + WREST * ms.length), 0);
-const wkMin = w => Math.max(3, Math.round(wkSec(w) / 60));
-const wkCat = w => WCAT.find(c => c.id === w.cat);
-const wkKcal = w => Math.round(wkCat(w).met * 3.5 * ((S.profile && S.profile.wkg) || 70) / 200 * wkMin(w));
-const wkFig = w => w.sets[0][1][0][2];
-let wkF = { dur: '', tgt: '', lvl: 0 }, wkCatId = 'chair', wkId = 'ch1', wkHero = 0;
-const WFEAT = ['tn2', 'ht1', 'pl1', 'db1', 'yg1'];
-const wkDurOk = w => { const m = wkMin(w); return !wkF.dur || (wkF.dur === 's' ? m <= 10 : wkF.dur === 'm' ? m > 10 && m <= 20 : m > 20); };
-const wkList = () => WK.filter(w => wkDurOk(w) && (!wkF.tgt || w.tgt.includes(wkF.tgt)) && (!wkF.lvl || w.lvl === wkF.lvl));
-const wkMeta = w => `<span class="wkm">${icon('M12 8v5l3 2M9 2h6M12 4a9 9 0 1 0 0 18 9 9 0 0 0 0-18')}${wkMin(w)} min</span><span class="wkm">${icon('M12 2c3 4 6 7 6 11a6 6 0 0 1-12 0c0-2 1-4 3-6 0 2 1 3 2 3 0-3 1-6 1-8z')}${wkKcal(w)} kcal</span>`;
-const wkRow = w => `<button class="wkrow" data-wk="${w.id}"><span class="wkph" style="${bgph(wkCat(w).ph, 500)}"></span><span class="grow"><b>${esc(w.n)}</b><span class="small mute2">${wkMin(w)} min · ${wkKcal(w)} kcal · ${WLVL[w.lvl]}</span></span>${icon('M9 6l6 6-6 6')}</button>`;
-function vWorkouts() {
-  const feat = WFEAT.map(id => WK.find(w => w.id === id)), list = wkList(), anyF = wkF.dur || wkF.tgt || wkF.lvl;
-  const chip = (k, v, n) => `<button class="wkchip ${wkF[k] === v ? 'on' : ''}" data-wkf="${k}:${v}">${n}</button>`;
+const GWREST = 10, GWLVL = ['', 'Beginner', 'Intermediate', 'Advanced'];
+const gWkSec = w => w.sets.reduce((a, [r, ms]) => a + r * (ms.reduce((b, m) => b + m[1], 0) + GWREST * ms.length), 0);
+const gWkMin = w => Math.max(3, Math.round(gWkSec(w) / 60));
+const gWkCat = w => GWCAT.find(c => c.id === w.cat);
+const gWkKcal = w => Math.round(gWkCat(w).met * 3.5 * ((S.profile && S.profile.wkg) || 70) / 200 * gWkMin(w));
+const gWkFig = w => w.sets[0][1][0][2];
+let gWkF = { dur: '', tgt: '', lvl: 0 }, gWkCatId = 'chair', gWkId = 'ch1', gWkHero = 0;
+const GWFEAT = ['tn2', 'ht1', 'pl1', 'db1', 'yg1'];
+const gWkDurOk = w => { const m = gWkMin(w); return !gWkF.dur || (gWkF.dur === 's' ? m <= 10 : gWkF.dur === 'm' ? m > 10 && m <= 20 : m > 20); };
+const gWkList = () => WKS.filter(w => gWkDurOk(w) && (!gWkF.tgt || w.tgt.includes(gWkF.tgt)) && (!gWkF.lvl || w.lvl === gWkF.lvl));
+const gWkMeta = w => `<span class="wkm">${icon('M12 8v5l3 2M9 2h6M12 4a9 9 0 1 0 0 18 9 9 0 0 0 0-18')}${gWkMin(w)} min</span><span class="wkm">${icon('M12 2c3 4 6 7 6 11a6 6 0 0 1-12 0c0-2 1-4 3-6 0 2 1 3 2 3 0-3 1-6 1-8z')}${gWkKcal(w)} kcal</span>`;
+const gWkRow = w => `<button class="wkrow" data-wk="${w.id}"><span class="wkph" style="${bgph(gWkCat(w).ph, 500)}"></span><span class="grow"><b>${esc(w.n)}</b><span class="small mute2">${gWkMin(w)} min · ${gWkKcal(w)} kcal · ${GWLVL[w.lvl]}</span></span>${icon('M9 6l6 6-6 6')}</button>`;
+function gVWorkouts() {
+  const feat = GWFEAT.map(id => WKS.find(w => w.id === id)), list = gWkList(), anyF = gWkF.dur || gWkF.tgt || gWkF.lvl;
+  const chip = (k, v, n) => `<button class="wkchip ${gWkF[k] === v ? 'on' : ''}" data-wkf="${k}:${v}">${n}</button>`;
   return `<section class="wk stack">
-    <div class="wkhero" id="wkHero">${feat.map((w, i) => `<div class="wkslide"><div class="stage wk3d"><svg class="fig" viewBox="0 0 100 100" data-k="${wkFig(w)}"></svg></div><span class="wkbadge">${i === 0 ? 'POPULAR' : i === 1 ? 'TRENDING' : 'FEATURED'}</span><h2>${esc(w.n)}</h2><div class="wkmeta">${wkMeta(w)}</div><button class="wkgo" data-wks="${w.id}">Start</button></div>`).join('')}</div>
-    <div class="wkdots">${feat.map((_, i) => `<i class="${i === wkHero ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="wkhero" id="gWkHero">${feat.map((w, i) => `<div class="wkslide"><div class="stage wk3d"><svg class="fig" viewBox="0 0 100 100" data-k="${gWkFig(w)}"></svg></div><span class="wkbadge">${i === 0 ? 'POPULAR' : i === 1 ? 'TRENDING' : 'FEATURED'}</span><h2>${esc(w.n)}</h2><div class="wkmeta">${gWkMeta(w)}</div><button class="wkgo" data-wks="${w.id}">Start</button></div>`).join('')}</div>
+    <div class="wkdots">${feat.map((_, i) => `<i class="${i === gWkHero ? 'on' : ''}"></i>`).join('')}</div>
     <h4 class="wkh">Duration</h4><div class="wkchips">${chip('dur', 's', '5 - 10 min')}${chip('dur', 'm', '10 - 20 min')}${chip('dur', 'l', '20+ min')}</div>
-    <h4 class="wkh">Target areas</h4><div class="wktg">${Object.entries(WTGT).map(([k, [n, p]]) => `<button class="wkt ${wkF.tgt === k ? 'on' : ''}" data-wkf="tgt:${k}" style="${bgph(p, 500)}"><b>${n}</b></button>`).join('')}</div>
+    <h4 class="wkh">Target areas</h4><div class="wktg">${Object.entries(GWTGT).map(([k, [n, p]]) => `<button class="wkt ${gWkF.tgt === k ? 'on' : ''}" data-wkf="tgt:${k}" style="${bgph(p, 500)}"><b>${n}</b></button>`).join('')}</div>
     <h4 class="wkh">Level</h4><div class="wkchips">${chip('lvl', 1, 'Beginner')}${chip('lvl', 2, 'Intermediate')}${chip('lvl', 3, 'Advanced')}</div>
-    ${anyF ? `<div class="wkres"><div class="row between"><h4 class="wkh" style="margin:0">${list.length} workout${list.length === 1 ? '' : 's'}</h4><button class="wkclr" data-wkf="clear:1">Clear</button></div>${list.map(wkRow).join('') || '<p class="small mute2">Nothing matches. Try another filter.</p>'}</div>` : ''}
-    <h4 class="wkh">Categories</h4><div class="wkcats">${WCAT.map(c => `<button class="wkc" data-wcat="${c.id}" style="${bgph(c.ph, 500)}">${c.b ? `<span class="wkbad">${c.b}</span>` : ''}<b>${c.n}</b></button>`).join('')}</div>
+    ${anyF ? `<div class="wkres"><div class="row between"><h4 class="wkh" style="margin:0">${list.length} workout${list.length === 1 ? '' : 's'}</h4><button class="wkclr" data-wkf="clear:1">Clear</button></div>${list.map(gWkRow).join('') || '<p class="small mute2">Nothing matches. Try another filter.</p>'}</div>` : ''}
+    <h4 class="wkh">Categories</h4><div class="wkcats">${GWCAT.map(c => `<button class="wkc" data-wcat="${c.id}" style="${bgph(c.ph, 500)}">${c.b ? `<span class="wkbad">${c.b}</span>` : ''}<b>${c.n}</b></button>`).join('')}</div>
   </section>`;
 }
-function vWCat() {
-  const c = WCAT.find(x => x.id === wkCatId) || WCAT[0], ws = WK.filter(w => w.cat === c.id);
+function gVWCat() {
+  const c = GWCAT.find(x => x.id === gWkCatId) || GWCAT[0], ws = WKS.filter(w => w.cat === c.id);
   return `<section class="wk stack"><button class="wkback" data-tab="workouts">${icon('M15 5l-7 7 7 7')}</button>
     <div class="wkcathero" style="${bgph(c.ph, 900)}"><h1>${c.n}</h1><span>${ws.length} workouts</span></div>
-    <div class="wkres">${ws.map(wkRow).join('')}</div></section>`;
+    <div class="wkres">${ws.map(gWkRow).join('')}</div></section>`;
 }
-function vWk() {
-  const w = WK.find(x => x.id === wkId) || WK[0], c = wkCat(w), fav = (S.wkFav || {})[w.id];
+function gVWk() {
+  const w = WKS.find(x => x.id === gWkId) || WKS[0], c = gWkCat(w), fav = (S.wkFav || {})[w.id];
   return `<section class="wk wkd stack"><button class="wkback" data-wcat="${c.id}">${icon('M15 5l-7 7 7 7')}</button>
     <div class="wkdph" style="${bgph(c.ph, 900)}"></div>
     <div class="wkdbody stack">
-      <div class="row between"><h1>${esc(w.n)} <span class="mute2">| ${wkMin(w)} min</span></h1><button class="wkfav ${fav ? 'on' : ''}" id="wkFav" aria-label="Save">${icon('M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z')}</button></div>
-      <div class="wkmeta">${wkMeta(w).split('</span>')[1]}</span><span class="wkm">${icon('M4 20v-4M10 20v-8M16 20V8')}${WLVL[w.lvl]}</span></div>
+      <div class="row between"><h1>${esc(w.n)} <span class="mute2">| ${gWkMin(w)} min</span></h1><button class="wkfav ${fav ? 'on' : ''}" id="wkFav" aria-label="Save">${icon('M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z')}</button></div>
+      <div class="wkmeta">${gWkMeta(w).split('</span>')[1]}</span><span class="wkm">${icon('M4 20v-4M10 20v-8M16 20V8')}${GWLVL[w.lvl]}</span></div>
       <p class="mute2">${esc(w.d)}</p>
-      <hr><h4 class="wkh">What you need</h4><div class="wkneed">${w.need.map(k => `<div class="wkn"><span>${icon(WNEED[k][1])}</span>${WNEED[k][0]}</div>`).join('')}</div>
-      <hr><h4 class="wkh">Target areas</h4><div class="wkneed">${w.tgt.map(k => `<div class="wkn"><span class="wktgi" style="${bgph(WTGT[k][1], 500)}"></span>${WTGT[k][0]}</div>`).join('')}</div>
+      <hr><h4 class="wkh">What you need</h4><div class="wkneed">${w.need.map(k => `<div class="wkn"><span>${icon(GWNEED[k][1])}</span>${GWNEED[k][0]}</div>`).join('')}</div>
+      <hr><h4 class="wkh">Target areas</h4><div class="wkneed">${w.tgt.map(k => `<div class="wkn"><span class="wktgi" style="${bgph(GWTGT[k][1], 500)}"></span>${GWTGT[k][0]}</div>`).join('')}</div>
       <hr><div class="wkcoach"><span class="wkcl">${typeof FITME_LOGO !== 'undefined' ? FITME_LOGO : ''}</span><span class="grow"><b>Train with FitMe AI Coach</b><span class="small mute2">3D demos and voice cues for every move</span></span></div>
       ${w.sets.map(([r, ms], i) => `<h4 class="wkh">Set ${i + 1}${r > 1 ? ` · <em>Repeat ${r} times</em>` : ''}</h4><div class="wksets">${ms.map(([n, s, f]) => `<div class="wkmv"><img class="wkth" data-snap="${f}" alt=""><span class="grow"><b>${esc(n)}</b><span class="small mute2">${s} sec</span></span></div>`).join('')}</div>`).join('')}
     </div>
     <div class="wkcta"><button class="wkstart" data-wks="${w.id}">Start workout ${icon('M7 4l13 8-13 8z')}</button></div></section>`;
 }
-function wkStart(id) {
-  const w = WK.find(x => x.id === id); if (!w) return; const st = [];
+function gWkStart(id) {
+  const w = WKS.find(x => x.id === id); if (!w) return; const st = [];
   w.sets.forEach(([r, ms], si) => { for (let k = 1; k <= r; k++) ms.forEach(([n, s, f], i) => {
     st.push({ type: 'time', name: n, sec: s, fig: f, group: `Set ${si + 1}${r > 1 ? ` · round ${k} of ${r}` : ''}` });
     const nx = ms[i + 1] || (k < r ? ms[0] : (w.sets[si + 1] || [0, [null]])[1][0]);
-    if (nx) st.push({ type: 'rest', name: 'Rest, next: ' + nx[0], sec: WREST, fig: 'breathe', group: 'Rest' }); }); });
+    if (nx) st.push({ type: 'rest', name: 'Rest, next: ' + nx[0], sec: GWREST, fig: 'breathe', group: 'Rest' }); }); });
   openPlayer(w.n, st);
 }
 document.addEventListener('click', e => {
   const t = e.target.closest?.('[data-wcat],[data-wk],[data-wks],[data-wkf]'); if (!t) return;
-  if (t.dataset.wks) return wkStart(t.dataset.wks);
-  if (t.dataset.wk) { wkId = t.dataset.wk; return go('wk'); }
-  if (t.dataset.wcat) { wkCatId = t.dataset.wcat; return go('wcat'); }
+  if (t.dataset.wks) return gWkStart(t.dataset.wks);
+  if (t.dataset.wk) { gWkId = t.dataset.wk; return go('wk'); }
+  if (t.dataset.wcat) { gWkCatId = t.dataset.wcat; return go('wcat'); }
   const [k, v] = t.dataset.wkf.split(':');
-  if (k === 'clear') wkF = { dur: '', tgt: '', lvl: 0 }; else { const val = k === 'lvl' ? +v : v; wkF[k] = wkF[k] === val ? (k === 'lvl' ? 0 : '') : val; }
+  if (k === 'clear') gWkF = { dur: '', tgt: '', lvl: 0 }; else { const val = k === 'lvl' ? +v : v; gWkF[k] = gWkF[k] === val ? (k === 'lvl' ? 0 : '') : val; }
   const y = scrollY; render(); scrollTo(0, y);
 });
-after.workouts = () => { const h = $('#wkHero'); if (h) { h.scrollLeft = wkHero * h.clientWidth; h.addEventListener('scroll', () => { const i = Math.round(h.scrollLeft / h.clientWidth); if (i !== wkHero) { wkHero = i; document.querySelectorAll('.wkdots i').forEach((d, j) => d.classList.toggle('on', j === i)); } }, { passive: true }); } };
-after.wk = () => { $('#wkFav')?.addEventListener('click', () => { S.wkFav = S.wkFav || {}; S.wkFav[wkId] = !S.wkFav[wkId]; save(); $('#wkFav').classList.toggle('on', !!S.wkFav[wkId]); }); };
+after.workouts = () => { const h = $('#gWkHero'); if (h) { h.scrollLeft = gWkHero * h.clientWidth; h.addEventListener('scroll', () => { const i = Math.round(h.scrollLeft / h.clientWidth); if (i !== gWkHero) { gWkHero = i; document.querySelectorAll('.wkdots i').forEach((d, j) => d.classList.toggle('on', j === i)); } }, { passive: true }); } };
+after.wk = () => { $('#wkFav')?.addEventListener('click', () => { S.wkFav = S.wkFav || {}; S.wkFav[gWkId] = !S.wkFav[gWkId]; save(); $('#wkFav').classList.toggle('on', !!S.wkFav[gWkId]); }); };
 
 render();
 setTimeout(() => { if (S.profile) lvStart(); }, 1500);
