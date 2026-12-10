@@ -47,7 +47,7 @@ window.FITME_LOGO = '<svg aria-hidden="true" viewBox="0 0 512 512"><defs><linear
       <div class="lg-card">
         <form id="lgA"><label class="lg-l" for="lgN">${quick ? 'Enter your mobile number to get started' : 'Log in with your mobile number'}</label>
           <div class="lg-phone"><select id="lgC" aria-label="Country code">${CCS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select><input id="lgN" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="50 123 4567" required></div>
-          <button class="btn block lg-go" id="lgSend">${quick ? 'Get started' : 'Send code'} <span aria-hidden="true">→</span></button></form>
+          <button class="btn block lg-go" id="lgSend">${quick ? 'Get started' : 'Send code'} <span aria-hidden="true">→</span></button>${quick ? '<button type="button" class="btn ghost block lg-guest" id="lgGuest">Continue as guest</button>' : ''}</form>
         <form id="lgB" class="hide"><label class="lg-l" for="lgO">Enter the 6-digit code sent to <span id="lgTo"></span></label><input class="in lg-otp" id="lgO" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
           <button class="btn block lg-go">Verify and continue</button><div class="row between" style="margin-top:8px"><button type="button" class="btn ghost sm" id="lgBack">Change number</button><button type="button" class="btn ghost sm" id="lgRe" disabled>Resend code</button></div></form>
         <p class="small" id="lgMsg" role="alert" style="color:var(--coral);margin:8px 0 0"></p>
@@ -68,6 +68,7 @@ window.FITME_LOGO = '<svg aria-hidden="true" viewBox="0 0 512 512"><defs><linear
     };
     $('#lgA').addEventListener('submit', e => { e.preventDefault(); send(); });
     $('#lgRe').addEventListener('click', send);
+    $('#lgGuest')?.addEventListener('click', () => { try { localStorage.setItem('fitme.phone', JSON.stringify({ guest: true })); } catch (e) {} location.reload(); });
     $('#lgBack').addEventListener('click', () => { $('#lgB').classList.add('hide'); $('#lgA').classList.remove('hide'); msg(''); });
     $('#lgB').addEventListener('submit', async e => {
       e.preventDefault(); msg('');
