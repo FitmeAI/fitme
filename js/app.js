@@ -435,7 +435,7 @@ function render() {
   $('#tabs').classList.remove('hide');
   $('#tabs').innerHTML = TABS.map(([k, n, d]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}" aria-label="${n}">${icon(d)}${n}</button>`).join('');
   const hr = new Date().getHours(), hi = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
-  const head = `<header class="top"><button class="hello" data-tab="me" style="background:none;border:0;padding:0;text-align:left" aria-label="Profile and progress"><span class="pic">${esc((S.profile.name || 'M')[0].toUpperCase())}</span><span><small>${hi}</small><b>Hello, ${esc(S.profile.name || 'there')}</b></span></button><div class="sp"></div><button class="av" data-tab="devices" aria-label="Watches and bands" title="Watches and bands">${icon('M8 3h8l1 4H7zM7 17h10l-1 4H8zM6 7h12v10H6zM12 10v3l2 1')}</button><button class="av" data-tab="live" aria-label="Live coaching" title="Live coaching">${icon('M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4')}</button></header>`;
+  const head = `<header class="top"><button class="hello" data-tab="me" style="background:none;border:0;padding:0;text-align:left" aria-label="Profile and progress"><span class="pic">${esc((S.profile.name || 'M')[0].toUpperCase())}</span><span><small>${hi}</small><b>Hello, ${esc((S.profile.name || 'there').split(' ')[0])}</b></span></button><div class="sp"></div><button class="av" data-tab="devices" aria-label="Watches and bands" title="Watches and bands">${icon('M8 3h8l1 4H7zM7 17h10l-1 4H8zM6 7h12v10H6zM12 10v3l2 1')}</button><button class="av" data-tab="live" aria-label="Live coaching" title="Live coaching">${icon('M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4')}</button></header>`;
   const V = { today: vToday, train: vTrain, form: vForm, food: vFood, coach: vCoach, me: vMe, devices: vDevices, live: vLive, sleep: vSleep, walk: vWalk, experts: vExperts, weight: vWeight }[tab] || vToday;
   app.innerHTML = head + V();
   after[tab]?.();
@@ -811,6 +811,74 @@ setInterval(() => {
   const fire = (id, title, body) => { if (S.slFired === k + id) return; S.slFired = k + id; save(); toast(title); say(body, true); try { if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body, icon: 'apple-touch-icon.png' }); } catch (e) {} };
   if (now === ((bed - sl.wind) + 1440) % 1440) fire('w', `Wind down: bedtime in ${sl.wind} minutes`, `Time to wind down. Lights low and screens away. Bedtime in ${sl.wind} minutes.`);
   else if (now === bed) fire('b', 'Bedtime 🌙', 'It is bedtime. Sleep well, you earned it.');
+}, 30000);
+
+/* ---------- Live video sessions booked over WhatsApp ---------- */
+const VTYPES = [
+  ['pt', '1:1 personal training', 45, 'coach', 'M6 9v6M18 9v6M3 11v2M21 11v2M6 12h12'], ['form', 'Form check', 20, 'coach', 'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M12 9v6M9 12h6'],
+  ['yoga', 'Yoga 1:1', 45, 'coach', 'M12 4a2 2 0 1 0 0 .01M4 20c3-1 5-4 8-4s5 3 8 4M7 11l5 2 5-2'], ['box', 'Boxing pads 1:1', 45, 'coach', 'M7 6h7a4 4 0 0 1 4 4v3a4 4 0 0 1-4 4H9a2 2 0 0 1-2-2zM7 10H5v4h2'],
+  ['diet', 'Dietitian consult', 30, 'diet', 'M12 21c-4-2-7-6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4-3 8-7 10zM12 8c0-2 1-4 3-5'], ['doc', 'Fitness doctor consult', 30, 'doc', 'M12 5v14M5 12h14'],
+];
+const VAPPS = [['wa', 'WhatsApp video'], ['meet', 'Google Meet'], ['zoom', 'Zoom']];
+const VSLOTS = ['06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '13:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00'];
+let VB = { type: 'pt', day: 0, slot: '', app: 'wa', note: '' };
+const vAt = (day, slot) => { const d = addDays(new Date(), day), [h, m] = slot.split(':').map(Number); d.setHours(h, m, 0, 0); return d; };
+const vFmtT = d => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), vFmtD = d => d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+const vTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return ''; } };
+function vMsg(b, kind = 'book') {
+  const t = VTYPES.find(x => x[0] === b.type), d = new Date(b.at), app = VAPPS.find(a => a[0] === b.app)[1], p = S.profile || {};
+  if (kind === 'cancel') return `Hi FitMe! I need to cancel my ${t[1]} video session on ${vFmtD(d)} at ${vFmtT(d)}. Sorry for the change.`;
+  if (kind === 'join') return `Hi FitMe! I'm ready for my ${t[1]} video session now (${vFmtT(d)}).`;
+  return `Hi FitMe! I'd like to book a live video session.\n• Session: ${t[1]} (${t[2]} min)\n• Date: ${vFmtD(d)}\n• Time: ${vFmtT(d)} (${vTz()})\n• Call on: ${app}\n• Name: ${p.name || ''}${p.goal && GOALS[p.goal] ? '\n• Goal: ' + GOALS[p.goal].n : ''}${b.note ? '\n• Note: ' + b.note : ''}\nPlease confirm. Thank you!`;
+}
+const vWa = txt => `https://wa.me/${WA_COACH}?text=${encodeURIComponent(txt)}`;
+function videoBook() {
+  const now = new Date(), list = (S.vbook || []).filter(b => b.at + 60 * 60000 > Date.now()).sort((a, b) => a.at - b.at);
+  const up = list.map(b => {
+    const t = VTYPES.find(x => x[0] === b.type), d = new Date(b.at), mins = Math.round((b.at - Date.now()) / 60000), live = mins <= 10;
+    return `<div class="vsess ${live ? 'live' : ''}"><div class="row between" style="align-items:flex-start"><div><span class="tag" style="background:${live ? 'var(--lime)' : '#222'};color:${live ? '#0a0a0a' : '#fff'}">${live ? '● Starting now' : 'Requested'}</span><h3 style="margin:8px 0 2px">${t[1]}</h3><p class="small muted">${vFmtD(d)} · ${vFmtT(d)} · ${t[2]} min · ${VAPPS.find(a => a[0] === b.app)[1]}</p></div><div class="vcount num">${mins > 1440 ? Math.floor(mins / 1440) + 'd ' + Math.floor(mins % 1440 / 60) + 'h' : mins > 60 ? Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm' : Math.max(0, mins) + 'm'}<small>${mins > 0 ? 'to go' : 'live'}</small></div></div>
+      <div class="row" style="gap:8px;margin-top:10px">${live ? `<a class="btn sm wa-btn" href="${vWa(vMsg(b, 'join'))}" target="_blank" rel="noopener">${WA_ICON} Join: I’m ready</a>` : `<button class="btn ghost sm" data-vcal="${b.at}">${icon('M7 3v3M17 3v3M4 8h16M5 5h14v15H5z')} Add to calendar</button>`}<a class="btn ghost sm" href="${vWa('Hi FitMe! About my session on ' + vFmtD(d) + ' at ' + vFmtT(d) + ': ')}" target="_blank" rel="noopener">Message</a><button class="btn ghost sm" data-vcancel="${b.at}" style="color:var(--coral)">Cancel</button></div></div>`;
+  }).join('');
+  const days = Array.from({ length: 7 }, (_, i) => addDays(now, i));
+  return `${up ? `<div class="card stack"><h3>Your video sessions</h3>${up}<p class="small muted">Your coach confirms on WhatsApp and calls you, or sends the ${'Meet or Zoom'} link, at the time you picked.</p></div>` : ''}
+  <div class="card stack vbook"><div class="vhead" style="${bgph('tLive', 900)}"><span class="glass">● Live video</span><h2>Book a live video session</h2><p>Train face to face with a real coach, from home or the gym.</p></div>
+    <label class="f">1. Choose a session</label><div class="vtypes">${VTYPES.map(([id, n, m, , ic]) => `<button class="vtype ${VB.type === id ? 'on' : ''}" data-vtype="${id}"><span>${icon(ic)}</span><b>${n}</b><small>${m} min</small></button>`).join('')}</div>
+    <label class="f">2. Pick a day</label><div class="vdays">${days.map((d, i) => `<button class="vday ${VB.day === i ? 'on' : ''}" data-vday="${i}"><small>${i === 0 ? 'Today' : i === 1 ? 'Tmrw' : d.toLocaleDateString(undefined, { weekday: 'short' })}</small><b class="num">${d.getDate()}</b><small>${d.toLocaleDateString(undefined, { month: 'short' })}</small></button>`).join('')}</div>
+    <label class="f">3. Pick a time <span class="muted small">(${vTz()})</span></label><div class="vslots">${VSLOTS.map(sl => { const at = vAt(VB.day, sl), past = at.getTime() < Date.now() + 30 * 60000, taken = (S.vbook || []).some(b => b.at === at.getTime()); return `<button class="chip ${VB.slot === sl ? 'on' : ''}" data-vslot="${sl}" ${past || taken ? 'disabled' : ''}>${vFmtT(at)}</button>`; }).join('')}</div>
+    <label class="f">4. Call on</label><div class="seg">${VAPPS.map(([id, n]) => `<button class="${VB.app === id ? 'on' : ''}" data-vapp="${id}">${n}</button>`).join('')}</div>
+    <input class="in" id="vNote" placeholder="Anything your coach should know? (optional)" value="${esc(VB.note)}" maxlength="140">
+    <a class="btn block wa-btn ${VB.slot ? '' : 'dis'}" id="vGo" href="#" target="_blank" rel="noopener">${WA_ICON} ${VB.slot ? `Request ${vFmtD(vAt(VB.day, VB.slot))}, ${vFmtT(vAt(VB.day, VB.slot))}` : 'Pick a time to continue'}</a>
+    <p class="small muted">Opens WhatsApp with your booking details ready to send to your coach (+971 52 962 0546).</p></div>`;
+}
+function bindVideoBook() {
+  const r = () => render();
+  document.querySelectorAll('[data-vtype]').forEach(b => b.onclick = () => { VB.type = b.dataset.vtype; r(); });
+  document.querySelectorAll('[data-vday]').forEach(b => b.onclick = () => { VB.day = +b.dataset.vday; VB.slot = ''; r(); });
+  document.querySelectorAll('[data-vslot]').forEach(b => b.onclick = () => { VB.slot = b.dataset.vslot; r(); });
+  document.querySelectorAll('[data-vapp]').forEach(b => b.onclick = () => { VB.app = b.dataset.vapp; r(); });
+  $('#vNote')?.addEventListener('input', e => { VB.note = e.target.value; });
+  const go = $('#vGo'); if (go) go.onclick = e => {
+    if (!VB.slot) { e.preventDefault(); toast('Pick a time first'); return; }
+    const b = { type: VB.type, at: vAt(VB.day, VB.slot).getTime(), app: VB.app, note: VB.note.trim() };
+    go.href = vWa(vMsg(b)); (S.vbook ||= []).push(b); save(); VB = { ...VB, slot: '', note: '' };
+    setTimeout(() => { render(); toast('Request sent to WhatsApp. Your coach will confirm.'); }, 600);
+  };
+  document.querySelectorAll('[data-vcancel]').forEach(b => b.onclick = () => {
+    const at = +b.dataset.vcancel, bk = (S.vbook || []).find(x => x.at === at); if (!bk) return;
+    if (!b.dataset.c) { b.dataset.c = 1; b.textContent = 'Tap to confirm'; return; }
+    S.vbook = S.vbook.filter(x => x.at !== at); save(); window.open(vWa(vMsg(bk, 'cancel')), '_blank'); render();
+  });
+  document.querySelectorAll('[data-vcal]').forEach(b => b.onclick = () => {
+    const bk = (S.vbook || []).find(x => x.at === +b.dataset.vcal), t = VTYPES.find(x => x[0] === bk.type), f = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//FitMe//Live//EN\r\nBEGIN:VEVENT\r\nUID:fitme-live-${bk.at}@fitme\r\nDTSTAMP:${f(new Date())}\r\nDTSTART:${f(new Date(bk.at))}\r\nDTEND:${f(new Date(bk.at + t[2] * 60000))}\r\nSUMMARY:FitMe live: ${t[1]}\r\nDESCRIPTION:Video session with your FitMe coach on ${VAPPS.find(a => a[0] === bk.app)[1]}. WhatsApp +971 52 962 0546\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:FitMe live session in 15 minutes\r\nTRIGGER:-PT15M\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'FitMe-live-session.ics'; document.body.appendChild(a); a.click(); a.remove(); toast('Calendar file ready');
+  });
+}
+// heads-up 10 minutes before a booked video session
+setInterval(() => {
+  const b = (S.vbook || []).find(x => { const m = (x.at - Date.now()) / 60000; return m <= 10 && m > 9; }); if (!b || S.vFired === b.at) return;
+  S.vFired = b.at; save(); const t = VTYPES.find(x => x[0] === b.type); toast(`Your ${t[1]} starts in 10 minutes`); say(`Your ${t[1]} video session starts in 10 minutes.`, true);
+  try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Live session in 10 minutes', { body: t[1] + ' with your FitMe coach', icon: 'apple-touch-icon.png' }); } catch (e) {}
 }, 30000);
 
 /* ---------- Body weight ---------- */
@@ -1453,7 +1521,7 @@ const mine = () => LV.bookings[LV.uid]?.ids || [];
 function vLive() {
   if (!LV.started) lvStart();
   if (!LV.ready) return `<section class="stack"><h1>Live coaching</h1><p class="muted">Connecting…</p></section>`;
-  if (LV.err) return `<section class="stack"><h1>Live coaching</h1>${waCard('Talk to a personal coach on WhatsApp.')}${expertsCard('More experts', 'Need advice beyond training? Book a dietitian or a sports doctor on WhatsApp.', ['diet', 'doc'])}<p class="small muted">Group classes and in-app coach chat open here soon.</p></section>`;
+  if (LV.err) return `<section class="stack"><h1>Live coaching</h1>${videoBook()}${expertsCard('More experts', 'Need advice beyond training? Book a dietitian or a sports doctor on WhatsApp.', ['diet', 'doc'])}<p class="small muted">Group classes and in-app coach chat open here soon.</p></section>`;
   const segs = LV.coach ? `<div class="seg"><button class="${LV.seg === 'member' ? 'on' : ''}" data-lseg="member">Member view</button><button class="${LV.seg === 'coach' ? 'on' : ''}" data-lseg="coach">Coach dashboard${LV.chats.some(c => c.unreadCoach) ? ' •' : ''}</button></div>` : '';
   return `<section class="stack"><h1>Live coaching</h1><p class="muted">Train live with a real coach over video: group classes, private 1:1 sessions and direct chat.</p>${segs}${LV.seg === 'coach' && LV.coach ? vCoachDash() : vMemberLive()}</section>`;
 }
@@ -1521,6 +1589,7 @@ function memberSummary() {
   return { phone: p.phone ? (p.cc || '') + ' ' + p.phone : '', goal: GOALS[p.goal].n, level: LEVELS[p.lvl].n, where: WHERE[p.where].n, days: p.days, bmi: mt.bmi, wkg: p.wkg, target: p.target || 0, kcal: mt.kcal, health: p.cond.map(c => COND[c]).join(', '), ready: rd?.score ?? null, recent: S.logs.workouts.slice(-5).reverse().map(w => `${w.d} ${w.t} ${w.min}m`), at: dkey() };
 }
 after.live = () => {
+  bindVideoBook();
   updBadge();
   document.querySelectorAll('[data-lseg]').forEach(b => b.onclick = () => { LV.seg = b.dataset.lseg; render(); });
   const err = e => toast(e?.code === 'permission_denied' || /permission|denied/i.test(e?.message || '') ? 'You need Contributor access to do that. Ask the app owner.' : 'Couldn’t save. Try again.');
