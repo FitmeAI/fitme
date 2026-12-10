@@ -396,3 +396,16 @@ h3{font-weight:700;letter-spacing:-.01em}
 @keyframes pjDrain{to{transform:translateY(22px)}}
 .pf-stream{position:absolute;left:127px;top:44px;width:7px;height:0;border-radius:4px;background:linear-gradient(#bfe8ff,#5ac8fa);box-shadow:0 0 10px #5ac8fa;animation:pfStream 2.6s linear forwards}
 @keyframes pfStream{0%,33%{height:0;top:44px;opacity:0}36%{opacity:1}44%{height:200px;top:44px}74%{height:200px;top:44px;opacity:1}84%{height:0;top:244px;opacity:1}85%,100%{opacity:0;height:0}}
+
+/* glass pitcher */
+.jar2{position:relative;width:128px;flex:none}
+.jar2 .pitcher{width:100%;height:auto;display:block;filter:drop-shadow(0 0 16px #5ac8fa33)}
+.jar2 .pw{transition:transform 1.1s cubic-bezier(.3,1.2,.5,1)}
+.pitcher .pwv{animation:pwv 3s linear infinite}@keyframes pwv{to{transform:translateX(-32px)}}
+.jar2 .jar-left{left:-6px;top:56%}
+.pf-jar{width:104px;height:126px;left:118px;top:14px;transform-origin:6px 24px}
+.pf-jar .pitcher{width:104px;height:126px}
+.pj .pw,.pf-jar .pw{animation:pjDrain2 1.2s .95s linear forwards}@keyframes pjDrain2{from{transform:translateY(22px)}to{transform:translateY(46px)}}
+.pf-stream{left:121px;top:38px}
+@keyframes pfStream{0%,33%{height:0;top:38px;opacity:0}36%{opacity:1}44%{height:206px;top:38px}74%{height:206px;top:38px;opacity:1}84%{height:0;top:244px;opacity:1}85%,100%{opacity:0;height:0}}
+.pf-w{fill:#6cc8f5;fill-opacity:.8}.pf-wave{fill:#9fe0ff;fill-opacity:.85}

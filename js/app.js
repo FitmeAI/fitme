@@ -865,14 +865,28 @@ after.experts = () => bindCommon();
 
 /* ---------- Water reminders ---------- */
 const getWr = () => (S.waterRem ||= { on: true, every: 60, from: '08:00', to: '22:00' });
+// clear hammered-glass pitcher, water level 0..1
+function pitcher(id, lvl, wid, to) {
+  const body = 'M8 30L22 26L86 24C88 34 90 40 94 50C104 74 110 100 108 126C106 146 96 154 80 154L36 154C20 154 10 146 10 126C8 100 14 74 24 54C28 46 26 38 20 34Z';
+  return `<svg class="pitcher" viewBox="0 0 132 160" aria-hidden="true"><defs><clipPath id="${id}c"><path d="${body}"/></clipPath>
+    <pattern id="${id}h" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="3.2" fill="none" stroke="#fff" stroke-opacity=".1"/></pattern>
+    <linearGradient id="${id}w" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8fdcff" stop-opacity=".75"/><stop offset="1" stop-color="#2b9be8" stop-opacity=".85"/></linearGradient>
+    <linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".25" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+    <path d="M92 48C122 44 130 58 125 94C122 114 114 122 104 124" fill="none" stroke="#cfefff" stroke-opacity=".55" stroke-width="10" stroke-linecap="round"/>
+    <path d="M92 48C122 44 130 58 125 94C122 114 114 122 104 124" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3" stroke-linecap="round"/>
+    <path d="${body}" fill="#ffffff0c"/>
+    <g clip-path="url(#${id}c)"><g class="pw" ${wid ? `id="${wid}" data-to="${to}"` : ''} style="transform:translateY(${(1 - lvl) * 112}px)"><path d="M-40 42q8-5 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0V170H-40z" fill="url(#${id}w)" class="pwv"/><rect x="34" y="60" width="16" height="16" rx="3" fill="#fff" fill-opacity=".22" transform="rotate(14 42 68)"/><rect x="60" y="72" width="14" height="14" rx="3" fill="#fff" fill-opacity=".18" transform="rotate(-10 67 79)"/></g>
+      <rect width="132" height="160" fill="url(#${id}h)"/><rect width="132" height="160" fill="url(#${id}s)"/></g>
+    <path d="${body}" fill="none" stroke="#cfefff" stroke-opacity=".85" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M24 44H92" stroke="#cfefff" stroke-opacity=".5" stroke-width="2"/>
+    <path d="M22 26C30 12 78 10 86 24Z" fill="#ffffff14" stroke="#cfefff" stroke-opacity=".8" stroke-width="2.5" stroke-linejoin="round"/>
+    <rect x="47" y="6" width="14" height="10" rx="3" fill="#ffffff1a" stroke="#cfefff" stroke-opacity=".8" stroke-width="2"/></svg>`;
+}
+const tumbler = id => `<svg viewBox="0 0 60 80"><defs><clipPath id="${id}"><path d="M8 6h44l-5 68H13z"/></clipPath><pattern id="${id}h" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="2.4" fill="none" stroke="#fff" stroke-opacity=".12"/></pattern></defs><g clip-path="url(#${id})"><rect class="pf-w" x="0" y="0" width="60" height="80"/><path class="pf-wave" d="M-60 0q7.5-5 15 0t15 0 15 0 15 0 15 0 15 0 15 0 15 0 15 0V20h-120z"/><rect width="60" height="80" fill="url(#${id}h)"/></g><path d="M8 6h44l-5 68H13z" fill="#ffffff0a" stroke="#cfefff" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 14l3 52" stroke="#fff" stroke-opacity=".3" stroke-width="2.5" stroke-linecap="round"/><path d="M13 74h34" stroke="#cfefff" stroke-width="4" stroke-opacity=".5"/></svg>`;
 function pourFx(n) {
-  // the jar lifts up, tilts and pours into the glass, then goes back down
+  // the pitcher lifts up, tilts and pours into the glass, then goes back down
   const e = document.createElement('div'); e.className = 'pourfx'; e.setAttribute('aria-hidden', 'true');
-  e.innerHTML = `<div class="pf-stage">
-    <div class="pf-glass"><svg viewBox="0 0 60 80"><defs><clipPath id="pfc"><path d="M8 6h44l-6 68H14z"/></clipPath></defs><g clip-path="url(#pfc)"><rect class="pf-w" x="0" y="0" width="60" height="80"/><path class="pf-wave" d="M-60 0q7.5-5 15 0t15 0 15 0 15 0 15 0 15 0 15 0 15 0 15 0V20h-120z"/></g><path d="M8 6h44l-6 68H14z" fill="none" stroke="#bfe8ff" stroke-width="3" stroke-linejoin="round"/></svg></div>
-    <span class="pf-stream"></span>
-    <div class="pf-jar"><svg viewBox="0 0 70 104"><defs><clipPath id="pjc"><rect x="3" y="14" width="64" height="87" rx="14"/></clipPath></defs><rect x="14" y="0" width="42" height="12" rx="4" fill="#3a4a55"/><g clip-path="url(#pjc)"><rect class="pj-w" x="0" y="30" width="70" height="80" fill="#2b9be8"/><rect x="0" y="30" width="70" height="6" fill="#5ac8fa"/></g><rect x="3" y="14" width="64" height="87" rx="14" fill="#ffffff0d" stroke="#9fd8ff" stroke-width="3"/><rect x="10" y="22" width="6" height="60" rx="3" fill="#ffffff40"/></svg></div>
-  </div><b class="num">+${n * 250} ml</b>`;
+  e.innerHTML = `<div class="pf-stage"><div class="pf-glass">${tumbler('pfc')}</div><span class="pf-stream"></span><div class="pf-jar">${pitcher('pj', .8)}</div></div><b class="num">+${n * 250} ml</b>`;
   document.body.appendChild(e); setTimeout(() => e.remove(), 2700);
 }
 function waterRemCard() {
@@ -909,7 +923,7 @@ function drinkPrompt(test) {
   if ($('.sipnudge')) return;
   const mt = metrics(S.profile), k = dkey(new Date()), lg = (S.logs.food[k] ||= { eaten: [], water: 0 }), g = Math.round(mt.water / .25);
   const e = document.createElement('div'); e.className = 'sipnudge'; e.setAttribute('role', 'status');
-  e.innerHTML = `<button class="sn-main" aria-label="I drank a glass of water"><span class="sn-glass"><svg viewBox="0 0 60 80"><defs><clipPath id="snc"><path d="M8 6h44l-6 68H14z"/></clipPath></defs><g clip-path="url(#snc)"><rect class="pf-w" x="0" y="0" width="60" height="80"/><path class="pf-wave" d="M-60 0q7.5-5 15 0t15 0 15 0 15 0 15 0 15 0 15 0 15 0 15 0V20h-120z"/></g><path d="M8 6h44l-6 68H14z" fill="none" stroke="#bfe8ff" stroke-width="4" stroke-linejoin="round"/></svg><i class="sn-drop"></i></span><span class="sn-txt"><b>Time to sip 💧</b><span>${lg.water} of ${g} glasses · tap when done</span></span></button><button class="sn-x" aria-label="Remind me in 15 minutes">✕</button>`;
+  e.innerHTML = `<button class="sn-main" aria-label="I drank a glass of water"><span class="sn-glass">${tumbler('snc')}<i class="sn-drop"></i></span><span class="sn-txt"><b>Time to sip 💧</b><span>${lg.water} of ${g} glasses · tap when done</span></span></button><button class="sn-x" aria-label="Remind me in 15 minutes">✕</button>`;
   document.body.appendChild(e);
   const close = () => { e.classList.add('out'); setTimeout(() => e.remove(), 350); };
   e.querySelector('.sn-main').addEventListener('click', () => { WP[k] = lg.water; lg.water++; lg.last = Date.now(); S.wrSnooze = 0; save(); close(); if (location.hash.slice(1) === 'food' && foodOff === 0) render(); else { delete WP[k]; pourFx(1); } toast('Nice! ' + lg.water + ' of ' + g + ' glasses'); });
@@ -1241,11 +1255,11 @@ function vFood() {
       <div class="grow stack">${[['Protein', 'p', mt.protein, 'var(--lime)'], ['Carbs', 'c', mt.carbs, 'var(--sky)'], ['Fat', 'fat', mt.fat, 'var(--violet)']].map(([n, f, t, c]) => `<div><div class="row between small"><b>${n}</b><span class="num muted">${sum(f)} / ${t} g</span></div><div class="bar"><i style="width:${Math.min(100, sum(f) / t * 100)}%;background:${c}"></i></div></div>`).join('')}</div></div>
       <div class="card stack watercard"><div class="row between"><h3>Water</h3><span class="num muted small">Goal ${mt.water} L</span></div>
         <div class="row" style="flex-wrap:nowrap;gap:18px;align-items:center">
-          <div class="jar" aria-label="${Math.max(0, r1(mt.water - log.water * .25))} litres left to drink"><div class="jar-lid"></div><div class="jar-body"><div class="jar-water" id="wLevel" style="height:${left(wPrev(k, log.water))}%" data-to="${left(log.water)}%"><i class="wave w1"></i><i class="wave w2"></i><span class="bub b1"></span><span class="bub b2"></span><span class="bub b3"></span></div><div class="jar-shine"></div><div class="jar-marks"><span></span><span></span><span></span></div><div class="jar-left num">${Math.max(0, r1(mt.water - log.water * .25))} L<small>left</small></div></div></div>
+          <div class="jar2" aria-label="${Math.max(0, r1(mt.water - log.water * .25))} litres left to drink">${pitcher('fj', left(wPrev(k, log.water)) / 100, 'wLevel', left(log.water) / 100)}<div class="jar-left num">${Math.max(0, r1(mt.water - log.water * .25))} L<small>left</small></div></div>
           <div class="grow stack" style="gap:8px"><div><div class="big num" style="font-size:40px">${r1(log.water * .25)}<small style="font-size:18px;color:var(--mute)"> L</small></div><div class="small muted">${log.water} of ${glasses} glasses · the jar empties as you drink</div></div>
             <button class="btn block drink" data-wadd="1">${icon('M7 3h10l-1.5 18h-7zM7.4 8h9.2')} Drink a glass</button>
             <div class="row" style="gap:8px"><button class="btn ghost sm" data-wadd="-1" ${log.water ? '' : 'disabled'} aria-label="Remove a glass">− Undo</button><button class="btn ghost sm" data-wadd="2">+ Bottle 500 ml</button></div></div></div>
-        <div class="glasses">${Array.from({ length: glasses }, (_, i) => `<button class="gl ${i < Math.min(wprev, log.water) ? 'on' : ''}" ${i >= wprev && i < log.water ? `data-fillin="${i - wprev}"` : ''} data-w="${i + 1}" aria-label="${i + 1} glasses"><svg viewBox="0 0 24 30"><path class="gw" d="M4.6 8H19.4L18.7 28H5.3z"/><path d="M3 2h18l-2.3 26H5.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>`).join('')}</div>
+        <div class="glasses">${Array.from({ length: glasses }, (_, i) => `<button class="gl ${i < Math.min(wprev, log.water) ? 'on' : ''}" ${i >= wprev && i < log.water ? `data-fillin="${i - wprev}"` : ''} data-w="${i + 1}" aria-label="${i + 1} glasses"><svg viewBox="0 0 24 30"><path class="gw" d="M4.4 9H19.6L18.6 27.5H5.4z"/><path d="M6 12v13" stroke="#fff" stroke-width="1.2" opacity=".35"/><path d="M3 2h18l-2.3 26H5.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>`).join('')}</div>
         <p class="small muted">Each glass is 250 ml. ${log.water >= glasses ? '🎉 Goal reached, great job!' : 'Tap a glass to set the count.'}</p></div>
     ${foodOff === 0 ? waterRemCard() : ''}
     ${rd?.kcalAdj ? `<div class="card"><p class="small"><b>${rd.kcalAdj > 0 ? '+' : ''}${rd.kcalAdj} kcal</b> added to today’s target from your watch’s activity data.</p></div>` : ''}
@@ -1264,7 +1278,7 @@ after.food = () => {
   document.querySelectorAll('[data-eat]').forEach(b => b.addEventListener('click', () => { const l = L(), i = +b.dataset.eat, j = l.eaten.indexOf(i); j < 0 ? l.eaten.push(i) : l.eaten.splice(j, 1); save(); render(); }));
   document.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => { const l = L(), n = +b.dataset.w; WP[k] = l.water; l.water = l.water === n ? n - 1 : n; if (l.water > WP[k]) l.last = Date.now(); save(); render(); }));
   document.querySelectorAll('[data-wadd]').forEach(b => b.addEventListener('click', () => { const l = L(); WP[k] = l.water; l.water = Math.max(0, (l.water || 0) + +b.dataset.wadd); if (+b.dataset.wadd > 0) l.last = Date.now(); save(); render(); if (+b.dataset.wadd > 0) { try { navigator.vibrate?.(30); } catch (e) {} } }));
-  const wl = $('#wLevel'), poured = (WP[k] ?? log0()) < log0(); if (wl) requestAnimationFrame(() => requestAnimationFrame(() => { wl.style.height = wl.dataset.to; document.querySelectorAll('[data-fillin]').forEach(g => setTimeout(() => g.classList.add('on', 'pour'), 250 + 280 * +g.dataset.fillin)); })); if (poured) pourFx(log0() - WP[k]); delete WP[k];
+  const wl = $('#wLevel'), poured = (WP[k] ?? log0()) < log0(); if (wl) requestAnimationFrame(() => requestAnimationFrame(() => { wl.style.transform = `translateY(${(1 - +wl.dataset.to) * 112}px)`; document.querySelectorAll('[data-fillin]').forEach(g => setTimeout(() => g.classList.add('on', 'pour'), 250 + 280 * +g.dataset.fillin)); })); if (poured) pourFx(log0() - WP[k]); delete WP[k];
   bindWaterRem();
   document.querySelectorAll('[data-swap]').forEach(b => b.addEventListener('click', () => { const key = k + ':' + b.dataset.swap; S.swaps[key] = (S.swaps[key] || 0) + 1; const l = L(), j = l.eaten.indexOf(+b.dataset.swap); if (j >= 0) l.eaten.splice(j, 1); save(); render(); }));
 };
