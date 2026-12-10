@@ -20,9 +20,9 @@
       const ev = (uid, title, t, desc, alarm, rule) => ['BEGIN:VEVENT', `UID:${uid}-${ds}@fitme`, `DTSTAMP:${st}`, `DTSTART:${ds}T${t.replace(':', '')}00`, 'DURATION:PT10M', `RRULE:FREQ=WEEKLY;BYDAY=${rule}`, `SUMMARY:${title}`, `DESCRIPTION:${desc}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${title}`, `TRIGGER:-PT${alarm}M`, 'END:VALARM', 'END:VEVENT'];
       const wk = sl.weekend ? 'MO,TU,WE,TH,SU' : 'MO,TU,WE,TH,FR,SA,SU', we = 'FR,SA';
       const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FitMe//Sleep//EN', 'CALSCALE:GREGORIAN',
-        ...ev('fitme-bed', 'FitMe: bedtime', sl.bed, `Screens off and lights down${name ? ', ' + name : ''}. Wake at ${fmt(toMin(sl.wake))}.`, sl.wind, wk),
-        ...ev('fitme-wake', 'FitMe: wake up', sl.wake, 'Good morning! Water first, then daylight.', 0, wk)];
-      if (sl.weekend) L.push(...ev('fitme-bed-we', 'FitMe: bedtime', sl.wbed, `Weekend bedtime. Wake at ${fmt(toMin(sl.wwake))}.`, sl.wind, we), ...ev('fitme-wake-we', 'FitMe: wake up', sl.wwake, 'Good morning!', 0, 'SA,SU'));
+        ...ev('fitme-bed', 'FitMe AI: bedtime', sl.bed, `Screens off and lights down${name ? ', ' + name : ''}. Wake at ${fmt(toMin(sl.wake))}.`, sl.wind, wk),
+        ...ev('fitme-wake', 'FitMe AI: wake up', sl.wake, 'Good morning! Water first, then daylight.', 0, wk)];
+      if (sl.weekend) L.push(...ev('fitme-bed-we', 'FitMe AI: bedtime', sl.wbed, `Weekend bedtime. Wake at ${fmt(toMin(sl.wwake))}.`, sl.wind, we), ...ev('fitme-wake-we', 'FitMe AI: wake up', sl.wwake, 'Good morning!', 0, 'SA,SU'));
       L.push('END:VCALENDAR');
       return L.join('\r\n');
     },

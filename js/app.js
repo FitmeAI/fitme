@@ -100,9 +100,9 @@ function waLink(kind = 'coach') {
   const p = S.profile || ob || {}, who = p.name || 'a new member';
   const info = [p.age && `Age ${p.age}`, p.sex && (p.sex === 'f' ? 'female' : 'male'), p.hcm && `${p.hcm} cm`, p.wkg && `${p.wkg} kg`].filter(Boolean).join(', ');
   const goal = p.goal && GOALS[p.goal] ? ` My goal: ${GOALS[p.goal].n}.` : '', cond = (p.cond || []).filter(c => c !== 'none').map(c => COND[c]).join(', ');
-  const msg = kind === 'diet' ? `Hi FitMe! I'm ${who} and I'd like to book a consultation with a dietitian.${goal}${info ? ' ' + info + '.' : ''}${p.diet && DIETS[p.diet] ? ' Diet: ' + DIETS[p.diet] + '.' : ''}${p.allergies?.length ? ' Allergies: ' + p.allergies.map(a => ALLERG[a]).join(', ') + '.' : ''}${cond ? ' Health: ' + cond + '.' : ''}`
-    : kind === 'doc' ? `Hi FitMe! I'm ${who} and I'd like to book a consultation with a sports and fitness doctor.${info ? ' ' + info + '.' : ''}${cond ? ' Health: ' + cond + '.' : ''}${p.parq === 'yes' ? ' I answered yes to the health check (chest pain, dizziness or similar).' : ''}${goal}`
-    : `Hi FitMe coach! I'm ${who} and I'd like to book a personal coaching appointment before I start.${goal}` + (p.lvl && LEVELS[p.lvl] ? ` Level: ${LEVELS[p.lvl].n}.` : '');
+  const msg = kind === 'diet' ? `Hi FitMe AI! I'm ${who} and I'd like to book a consultation with a dietitian.${goal}${info ? ' ' + info + '.' : ''}${p.diet && DIETS[p.diet] ? ' Diet: ' + DIETS[p.diet] + '.' : ''}${p.allergies?.length ? ' Allergies: ' + p.allergies.map(a => ALLERG[a]).join(', ') + '.' : ''}${cond ? ' Health: ' + cond + '.' : ''}`
+    : kind === 'doc' ? `Hi FitMe AI! I'm ${who} and I'd like to book a consultation with a sports and fitness doctor.${info ? ' ' + info + '.' : ''}${cond ? ' Health: ' + cond + '.' : ''}${p.parq === 'yes' ? ' I answered yes to the health check (chest pain, dizziness or similar).' : ''}${goal}`
+    : `Hi FitMe AI coach! I'm ${who} and I'd like to book a personal coaching appointment before I start.${goal}` + (p.lvl && LEVELS[p.lvl] ? ` Level: ${LEVELS[p.lvl].n}.` : '');
   return `https://wa.me/${WA_COACH}?text=${encodeURIComponent(msg)}`;
 }
 const expertBtn = k => { const e = EXPERTS[k]; return `<a class="xrow" data-wa="${k}" href="${waLink(k)}" target="_blank" rel="noopener"><span class="xic" style="background:${e.c}22;color:${e.c}">${icon(e.ic)}</span><span class="grow"><b>${e.n}</b>${e.free ? ' <span class="tag" style="background:#25d366;color:#04210f">FREE</span>' : ''}<br><span class="small muted">${e.d}</span></span><span class="xgo">${WA_ICON}</span></a>`; };
@@ -242,7 +242,7 @@ function metrics(p) {
 }
 function flags(p, mt) {
   const f = [];
-  if (p.parq === 'yes' || p.cond.includes('heart')) f.push(['See your doctor first','You told us about chest pain, dizziness or a heart condition. Please get medical clearance before training. Until then, FitMe keeps you to walking, mobility and gentle yoga, and leaves out high-intensity work.']);
+  if (p.parq === 'yes' || p.cond.includes('heart')) f.push(['See your doctor first','You told us about chest pain, dizziness or a heart condition. Please get medical clearance before training. Until then, FitMe AI keeps you to walking, mobility and gentle yoga, and leaves out high-intensity work.']);
   if (p.cond.includes('bp')) f.push(['High blood pressure','Keep effort moderate (you can still talk), never hold your breath while lifting, and skip long head-down yoga holds.']);
   if (p.cond.includes('diabetes')) f.push(['Diabetes','Check your blood sugar before and after workouts and keep a fast-acting snack nearby. Meals are spread evenly through the day.']);
   if (p.cond.includes('asthma')) f.push(['Asthma','Warm up for at least 8 minutes and keep your inhaler with you.']);
@@ -519,7 +519,7 @@ function renderOnboard() {
       ${fl.map(([t, d]) => `<div class="card warn" style="margin-top:12px"><h3>${esc(t)}</h3><p class="small">${esc(d)}</p></div>`).join('')}
       <div class="card" style="margin-top:12px"><h3>Your week</h3><div class="list" style="margin-top:6px">${wk.map((d, i) => `<div><b style="width:42px">${DOW[i]}</b><div class="grow"><b>${esc(d.title)}</b><div class="small muted">${esc(d.focus)}</div></div>${d.kind !== 'rest' ? `<span class="tag num">${dayMinutes(d)} min</span>` : ''}</div>`).join('')}</div></div>`;
   }
-  return `<div class="ob"><div class="top"><div class="logo"><i>${window.FITME_LOGO || fig('star')}</i>FitMe</div><div class="sp"></div><span class="muted small">Step ${s + 1} of ${OB.length}</span></div>
+  return `<div class="ob"><div class="top"><div class="logo"><i>${window.FITME_LOGO || fig('star')}</i>FitMe AI</div><div class="sp"></div><span class="muted small">Step ${s + 1} of ${OB.length}</span></div>
     <div class="prog"><i style="width:${(s + 1) / OB.length * 100}%"></i></div>${body}
     <p class="small muted" id="obErr" role="alert"></p>
     <div class="nav">${s ? `<button class="btn ghost" id="obBack">Back</button>` : ''}<button class="btn grow" id="obNext">${s === 8 ? 'Start training' : s === 7 ? 'Build my plan' : 'Continue'}</button></div>
@@ -574,7 +574,7 @@ function bindOnboard() {
     const first = !S.profile;
     S.profile = p;
     if (first || !S.logs.weights.length || S.logs.weights[S.logs.weights.length - 1].kg !== p.wkg) S.logs.weights.push({ d: dkey(), kg: p.wkg });
-    save(); ob = null; go('today'); toast(first ? 'Welcome to FitMe!' : 'Plan updated');
+    save(); ob = null; go('today'); toast(first ? 'Welcome to FitMe AI!' : 'Plan updated');
   });
 }
 
@@ -588,13 +588,13 @@ document.addEventListener('click', e => {
 const notifState = () => !('Notification' in window) ? 'unsupported' : Notification.permission;
 async function askNotif() {
   if (notifState() !== 'default') return notifState();
-  try { const r = await Notification.requestPermission(); if (r === 'granted') { S.waterRem && (S.waterRem.on = true); try { new Notification('FitMe reminders are on 🎉', { body: 'We’ll nudge you for water, workouts and bedtime.', icon: 'apple-touch-icon.png' }); } catch (e) {} } return r; } catch (e) { return 'denied'; }
+  try { const r = await Notification.requestPermission(); if (r === 'granted') { S.waterRem && (S.waterRem.on = true); try { new Notification('FitMe AI reminders are on 🎉', { body: 'We’ll nudge you for water, workouts and bedtime.', icon: 'apple-touch-icon.png' }); } catch (e) {} } return r; } catch (e) { return 'denied'; }
 }
 function notifCard() {
   const st = notifState(), ios = /iphone|ipad/i.test(navigator.userAgent), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const body = st === 'granted' ? '<p class="small" style="color:var(--lime)"><b>✓ Notifications are on.</b> You’ll get water, workout and bedtime reminders.</p>'
     : st === 'denied' ? '<p class="small muted">Notifications are blocked. You can turn them on later in your phone’s settings for this app.</p>'
-    : st === 'unsupported' ? `<p class="small muted">${ios && !standalone ? 'On iPhone, first add FitMe to your Home Screen (Share, then Add to Home Screen) and open it from there. Then you can allow notifications.' : 'This browser can’t show notifications. FitMe will still remind you while it’s open.'}</p>`
+    : st === 'unsupported' ? `<p class="small muted">${ios && !standalone ? 'On iPhone, first add FitMe AI to your Home Screen (Share, then Add to Home Screen) and open it from there. Then you can allow notifications.' : 'This browser can’t show notifications. FitMe AI will still remind you while it’s open.'}</p>`
     : '<button class="btn block" id="obNotif">🔔 Allow notifications</button><p class="small muted" style="margin-top:6px">Reminders to drink water, train and go to bed on time. You can change them any time.</p>';
   return `<div class="card stack notifcard"><div class="row" style="gap:12px;flex-wrap:nowrap"><span class="bellic">🔔</span><div><h3>Stay on track with reminders</h3><p class="small muted">Allow notifications so your coach can remind you.</p></div></div>${body}</div>`;
 }
@@ -671,7 +671,7 @@ function bindCommon() {
 after.today = () => { bindCommon(); bindActs(); };
 const ZC = { green: 'var(--lime)', yellow: '#ffc35a', red: 'var(--coral)' }, ZN = { green: 'Ready to push', yellow: 'Train smart', red: 'Recover' };
 function readyCard(rd, compact) {
-  if (!rd) return compact ? `<div class="card row between"><div class="grow"><h3>Connect your watch or band</h3><p class="small muted">Apple Watch, Fitbit, WHOOP, Garmin, Oura, Mi Band, Samsung. FitMe reads your sleep, heart rate, HRV and steps and adjusts your training.</p></div><button class="btn sm" data-tab="devices">Connect</button></div>` : '';
+  if (!rd) return compact ? `<div class="card row between"><div class="grow"><h3>Connect your watch or band</h3><p class="small muted">Apple Watch, Fitbit, WHOOP, Garmin, Oura, Mi Band, Samsung. FitMe AI reads your sleep, heart rate, HRV and steps and adjusts your training.</p></div><button class="btn sm" data-tab="devices">Connect</button></div>` : '';
   const R = 44, C = 2 * Math.PI * R, sc = rd.score;
   const tips = rd.tips.filter(t => !compact || t.lvl !== 'info' || t.a).slice(0, compact ? 3 : 8);
   const L = rd.L, chip = (n, v, u) => isFinite(v) ? `<span class="tag num">${n} ${v}${u}</span>` : '';
@@ -765,7 +765,7 @@ function vWalk() {
       ${WK.on ? `<div class="row" style="flex-wrap:nowrap"><button class="btn ghost grow" id="wkP">${WK.paused ? '▶ Resume' : '❚❚ Pause'}</button><button class="btn grow" id="wkS" style="background:var(--coral);color:#fff">■ Finish</button></div>`
         : `<button class="play" id="wkGo">Start ${WK.kind === 'run' ? 'run' : 'walk'} ${PLAYI}</button>`}
     </div>
-    <p class="small muted">Keep FitMe open with the screen on while you ${WK.kind}: phones pause GPS for websites when the screen locks. The coach voice announces every kilometre.</p>
+    <p class="small muted">Keep FitMe AI open with the screen on while you ${WK.kind}: phones pause GPS for websites when the screen locks. The coach voice announces every kilometre.</p>
     <div class="card"><div class="row between"><h3>This week</h3><span class="small muted">${wk7.length} ${wk7.length === 1 ? 'session' : 'sessions'}</span></div>
       <div class="grid g3" style="margin-top:10px">${[['km', r1(wk7.reduce((a, w) => a + w.km, 0)), 'km'], ['steps', wk7.reduce((a, w) => a + w.steps, 0).toLocaleString(), 'steps'], ['kcal', wk7.reduce((a, w) => a + w.kcal, 0), 'kcal']].map(([k, v, u]) => `<div><div class="big num" style="font-size:26px">${v}</div><span class="small muted">${u}</span></div>`).join('')}</div></div>
     ${walks.length ? `<div class="card"><h3>History</h3><div class="list" style="margin-top:6px">${walks.slice(0, 10).map(w => `<div><span class="thumb" style="color:var(--limeInk)">${fig(w.kind === 'run' ? 'run' : 'stand')}</span><span class="grow"><b>${w.km} km ${w.kind === 'run' ? 'run' : 'walk'}</b><br><span class="small muted">${esc(w.d)} · ${w.min} min · ${w.kmh} km/h</span></span><span class="small num" style="text-align:right">${w.steps.toLocaleString()} steps<br><span class="muted">${w.kcal} kcal</span></span></div>`).join('')}</div></div>` : ''}
@@ -804,7 +804,7 @@ function vSleep() {
       ${sl.weekend ? `<div class="grid g2">${timeIn('slWBed', sl.wbed, 'Fri & Sat bedtime')}${timeIn('slWWake', sl.wwake, 'Sat & Sun wake up')}</div><p class="small muted">Keep weekend times within an hour of weekdays to avoid “social jet lag”.</p>` : ''}
       <div><span class="small muted">Best bedtimes for waking at ${SLEEP.fmt(SLEEP.toMin(sl.wake))} (full 90-minute sleep cycles):</span><div class="row" style="margin-top:6px">${SLEEP.cycles(sl.wake).map(c => `<button class="chip" data-slbed="${c.bed}">${SLEEP.fmt(SLEEP.toMin(c.bed))} · ${c.h} h</button>`).join('')}</div></div></div>
     <div class="card stack"><h3>Reminders</h3>
-      <label class="row" style="gap:10px;cursor:pointer;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="slRem" ${sl.remind ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--lime)"><span><b>Remind me in FitMe</b><br><span class="small muted">A wind-down alert ${sl.wind} min before bed, and a voice nudge if the coach voice is on. Works while FitMe is open${notif === 'granted' ? ' and with notifications.' : '.'}</span></span></label>
+      <label class="row" style="gap:10px;cursor:pointer;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="slRem" ${sl.remind ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--lime)"><span><b>Remind me in FitMe AI</b><br><span class="small muted">A wind-down alert ${sl.wind} min before bed, and a voice nudge if the coach voice is on. Works while FitMe AI is open${notif === 'granted' ? ' and with notifications.' : '.'}</span></span></label>
       <button class="btn block" id="slCal">${icon('M7 3v3M17 3v3M4 8h16M5 5h14v15H5z')} Add bedtime and wake alarms to my calendar</button>
       <p class="small muted">Best way to get reminders when the app is closed. Your phone’s calendar will alert you every day at the right times. On iPhone, open the downloaded file and tap Add All.</p></div>
     ${pts.some(p => isFinite(p.v)) ? `<div class="card"><div class="row between"><h3>Last 7 nights</h3><span class="small muted">from your watch</span></div><div class="bars" style="margin-top:10px">${pts.map(p => `<div><i class="${isFinite(p.v) ? '' : 'z'}" style="height:${isFinite(p.v) ? Math.max(6, p.v / mx * 100) : 4}%;background:${isFinite(p.v) && p.v >= sl.target - .25 ? 'linear-gradient(180deg,#8b5cf6,#5ac8fa)' : '#ff6b4a'}"></i>${new Date(p.d).toLocaleDateString(undefined, { weekday: 'narrow' })}</div>`).join('')}</div></div>` : `<button class="card" data-tab="devices" style="text-align:left"><h3>Track your real sleep</h3><p class="small muted">Connect Apple Watch, Fitbit, WHOOP, Oura or Garmin to see each night against your goal.</p></button>`}
@@ -846,9 +846,9 @@ const vFmtT = d => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit'
 const vTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return ''; } };
 function vMsg(b, kind = 'book') {
   const t = VTYPES.find(x => x[0] === b.type), d = new Date(b.at), app = VAPPS.find(a => a[0] === b.app)[1], p = S.profile || {};
-  if (kind === 'cancel') return `Hi FitMe! I need to cancel my ${t[1]} video session on ${vFmtD(d)} at ${vFmtT(d)}. Sorry for the change.`;
-  if (kind === 'join') return `Hi FitMe! I'm ready for my ${t[1]} video session now (${vFmtT(d)}).`;
-  return `Hi FitMe! I'd like to book a live video session.\n• Session: ${t[1]} (${t[2]} min)\n• Date: ${vFmtD(d)}\n• Time: ${vFmtT(d)} (${vTz()})\n• Call on: ${app}\n• Name: ${p.name || ''}${p.goal && GOALS[p.goal] ? '\n• Goal: ' + GOALS[p.goal].n : ''}${b.note ? '\n• Note: ' + b.note : ''}\nPlease confirm. Thank you!`;
+  if (kind === 'cancel') return `Hi FitMe AI! I need to cancel my ${t[1]} video session on ${vFmtD(d)} at ${vFmtT(d)}. Sorry for the change.`;
+  if (kind === 'join') return `Hi FitMe AI! I'm ready for my ${t[1]} video session now (${vFmtT(d)}).`;
+  return `Hi FitMe AI! I'd like to book a live video session.\n• Session: ${t[1]} (${t[2]} min)\n• Date: ${vFmtD(d)}\n• Time: ${vFmtT(d)} (${vTz()})\n• Call on: ${app}\n• Name: ${p.name || ''}${p.goal && GOALS[p.goal] ? '\n• Goal: ' + GOALS[p.goal].n : ''}${b.note ? '\n• Note: ' + b.note : ''}\nPlease confirm. Thank you!`;
 }
 const vWa = txt => `https://wa.me/${WA_COACH}?text=${encodeURIComponent(txt)}`;
 function videoBook() {
@@ -856,7 +856,7 @@ function videoBook() {
   const up = list.map(b => {
     const t = VTYPES.find(x => x[0] === b.type), d = new Date(b.at), mins = Math.round((b.at - Date.now()) / 60000), live = mins <= 10;
     return `<div class="vsess ${live ? 'live' : ''}"><div class="row between" style="align-items:flex-start"><div><span class="tag" style="background:${live ? 'var(--lime)' : '#222'};color:${live ? '#0a0a0a' : '#fff'}">${live ? '● Starting now' : 'Requested'}</span><h3 style="margin:8px 0 2px">${t[1]}</h3><p class="small muted">${vFmtD(d)} · ${vFmtT(d)} · ${t[2]} min · ${VAPPS.find(a => a[0] === b.app)[1]}</p></div><div class="vcount num">${mins > 1440 ? Math.floor(mins / 1440) + 'd ' + Math.floor(mins % 1440 / 60) + 'h' : mins > 60 ? Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm' : Math.max(0, mins) + 'm'}<small>${mins > 0 ? 'to go' : 'live'}</small></div></div>
-      <div class="row" style="gap:8px;margin-top:10px">${live ? `<a class="btn sm wa-btn" href="${vWa(vMsg(b, 'join'))}" target="_blank" rel="noopener">${WA_ICON} Join: I’m ready</a>` : `<button class="btn ghost sm" data-vcal="${b.at}">${icon('M7 3v3M17 3v3M4 8h16M5 5h14v15H5z')} Add to calendar</button>`}<a class="btn ghost sm" href="${vWa('Hi FitMe! About my session on ' + vFmtD(d) + ' at ' + vFmtT(d) + ': ')}" target="_blank" rel="noopener">Message</a><button class="btn ghost sm" data-vcancel="${b.at}" style="color:var(--coral)">Cancel</button></div></div>`;
+      <div class="row" style="gap:8px;margin-top:10px">${live ? `<a class="btn sm wa-btn" href="${vWa(vMsg(b, 'join'))}" target="_blank" rel="noopener">${WA_ICON} Join: I’m ready</a>` : `<button class="btn ghost sm" data-vcal="${b.at}">${icon('M7 3v3M17 3v3M4 8h16M5 5h14v15H5z')} Add to calendar</button>`}<a class="btn ghost sm" href="${vWa('Hi FitMe AI! About my session on ' + vFmtD(d) + ' at ' + vFmtT(d) + ': ')}" target="_blank" rel="noopener">Message</a><button class="btn ghost sm" data-vcancel="${b.at}" style="color:var(--coral)">Cancel</button></div></div>`;
   }).join('');
   const days = Array.from({ length: 7 }, (_, i) => addDays(now, i));
   return `${up ? `<div class="card stack"><h3>Your video sessions</h3>${up}<p class="small muted">Your coach confirms on WhatsApp and calls you, or sends the ${'Meet or Zoom'} link, at the time you picked.</p></div>` : ''}
@@ -889,7 +889,7 @@ function bindVideoBook() {
   });
   document.querySelectorAll('[data-vcal]').forEach(b => b.onclick = () => {
     const bk = (S.vbook || []).find(x => x.at === +b.dataset.vcal), t = VTYPES.find(x => x[0] === bk.type), f = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-    const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//FitMe//Live//EN\r\nBEGIN:VEVENT\r\nUID:fitme-live-${bk.at}@fitme\r\nDTSTAMP:${f(new Date())}\r\nDTSTART:${f(new Date(bk.at))}\r\nDTEND:${f(new Date(bk.at + t[2] * 60000))}\r\nSUMMARY:FitMe live: ${t[1]}\r\nDESCRIPTION:Video session with your FitMe coach on ${VAPPS.find(a => a[0] === bk.app)[1]}. WhatsApp +971 52 962 0546\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:FitMe live session in 15 minutes\r\nTRIGGER:-PT15M\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
+    const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//FitMe//Live//EN\r\nBEGIN:VEVENT\r\nUID:fitme-live-${bk.at}@fitme\r\nDTSTAMP:${f(new Date())}\r\nDTSTART:${f(new Date(bk.at))}\r\nDTEND:${f(new Date(bk.at + t[2] * 60000))}\r\nSUMMARY:FitMe AI live: ${t[1]}\r\nDESCRIPTION:Video session with your FitMe AI coach on ${VAPPS.find(a => a[0] === bk.app)[1]}. WhatsApp +971 52 962 0546\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:FitMe AI live session in 15 minutes\r\nTRIGGER:-PT15M\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'FitMe-live-session.ics'; document.body.appendChild(a); a.click(); a.remove(); toast('Calendar file ready');
   });
 }
@@ -897,7 +897,7 @@ function bindVideoBook() {
 setInterval(() => {
   const b = (S.vbook || []).find(x => { const m = (x.at - Date.now()) / 60000; return m <= 10 && m > 9; }); if (!b || S.vFired === b.at) return;
   S.vFired = b.at; save(); const t = VTYPES.find(x => x[0] === b.type); toast(`Your ${t[1]} starts in 10 minutes`); say(`Your ${t[1]} video session starts in 10 minutes.`, true);
-  try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Live session in 10 minutes', { body: t[1] + ' with your FitMe coach', icon: 'apple-touch-icon.png' }); } catch (e) {}
+  try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Live session in 10 minutes', { body: t[1] + ' with your FitMe AI coach', icon: 'apple-touch-icon.png' }); } catch (e) {}
 }, 30000);
 
 /* ---------- Body weight ---------- */
@@ -1008,7 +1008,7 @@ function waterRemCard() {
     <div class="grid g2">${timeIn('wrFrom', w.from, 'From')}${timeIn('wrTo', w.to, 'Until')}</div>
     <button class="btn ghost block" id="wrTest">Show a reminder now</button>
     <button class="btn ghost block" id="wrCal">${icon('M7 3v3M17 3v3M4 8h16M5 5h14v15H5z')} Add reminders to my phone calendar</button>
-    <p class="small muted">In-app reminders work while FitMe is open. The calendar option alerts you even when the app is closed.</p>` : ''}</div>`;
+    <p class="small muted">In-app reminders work while FitMe AI is open. The calendar option alerts you even when the app is closed.</p>` : ''}</div>`;
 }
 const APP_T = Date.now();
 function nextDrinkAt() {
@@ -1051,12 +1051,12 @@ setInterval(() => {
 const DEV = [
   ['Apple Watch','Apple Health',['On your iPhone, open the Health app and tap your profile picture.','Tap Export All Health Data, then Export.','Save export.zip to Files (or AirDrop it to your computer).','Upload the zip here. Big exports can take a minute.'],'.zip,.xml'],
   ['Fitbit','Fitbit / Google',['Go to Google Takeout (takeout.google.com) and select only Fitbit, or use Data export in Fitbit settings.','Download and unzip the archive.','Upload the zip, or the steps, resting_heart_rate and sleep JSON files from the Global Export Data folder.'],'.zip,.json,.csv'],
-  ['WHOOP','WHOOP',['In the WHOOP app, open Profile, then App Settings, then Data Export.','WHOOP emails you a zip.','Upload the zip or physiological_cycles.csv. FitMe uses your recovery, HRV, resting HR, sleep and strain.'],'.zip,.csv'],
+  ['WHOOP','WHOOP',['In the WHOOP app, open Profile, then App Settings, then Data Export.','WHOOP emails you a zip.','Upload the zip or physiological_cycles.csv. FitMe AI uses your recovery, HRV, resting HR, sleep and strain.'],'.zip,.csv'],
   ['Garmin','Garmin Connect',['On connect.garmin.com open Reports, pick Steps, Sleep, Resting Heart Rate or HRV Status.','Choose a 4-week range and tap Export to CSV.','Upload one or more CSV files.'],'.csv,.zip'],
   ['Oura','Oura',['Sign in at the Oura web dashboard and open Data Export.','Download the CSV of your daily data.','Upload it. Readiness, sleep, HRV and resting HR are used.'],'.csv,.zip'],
   ['Mi Band / Amazfit','Zepp / Mi Fitness',['In the Zepp or Mi Fitness app, open Profile, then Settings, then Export data (or request it from your account privacy page).','Download the zip.','Upload the zip or its activity and sleep CSV files.'],'.zip,.csv'],
   ['Samsung Galaxy Watch','Samsung Health',['In Samsung Health, open Settings and choose Download personal data.','Copy the folder to your computer.','Upload the step, sleep and heart-rate CSV files.'],'.csv,.zip'],
-  ['Any other band','Spreadsheet',['Export a CSV with a date column plus any of: steps, sleep hours, resting heart rate, HRV, recovery, active calories, weight.','Upload it; FitMe matches the columns by name.'],'.csv'],
+  ['Any other band','Spreadsheet',['Export a CSV with a date column plus any of: steps, sleep hours, resting heart rate, HRV, recovery, active calories, weight.','Upload it; FitMe AI matches the columns by name.'],'.csv'],
 ];
 function spark(k, label, unit, fmt) {
   const pts = WEAR.series(S.wear.days, k, 14), vals = pts.map(p => p.v).filter(v => isFinite(v));
@@ -1067,20 +1067,20 @@ function spark(k, label, unit, fmt) {
 }
 function vDevices() {
   const rd = readiness(), srcs = S.wear.sources, n = Object.keys(S.wear.days).length, td = S.wear.days[dkey()] || {};
-  return `<section class="stack"><h1>Watches and bands</h1><p class="muted">FitMe reads your sleep, resting heart rate, HRV, steps, recovery and active calories, works out a daily readiness score, and adjusts your workout and food to match.</p>
+  return `<section class="stack"><h1>Watches and bands</h1><p class="muted">FitMe AI reads your sleep, resting heart rate, HRV, steps, recovery and active calories, works out a daily readiness score, and adjusts your workout and food to match.</p>
     ${rd ? readyCard(rd, false) : ''}
     ${n ? `<div class="grid g2">${spark('sleep', 'Sleep', ' h')}${spark('rhr', 'Resting heart rate', ' bpm')}${spark('hrv', 'HRV', ' ms')}${spark('steps', 'Steps', '', v => Math.round(v).toLocaleString())}${spark('rec', 'Recovery', '%')}${spark('active', 'Active energy', ' kcal', v => Math.round(v))}</div>` : ''}
     <div class="card stack"><h3>Today’s check-in</h3><p class="small muted">No watch, or it didn’t sync? Enter what you know; even just sleep and how you feel is enough.</p>
       <form id="ci2" class="grid g3">${[['sleep','Sleep (hours)',td.sleep,'.1'],['rhr','Resting HR (bpm)',td.rhr,'1'],['hrv','HRV (ms)',td.hrv,'1'],['steps','Steps',td.steps,'1'],['energy','Energy 1 to 5',td.energy,'1'],['sore','Soreness 1 to 5',td.sore,'1']].map(([k, l, v, st]) => `<div><label class="f" for="w_${k}">${l}</label><input class="in" id="w_${k}" name="${k}" type="number" inputmode="decimal" step="${st}" min="0" value="${v ?? ''}"></div>`).join('')}
       <button class="btn" style="grid-column:1/-1">Save check-in</button></form></div>
     <h2>Connect a device</h2>
-    <p class="small muted">Upload your device’s data export and FitMe reads it on your device. Re-import any time to refresh.</p>
+    <p class="small muted">Upload your device’s data export and FitMe AI reads it on your device. Re-import any time to refresh.</p>
     <p class="small" id="impMsg" role="status"></p>
     <div class="grid g2">${DEV.map(([nm, via, steps, acc], i) => { const s2 = srcs.filter(s => s.n === via || s.n === nm).slice(-1)[0]; return `<div class="card stack"><div class="row between"><h3>${nm}</h3>${s2 ? '<span class="tag lime">Imported</span>' : `<span class="tag">${via}</span>`}</div>
       <details><summary class="small">How to export</summary><ol class="steps small">${steps.map(x => `<li>${x}</li>`).join('')}</ol></details>
       <label class="btn ${s2 ? 'ghost' : ''} sm" for="imp${i}" style="cursor:pointer">${s2 ? 'Import newer data' : 'Upload export'}</label><input class="hide" type="file" id="imp${i}" data-imp="${esc(via)}" multiple accept="${acc}"></div>`; }).join('')}</div>
     ${srcs.length ? `<div class="card"><h3>Imported</h3><div class="list" style="margin-top:6px">${srcs.slice(-6).reverse().map(s => `<div><span class="grow"><b>${esc(s.n)}</b><br><span class="small muted">${esc(s.at)} · ${s.c} days</span></span></div>`).join('')}</div><button class="btn ghost sm" id="wClear" style="margin-top:8px">Delete all watch data</button></div>` : ''}
-    <div class="card"><h3>About live sync</h3><p class="small muted">Right now FitMe works from your exports and daily check-ins. Automatic background syncing from Apple Watch needs a native iPhone app, and Fitbit, WHOOP, Garmin and Oura need a sign-in link to their services. Both can be added in a later version.</p></div></section>`;
+    <div class="card"><h3>About live sync</h3><p class="small muted">Right now FitMe AI works from your exports and daily check-ins. Automatic background syncing from Apple Watch needs a native iPhone app, and Fitbit, WHOOP, Garmin and Oura need a sign-in link to their services. Both can be added in a later version.</p></div></section>`;
 }
 after.devices = () => {
   bindActs();
@@ -1122,7 +1122,7 @@ function vTrain() {
     body = `<div class="grid wide2"><div class="card"><div class="row between"><h3>Tap a muscle</h3><span class="small muted">Front · Back</span></div>${bodyMap(m.id)}
       <div class="row" style="gap:6px;margin-top:8px">${D.muscles.map(x => `<button class="chip ${x.id === m.id ? 'on' : ''}" data-mus="${x.id}">${x.n}</button>`).join('')}</div></div>
       <div class="card stack"><div class="row between"><div><span class="tag lime">Advanced</span><h2 style="margin-top:6px">${m.title}</h2><p class="muted small">${m.note} · about ${dayMinutes(w)} min</p></div><button class="btn" id="startMus">Start</button></div>
-      ${p.lvl < 3 ? `<p class="small" style="color:var(--coral)">${p.lvl === 1 ? 'You’re a beginner, so FitMe trims sets, removes intensity techniques and leaves out the hardest moves. Build up for 3 to 6 months first.' : 'Intermediate: intensity techniques are switched off. Hit the rep ranges with 1 to 2 reps in reserve.'}</p>` : ''}
+      ${p.lvl < 3 ? `<p class="small" style="color:var(--coral)">${p.lvl === 1 ? 'You’re a beginner, so FitMe AI trims sets, removes intensity techniques and leaves out the hardest moves. Build up for 3 to 6 months first.' : 'Intermediate: intensity techniques are switched off. Hit the rep ranges with 1 to 2 reps in reserve.'}</p>` : ''}
       ${p.where !== 'g' ? '<p class="small muted">Some moves need a gym, so the home version is shorter.</p>' : ''}
       <div class="list">${w.items.map(it => { const e = exById(it.id); return `<button data-ex="${e.id}" style="background:none;border:0;border-top:1px solid var(--line);text-align:left;width:100%"><span class="thumb" style="color:var(--limeInk)">${fig(figKey(e.id, e.p))}</span><span class="grow"><b>${esc(e.n)}</b><br><span class="small muted">${it.rest}s rest${it.tech ? ' · <b style="color:var(--limeInk)">' + D.techniques[it.tech][0] + '</b>' : ''}</span></span><span class="tag num">${it.sets} × ${esc(it.reps)}</span></button>`; }).join('') || '<p class="muted">No exercises fit your equipment and health answers for this muscle.</p>'}</div></div></div>
       ${techs.length && p.lvl === 3 ? `<div class="card"><h3>Intensity techniques in this workout</h3><div class="list">${techs.map(t => `<div><span class="grow"><b>${D.techniques[t][0]}</b><br><span class="small">${D.techniques[t][1]}</span></span></div>`).join('')}</div></div>` : ''}
@@ -1311,7 +1311,7 @@ let formEx = 'squat', poseMod = null;
 const FORMS = { squat: 'Squat', pushup: 'Push-up', lunge: 'Lunge', curl: 'Biceps curl', press: 'Shoulder press', jack: 'Jumping jacks', plank: 'Plank hold' };
 const SETUP = { squat: 'Side-on to the camera, whole body in frame, about 2 to 3 m away.', pushup: 'Side-on, camera at floor height, whole body in frame.', lunge: 'Side-on, whole body in frame.', curl: 'Side-on or facing the camera, upper body in frame.', press: 'Facing the camera, arms and head in frame.', jack: 'Facing the camera, whole body in frame.', plank: 'Side-on, camera at floor height.' };
 function vForm() {
-  return `<section class="stack"><h1>AI form check</h1><p class="muted">FitMe’s on-device AI tracks 33 body points, counts your reps and flags form problems. Video stays on your device.</p>
+  return `<section class="stack"><h1>AI form check</h1><p class="muted">FitMe AI’s on-device AI tracks 33 body points, counts your reps and flags form problems. Video stays on your device.</p>
     <div class="seg">${Object.entries(FORMS).map(([k, n]) => `<button class="${formEx === k ? 'on' : ''}" data-fx="${k}">${n}</button>`).join('')}</div>
     <div class="grid wide2"><div class="cam" id="cam"><video id="vid" playsinline muted></video><canvas id="cv"></canvas>
       <div class="hud"><div class="reps"><span id="repN">0</span><small id="repL">${formEx === 'plank' ? 'SECONDS' : 'REPS'}</small></div><div class="fb" id="fb"></div></div>
@@ -1411,7 +1411,7 @@ after.coach = () => {
 };
 function context() {
   const p = S.profile, mt = metrics(p), d = dayPlan(new Date());
-  return `You are FitMe Coach, a friendly certified-trainer-style AI coach inside a fitness app. Be concise (under 120 words unless asked), practical, encouraging. Never diagnose; for pain, chest symptoms or medical issues advise seeing a professional. Use plain text, no markdown headings.
+  return `You are FitMe AI Coach, a friendly certified-trainer-style AI coach inside a fitness app. Be concise (under 120 words unless asked), practical, encouraging. Never diagnose; for pain, chest symptoms or medical issues advise seeing a professional. Use plain text, no markdown headings.
 User: ${p.name}, ${p.age}y, ${p.sex === 'f' ? 'female' : 'male'}, ${p.hcm} cm, ${p.wkg} kg (BMI ${mt.bmi}, ${mt.cat[0]}), target ${p.target || 'none'} kg.
 Goal: ${GOALS[p.goal].n}. Level: ${LEVELS[p.lvl].n}. Trains at: ${WHERE[p.where].n}, ${p.days} days/week, ${p.mins} min.
 Health: ${p.cond.map(c => COND[c]).join(', ') || 'none reported'}${p.parq === 'yes' ? '; flagged for medical clearance' : ''}. Sleep ${p.sleep}h.
@@ -1465,17 +1465,17 @@ function vMe() {
       <div class="vgrid">${VOICES.map(v => `<button class="vcard ${curVoice().id === v.id ? 'on' : ''}" data-voice="${v.id}" aria-pressed="${curVoice().id === v.id}"><span class="vorb" style="--c1:${v.c[0]};--c2:${v.c[1]}"><i></i><i></i><i></i><i></i></span><b>${v.n}</b><small>${v.d}</small></button>`).join('')}</div>
       <button class="btn ghost sm" id="vTest" style="align-self:flex-start">▶ Test voice</button><p class="small muted">Tip: on iPhone, download an Enhanced or Premium English voice in Settings, Accessibility, Spoken Content, Voices for the most natural sound.</p></div>
     ${expertsCard()}
-    <div class="card stack about"><div class="row" style="gap:12px;flex-wrap:nowrap"><span class="logo"><i style="width:48px;height:48px">${window.FITME_LOGO || ''}</i></span><div><h3>About FitMe</h3><p class="small muted">AI fitness coach for gym, yoga, boxing and diet</p></div></div>
+    <div class="card stack about"><div class="row" style="gap:12px;flex-wrap:nowrap"><span class="logo"><i style="width:48px;height:48px">${window.FITME_LOGO || ''}</i></span><div><h3>About FitMe AI</h3><p class="small muted">AI fitness coach for gym, yoga, boxing and diet</p></div></div>
       <p class="small">Designed and developed by <b>Basheer Mankadakuzhi</b>.</p><p class="small muted">Version 1.0 · Coach on WhatsApp: +971 52 962 0546</p></div>
     ${window.FITME_LOGOUT ? '<button class="btn ghost" id="logout">Log out</button>' : ''}
     <details class="card"><summary>Reset all data</summary><p class="small">Deletes your profile, logs and chat from this app.</p><button class="btn ghost sm" id="reset" style="color:var(--coral);border-color:var(--coral)">Delete everything</button></details>
-    <p class="small muted">FitMe gives general fitness guidance, not medical advice. Your data is saved to your FitMe account.</p></section>`;
+    <p class="small muted">FitMe AI gives general fitness guidance, not medical advice. Your data is saved to your FitMe AI account.</p></section>`;
 }
 after.me = () => {
   $('#edit').onclick = () => { obInit(); go('onboard'); };
   $('#logout')?.addEventListener('click', () => window.FITME_LOGOUT());
   document.querySelectorAll('.vcard[data-voice]').forEach(b => b.addEventListener('click', () => { S.voice = b.dataset.voice; save(); document.querySelectorAll('.vcard').forEach(c => { c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', c === b); }); const P = curVoice(); VOICE_TRY = P; say(P.line, true); VOICE_TRY = null; }));
-  document.querySelectorAll('.never-match').forEach(b => b.addEventListener('click', () => { say(S.voice === 'male' ? 'Hi, I am your FitMe coach. Let’s get to work.' : 'Hi, I am your FitMe coach. Let’s get to work.', true); }));
+  document.querySelectorAll('.never-match').forEach(b => b.addEventListener('click', () => { say(S.voice === 'male' ? 'Hi, I am your FitMe AI coach. Let’s get to work.' : 'Hi, I am your FitMe AI coach. Let’s get to work.', true); }));
   $('#vTest')?.addEventListener('click', () => say('Squat. Set one of three. Ten reps. Chest up, push the floor away.', true));
   $('#addPh')?.addEventListener('click', () => { obInit(); go('onboard'); });
   $('#units').onclick = () => { S.profile.units = S.profile.units === 'imperial' ? 'metric' : 'imperial'; save(); render(); };
@@ -1511,7 +1511,7 @@ async function lvStart() {
   const fail = m => { LV.err = m; LV.ready = true; lvRender(); };
   const timer = setTimeout(() => { if (!LV.ready) fail('Live coaching couldn’t connect. Check your connection and reopen this tab.'); }, 12000);
   try {
-    if (!window.claude?.use) { clearTimeout(timer); return fail('Live coaching needs a connection to the FitMe server.'); }
+    if (!window.claude?.use) { clearTimeout(timer); return fail('Live coaching needs a connection to the FitMe AI server.'); }
     const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
     if (!db || !user) { clearTimeout(timer); return fail('Please log in again to book live sessions.'); }
     LV.db = db; LV.user = user; LV.uid = await user.id(); LV.coach = !!(await user.canEdit());

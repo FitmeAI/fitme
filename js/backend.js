@@ -4,7 +4,7 @@ window.FITME_LOGO = '<svg aria-hidden="true" viewBox="0 0 512 512"><defs><linear
 (() => {
   const C = window.FITME_CONFIG || {};
   if (!/^https:\/\//.test(C.url || '') || !window.supabase) {
-    document.addEventListener('DOMContentLoaded', () => { const el = document.createElement('div'); el.className = 'ov'; el.innerHTML = '<div class="in2 stack" style="max-width:440px;padding-top:12vh"><h1>FitMe is almost ready</h1><p class="muted">We’re finishing the server setup. Please check back soon.</p></div>'; document.body.appendChild(el); });
+    document.addEventListener('DOMContentLoaded', () => { const el = document.createElement('div'); el.className = 'ov'; el.innerHTML = '<div class="in2 stack" style="max-width:440px;padding-top:12vh"><h1>FitMe AI is almost ready</h1><p class="muted">We’re finishing the server setup. Please check back soon.</p></div>'; document.body.appendChild(el); });
     window.claude = { use: async () => new Promise(() => {}) };
     return;
   }
@@ -34,7 +34,7 @@ window.FITME_LOGO = '<svg aria-hidden="true" viewBox="0 0 512 512"><defs><linear
     const el = document.createElement('div');
     el.id = 'login'; el.className = 'ov login';
     el.innerHTML = `<div class="lg-bg" aria-hidden="true"></div><div class="lg-wrap">
-      <div class="lg-top"><div class="logo"><i>${window.FITME_LOGO}</i>FitMe</div><span class="lg-pill"><b></b>AI + real experts</span></div>
+      <div class="lg-top"><div class="logo"><i>${window.FITME_LOGO}</i>FitMe AI</div><span class="lg-pill"><b></b>AI + real experts</span></div>
       <div class="lg-head"><span class="lg-eyebrow">AI COACH · DIETITIAN · FITNESS DOCTOR</span>
         <h1>Your fitness team.<br><em>In one app.</em></h1>
         <p>AI builds your gym, yoga, boxing and diet plan. Connect your fitness band to monitor heart rate, steps, sleep and recovery, and book a real 1:1 consultation whenever you need one.</p>
@@ -51,7 +51,7 @@ window.FITME_LOGO = '<svg aria-hidden="true" viewBox="0 0 512 512"><defs><linear
         <form id="lgB" class="hide"><label class="lg-l" for="lgO">Enter the 6-digit code sent to <span id="lgTo"></span></label><input class="in lg-otp" id="lgO" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
           <button class="btn block lg-go">Verify and continue</button><div class="row between" style="margin-top:8px"><button type="button" class="btn ghost sm" id="lgBack">Change number</button><button type="button" class="btn ghost sm" id="lgRe" disabled>Resend code</button></div></form>
         <p class="small" id="lgMsg" role="alert" style="color:var(--coral);margin:8px 0 0"></p>
-        <p class="lg-fine">${quick ? 'Your number is your FitMe ID. No password needed.' : 'We’ll text you a one-time code. Standard message rates may apply.'}</p></div></div>`;
+        <p class="lg-fine">${quick ? 'Your number is your FitMe AI ID. No password needed.' : 'We’ll text you a one-time code. Standard message rates may apply.'}</p></div></div>`;
     document.body.appendChild(el);
     const $ = s => el.querySelector(s), msg = t => { $('#lgMsg').textContent = t; };
     let phone = '', t = 0;
