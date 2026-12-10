@@ -788,7 +788,7 @@ function waterRemCard() {
   const w = getWr(), lg = S.logs.food[dkey(new Date())] || {}, nx = nextDrinkAt();
   const timeIn = (id, v, l) => `<label class="tbox" for="${id}"><span class="small muted">${l}</span><input type="time" id="${id}" value="${v}"></label>`;
   return `<div class="card stack"><div class="row between"><h3>Drink reminders</h3>${w.on && nx ? `<span class="tag num">Next ${nx.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>` : ''}</div>
-    <label class="row" style="gap:10px;cursor:pointer;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="wrOn" ${w.on ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--sky)"><span><b>Remind me to drink water</b><br><span class="small muted">If you haven’t logged a glass for a while, FitMe pops up a reminder${S.voice ? ' and the coach says it out loud' : ''}.</span></span></label>
+    <label class="row" style="gap:10px;cursor:pointer;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="wrOn" ${w.on ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--sky)"><span><b>Remind me to drink water</b><br><span class="small muted">If you haven’t logged a glass for a while, a small glass appears at the bottom of the screen. Tap it when you’ve had a drink.</span></span></label>
     ${w.on ? `<label class="f">Remind me every</label><div class="row">${[30, 45, 60, 90, 120].map(m => `<button class="chip ${w.every === m ? 'on' : ''}" data-wre="${m}">${m < 60 ? m + ' min' : m / 60 + ' h'}</button>`).join('')}</div>
     <div class="grid g2">${timeIn('wrFrom', w.from, 'From')}${timeIn('wrTo', w.to, 'Until')}</div>
     <button class="btn ghost block" id="wrTest">Show a reminder now</button>
@@ -815,17 +815,15 @@ function bindWaterRem() {
   });
 }
 function drinkPrompt(test) {
-  if ($('.drinkpop')) return;
+  if ($('.sipnudge')) return;
   const mt = metrics(S.profile), k = dkey(new Date()), lg = (S.logs.food[k] ||= { eaten: [], water: 0 }), g = Math.round(mt.water / .25);
-  const e = document.createElement('div'); e.className = 'drinkpop'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'Water reminder');
-  e.innerHTML = `<div class="dp-card"><div class="dp-drops"><i></i><i></i><i></i><i></i><i></i></div><div class="dp-glass"><svg viewBox="0 0 60 80"><defs><clipPath id="dpc"><path d="M8 6h44l-6 68H14z"/></clipPath></defs><g clip-path="url(#dpc)"><rect class="pf-w" x="0" y="0" width="60" height="80"/><path class="pf-wave" d="M-60 0q7.5-5 15 0t15 0 15 0 15 0 15 0 15 0 15 0 15 0 15 0V20h-120z"/></g><path d="M8 6h44l-6 68H14z" fill="none" stroke="#bfe8ff" stroke-width="3" stroke-linejoin="round"/></svg></div>
-    <h2>Time for a glass of water 💧</h2><p class="muted">${S.profile.name ? esc(S.profile.name.split(' ')[0]) + ', can' : 'Can'} you please drink one glass now? You’ve had ${lg.water} of ${g} glasses today.</p>
-    <button class="btn block drink" id="dpYes">${icon('M7 3h10l-1.5 18h-7zM7.4 8h9.2')} I drank a glass</button><button class="btn ghost block" id="dpLater">Remind me in 15 min</button></div>`;
+  const e = document.createElement('div'); e.className = 'sipnudge'; e.setAttribute('role', 'status');
+  e.innerHTML = `<button class="sn-main" aria-label="I drank a glass of water"><span class="sn-glass"><svg viewBox="0 0 60 80"><defs><clipPath id="snc"><path d="M8 6h44l-6 68H14z"/></clipPath></defs><g clip-path="url(#snc)"><rect class="pf-w" x="0" y="0" width="60" height="80"/><path class="pf-wave" d="M-60 0q7.5-5 15 0t15 0 15 0 15 0 15 0 15 0 15 0 15 0 15 0V20h-120z"/></g><path d="M8 6h44l-6 68H14z" fill="none" stroke="#bfe8ff" stroke-width="4" stroke-linejoin="round"/></svg><i class="sn-drop"></i></span><span class="sn-txt"><b>Time to sip 💧</b><span>${lg.water} of ${g} glasses · tap when done</span></span></button><button class="sn-x" aria-label="Remind me in 15 minutes">✕</button>`;
   document.body.appendChild(e);
-  const close = () => { e.classList.add('out'); setTimeout(() => e.remove(), 300); };
-  e.querySelector('#dpYes').addEventListener('click', () => { WP[k] = lg.water; lg.water++; lg.last = Date.now(); S.wrSnooze = 0; save(); close(); if (location.hash.slice(1) === 'food' && foodOff === 0) render(); else { delete WP[k]; pourFx(1); } toast('Nice! ' + lg.water + ' of ' + g + ' glasses'); });
-  e.querySelector('#dpLater').addEventListener('click', () => { S.wrSnooze = Date.now() + 15 * 60000; save(); close(); });
-  if (!test) { say('Time for a glass of water. Can you please drink one glass now?', true); try { navigator.vibrate?.([80, 60, 80]); if ('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification('Time for a glass of water 💧', { body: `You’ve had ${lg.water} of ${g} glasses today.`, icon: 'apple-touch-icon.png' }); } catch (er) {} }
+  const close = () => { e.classList.add('out'); setTimeout(() => e.remove(), 350); };
+  e.querySelector('.sn-main').addEventListener('click', () => { WP[k] = lg.water; lg.water++; lg.last = Date.now(); S.wrSnooze = 0; save(); close(); if (location.hash.slice(1) === 'food' && foodOff === 0) render(); else { delete WP[k]; pourFx(1); } toast('Nice! ' + lg.water + ' of ' + g + ' glasses'); });
+  e.querySelector('.sn-x').addEventListener('click', () => { S.wrSnooze = Date.now() + 15 * 60000; save(); close(); });
+  if (!test) { try { navigator.vibrate?.(60); if ('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification('Time for a glass of water 💧', { body: `You’ve had ${lg.water} of ${g} glasses today.`, icon: 'apple-touch-icon.png' }); } catch (er) {} }
 }
 setInterval(() => {
   if (!S.profile || !S.waterRem?.on) return;

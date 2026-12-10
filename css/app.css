@@ -329,19 +329,18 @@ h3{font-weight:700;letter-spacing:-.01em}
 @keyframes pfFill{to{transform:translateY(16px)}}
 @keyframes pfStream{0%{height:0;opacity:1}30%{height:150px}80%{height:150px;opacity:1}100%{height:150px;opacity:0;top:90px}}
 @keyframes pfIn{0%{opacity:0;transform:scale(.8)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
-/* drink reminder popup */
-.drinkpop{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:20px;background:#000b;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:dpIn .35s ease}
-.drinkpop.out{opacity:0;transition:opacity .3s}
-.dp-card{position:relative;overflow:hidden;width:min(360px,100%);padding:28px 22px 22px;border-radius:28px;text-align:center;background:linear-gradient(180deg,#0d2233,#0b1116);border:1px solid #5ac8fa55;box-shadow:0 0 50px #5ac8fa33;display:flex;flex-direction:column;gap:12px;align-items:center;animation:dpBounce .6s cubic-bezier(.3,1.5,.5,1)}
-.dp-card h2{margin:4px 0 0}
-.dp-card .btn{width:100%}
-.dp-glass{animation:dpWiggle 1.6s ease-in-out infinite}
-.dp-glass .pf-w,.dp-glass .pf-wave{animation:dpLoop 2.4s ease-in-out infinite}
+/* drink reminder: small nudge above the tab bar */
+.sipnudge{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:85;display:flex;align-items:center;gap:4px;padding:6px 6px 6px 8px;border-radius:999px;background:#0d2233ee;border:1px solid #5ac8fa66;box-shadow:0 0 24px #5ac8fa44;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:snIn .5s cubic-bezier(.3,1.5,.5,1)}
+.sipnudge.out{opacity:0;transform:translate(-50%,20px);transition:.35s}
+.sn-main{display:flex;align-items:center;gap:10px;background:none;border:0;color:#fff;padding:0 4px 0 0;text-align:left;font:inherit}
+.sn-glass{position:relative;width:30px;height:40px;flex:none;animation:snWig 1.4s ease-in-out infinite}
+.sn-glass svg{width:100%;height:100%;filter:drop-shadow(0 0 6px #5ac8fa)}
+.sn-glass .pf-w,.sn-glass .pf-wave{animation:dpLoop 2.4s ease-in-out infinite}
+.sn-drop{position:absolute;left:50%;top:-8px;width:6px;height:8px;margin-left:-3px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#5ac8fa;animation:snDrop 1.2s ease-in infinite}
+.sn-txt{display:flex;flex-direction:column;line-height:1.2}.sn-txt b{font-size:14px}.sn-txt span{font-size:11px;white-space:nowrap;color:#bfe8ffcc}
+.sn-x{width:28px;height:28px;border-radius:50%;border:0;background:#ffffff14;color:#bfe8ff;font-size:12px}
 @keyframes dpLoop{0%{transform:translateY(80px)}55%,80%{transform:translateY(14px)}100%{transform:translateY(80px)}}
-@keyframes dpWiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
-@keyframes dpIn{from{opacity:0}}
-@keyframes dpBounce{from{transform:scale(.7) translateY(40px);opacity:0}}
-.dp-drops i{position:absolute;top:-20px;width:10px;height:14px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#5ac8fa;opacity:.7;animation:drop 2.2s linear infinite}
-.dp-drops i:nth-child(1){left:12%}.dp-drops i:nth-child(2){left:30%;animation-delay:.5s}.dp-drops i:nth-child(3){left:55%;animation-delay:1.1s}.dp-drops i:nth-child(4){left:75%;animation-delay:.3s}.dp-drops i:nth-child(5){left:90%;animation-delay:1.6s}
-@keyframes drop{to{transform:translateY(420px);opacity:0}}
-@media (prefers-reduced-motion:reduce){.pourfx,.dp-glass,.dp-drops i,.dp-card{animation:none!important}}
+@keyframes snWig{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes snDrop{0%{transform:translateY(-6px);opacity:0}30%{opacity:1}100%{transform:translateY(22px);opacity:0}}
+@keyframes snIn{from{opacity:0;transform:translate(-50%,40px) scale(.8)}}
+@media (prefers-reduced-motion:reduce){.pourfx,.sipnudge,.sn-glass,.sn-drop{animation:none!important}}
