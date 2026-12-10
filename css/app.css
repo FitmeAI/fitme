@@ -319,16 +319,15 @@ h3{font-weight:700;letter-spacing:-.01em}
 .gl.pour{animation:glpop .7s ease}
 @keyframes glpop{40%{transform:translateY(-4px) scale(1.12)}}
 /* pour animation */
-.pourfx{position:fixed;inset:0;z-index:90;display:grid;place-items:center;align-content:center;gap:10px;pointer-events:none;background:radial-gradient(circle at 50% 50%,#04141fee 0,#04141fcc 30%,#0006 65%);animation:pfIn 1.7s ease forwards}
+.pourfx{position:fixed;inset:0;z-index:90;display:grid;place-items:center;align-content:center;gap:10px;pointer-events:none;background:radial-gradient(circle at 50% 50%,#04141fee 0,#04141fcc 30%,#0006 65%);animation:pfIn 2.7s ease forwards}
 .pourfx b{font-size:26px;color:#bfe8ff;text-shadow:0 0 18px #5ac8fa}
 .pf-glass,.dp-glass{position:relative;width:110px;height:146px}
 .pf-glass svg,.dp-glass svg{width:100%;height:100%;filter:drop-shadow(0 0 18px #5ac8fa88)}
-.pf-w{fill:#2b9be8;transform:translateY(80px);animation:pfFill 1.1s .15s cubic-bezier(.3,.9,.4,1) forwards}
-.pf-wave{fill:#5ac8fa;transform:translateY(80px);animation:pfFill 1.1s .15s cubic-bezier(.3,.9,.4,1) forwards,none}
-.pf-stream{position:absolute;left:50%;top:-60px;width:8px;margin-left:-4px;height:0;border-radius:6px;background:linear-gradient(#bfe8ff,#5ac8fa);animation:pfStream 1.2s ease forwards}
+.pf-w{fill:#2b9be8;transform:translateY(80px)}
+.pourfx .pf-w,.pourfx .pf-wave{animation:pfFill 1.2s .95s cubic-bezier(.3,.7,.4,1) forwards}
+.pf-wave{fill:#5ac8fa;transform:translateY(80px)}
 @keyframes pfFill{to{transform:translateY(16px)}}
-@keyframes pfStream{0%{height:0;opacity:1}30%{height:150px}80%{height:150px;opacity:1}100%{height:150px;opacity:0;top:90px}}
-@keyframes pfIn{0%{opacity:0;transform:scale(.8)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+@keyframes pfIn{0%{opacity:0}8%{opacity:1}90%{opacity:1}100%{opacity:0}}
 /* drink reminder: small nudge above the tab bar */
 .sipnudge{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:85;display:flex;align-items:center;gap:4px;padding:6px 6px 6px 8px;border-radius:999px;background:#0d2233ee;border:1px solid #5ac8fa66;box-shadow:0 0 24px #5ac8fa44;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:snIn .5s cubic-bezier(.3,1.5,.5,1)}
 .sipnudge.out{opacity:0;transform:translate(-50%,20px);transition:.35s}
@@ -386,3 +385,14 @@ h3{font-weight:700;letter-spacing:-.01em}
 .wline{stroke-dasharray:2000;stroke-dashoffset:2000;animation:wdraw 1.4s ease forwards}@keyframes wdraw{to{stroke-dashoffset:0}}
 .lgd{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .wempty{display:grid;place-items:center;text-align:center;gap:6px;padding:26px 10px;color:var(--mute)}.wempty svg{width:36px;height:36px}
+
+/* pour: jar lifts, tilts, pours, returns */
+.pf-stage{position:relative;width:240px;height:290px}
+.pf-stage .pf-glass{position:absolute;left:65px;bottom:0;width:110px;height:146px}
+.pf-jar{position:absolute;left:132px;top:40px;width:78px;height:116px;transform-origin:0 0;animation:pjMove 2.6s cubic-bezier(.45,0,.3,1) forwards}
+.pf-jar svg{width:100%;height:100%;filter:drop-shadow(0 0 14px #5ac8fa66)}
+.pj-w{animation:pjDrain 1.2s .95s linear forwards}
+@keyframes pjMove{0%{transform:translate(70px,170px) rotate(0);opacity:0}16%{transform:translate(0,0) rotate(0);opacity:1}32%{transform:translate(0,0) rotate(-68deg)}76%{transform:translate(0,0) rotate(-68deg)}88%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(70px,170px) rotate(0);opacity:0}}
+@keyframes pjDrain{to{transform:translateY(22px)}}
+.pf-stream{position:absolute;left:127px;top:44px;width:7px;height:0;border-radius:4px;background:linear-gradient(#bfe8ff,#5ac8fa);box-shadow:0 0 10px #5ac8fa;animation:pfStream 2.6s linear forwards}
+@keyframes pfStream{0%,33%{height:0;top:44px;opacity:0}36%{opacity:1}44%{height:200px;top:44px}74%{height:200px;top:44px;opacity:1}84%{height:0;top:244px;opacity:1}85%,100%{opacity:0;height:0}}

@@ -866,9 +866,14 @@ after.experts = () => bindCommon();
 /* ---------- Water reminders ---------- */
 const getWr = () => (S.waterRem ||= { on: true, every: 60, from: '08:00', to: '22:00' });
 function pourFx(n) {
+  // the jar lifts up, tilts and pours into the glass, then goes back down
   const e = document.createElement('div'); e.className = 'pourfx'; e.setAttribute('aria-hidden', 'true');
-  e.innerHTML = `<div class="pf-glass"><svg viewBox="0 0 60 80"><defs><clipPath id="pfc"><path d="M8 6h44l-6 68H14z"/></clipPath></defs><g clip-path="url(#pfc)"><rect class="pf-w" x="0" y="0" width="60" height="80"/><path class="pf-wave" d="M-60 0q7.5-5 15 0t15 0 15 0 15 0 15 0 15 0 15 0 15 0 15 0V20h-120z"/></g><path d="M8 6h44l-6 68H14z" fill="none" stroke="#bfe8ff" stroke-width="3" stroke-linejoin="round"/></svg><span class="pf-stream"></span></div><b class="num">+${n * 250} ml</b>`;
-  document.body.appendChild(e); setTimeout(() => e.remove(), 1700);
+  e.innerHTML = `<div class="pf-stage">
+    <div class="pf-glass"><svg viewBox="0 0 60 80"><defs><clipPath id="pfc"><path d="M8 6h44l-6 68H14z"/></clipPath></defs><g clip-path="url(#pfc)"><rect class="pf-w" x="0" y="0" width="60" height="80"/><path class="pf-wave" d="M-60 0q7.5-5 15 0t15 0 15 0 15 0 15 0 15 0 15 0 15 0 15 0V20h-120z"/></g><path d="M8 6h44l-6 68H14z" fill="none" stroke="#bfe8ff" stroke-width="3" stroke-linejoin="round"/></svg></div>
+    <span class="pf-stream"></span>
+    <div class="pf-jar"><svg viewBox="0 0 70 104"><defs><clipPath id="pjc"><rect x="3" y="14" width="64" height="87" rx="14"/></clipPath></defs><rect x="14" y="0" width="42" height="12" rx="4" fill="#3a4a55"/><g clip-path="url(#pjc)"><rect class="pj-w" x="0" y="30" width="70" height="80" fill="#2b9be8"/><rect x="0" y="30" width="70" height="6" fill="#5ac8fa"/></g><rect x="3" y="14" width="64" height="87" rx="14" fill="#ffffff0d" stroke="#9fd8ff" stroke-width="3"/><rect x="10" y="22" width="6" height="60" rx="3" fill="#ffffff40"/></svg></div>
+  </div><b class="num">+${n * 250} ml</b>`;
+  document.body.appendChild(e); setTimeout(() => e.remove(), 2700);
 }
 function waterRemCard() {
   const w = getWr(), lg = S.logs.food[dkey(new Date())] || {}, nx = nextDrinkAt();
