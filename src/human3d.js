@@ -52,7 +52,9 @@ function aim(bone, child, dir) {
   bone.updateMatrixWorld(true);
   const a = bone.getWorldPosition(V()), b = child.getWorldPosition(V()), c = b.sub(a);
   if (c.lengthSq() < 1e-10 || dir.lengthSq() < 1e-10) return;
-  qTmp.setFromUnitVectors(c.normalize(), dir.clone().normalize());
+  c.normalize(); const dn = dir.clone().normalize();
+  if (Math.abs(c.z) < .35 && Math.abs(dn.z) < .35) { const a = Math.atan2(dn.y, dn.x) - Math.atan2(c.y, c.x); qTmp.setFromAxisAngle(V(0, 0, 1), a); if (Math.abs(c.z - dn.z) > .02) { const c2 = c.clone().applyQuaternion(qTmp); qTmp.premultiply(new THREE.Quaternion().setFromUnitVectors(c2, dn)); } }
+  else qTmp.setFromUnitVectors(c, dn);
   bone.getWorldQuaternion(qW); qW.premultiply(qTmp);
   bone.parent.getWorldQuaternion(qP); bone.quaternion.copy(qP.invert().multiply(qW));
   bone.updateMatrixWorld(true);
@@ -69,11 +71,30 @@ function pose(m, f, S, up) {
   const target = P(f.p), now = B.L_Thigh.getWorldPosition(V()).add(B.R_Thigh.getWorldPosition(V())).multiplyScalar(.5), delta = target.sub(now); delta.z = 0;
   const pr = B.Root || B.Pelvis.parent; const inv = new THREE.Matrix4().copy(pr.parent.matrixWorld).invert();
   const lp = pr.getWorldPosition(V()).add(delta).applyMatrix4(inv); pr.position.copy(lp); wrap.updateMatrixWorld(true);
-  aim(B.Pelvis, B.Neck, D(f.p, f.n));
-  if (up) { const ax = D(f.p, f.n).normalize(); B.Pelvis.getWorldQuaternion(qW); qW.premultiply(qTmp.setFromAxisAngle(ax, Math.PI)); B.Pelvis.parent.getWorldQuaternion(qP); B.Pelvis.quaternion.copy(qP.invert().multiply(qW)); B.Pelvis.updateMatrixWorld(true); }
-  aim(B.Spine, B.Neck, D(f.p, f.n));
+  const torso = dir => {
+    // the hips tilt at most ~100 degrees; the spine bends the rest (forward folds, dogs)
+    const ang = Math.atan2(-dir.x, dir.y), pang = Math.max(-1.75, Math.min(1.75, ang)), rot = a => V(-Math.sin(a), Math.cos(a), 0);
+    aim(B.Pelvis, B.Neck, rot(pang));
+    if (up) { const ax = rot(pang); B.Pelvis.getWorldQuaternion(qW); qW.premultiply(qTmp.setFromAxisAngle(ax, Math.PI)); B.Pelvis.parent.getWorldQuaternion(qP); B.Pelvis.quaternion.copy(qP.invert().multiply(qW)); B.Pelvis.updateMatrixWorld(true); }
+    aim(B.Spine, B.Spine2, rot((pang + ang) / 2));
+    aim(B.Spine1, B.Neck, rot(ang));
+  };
+  let tdir = D(f.p, f.n); torso(tdir);
+  // hands planted on the floor (plank, push-up, dog): tilt the torso until the arms can reach
+  const nearH = up ? 'L' : 'L', handT = up ? f.ah : f.bh;
+  if (!m.front && Math.max(f.ah[1], f.bh[1]) >= 88 && !up) {
+    const arm = m.armLen || (m.armLen = (() => { const a = B.L_UpperArm.getWorldPosition(V()), b = B.L_Forearm.getWorldPosition(V()), c = B.L_Hand.getWorldPosition(V()); return a.distanceTo(b) + b.distanceTo(c); })());
+    const T = P(handT), gap = ang => { const d = tdir.clone().applyAxisAngle(V(0, 0, 1), ang); torso(d); const sh = B.L_UpperArm.getWorldPosition(V()); sh.z = 0; return sh.distanceTo(T) - arm * .96; };
+    const g0 = gap(0);
+    if (g0 > 0) {
+      const shY = a => { torso(tdir.clone().applyAxisAngle(V(0, 0, 1), a)); return B.L_UpperArm.getWorldPosition(V()).y; }; const s = shY(.1) < shY(-.1) ? 1 : -1; let lo = 0, hi = s * .7, best = 0;
+      if (gap(hi) > 0) best = hi; else { for (let i = 0; i < 7; i++) { const mid = (lo + hi) / 2; if (gap(mid) > 0) lo = mid; else hi = mid; } best = hi; }
+      tdir = tdir.clone().applyAxisAngle(V(0, 0, 1), best);
+    }
+    torso(tdir);
+  }
   // head: keep the rest neck angle, then turn it by how far the 2D head leans off the torso line
-  { const t = D(f.p, f.n), hd = D(f.n, f.h), ang = Math.atan2(hd.y, hd.x) - Math.atan2(t.y, t.x), a = Math.atan2(Math.sin(ang), Math.cos(ang));
+  { const t = tdir.clone(), hd = D(f.n, f.h), ang = Math.atan2(hd.y, hd.x) - Math.atan2(t.y, t.x), a = Math.atan2(Math.sin(ang), Math.cos(ang));
     B.Neck.getWorldQuaternion(qW); qW.premultiply(qTmp.setFromAxisAngle(V(0, 0, 1), a * .8)); B.Neck.parent.getWorldQuaternion(qP); B.Neck.quaternion.copy(qP.invert().multiply(qW)); B.Neck.updateMatrixWorld(true); }
   // limbs: two-bone IK to the 2D hand and foot positions, bending the way the 2D elbow or knee bends
   const arms = fr ? (f.ah[0] < f.bh[0] ? [['R', 'ae', 'ah'], ['L', 'be', 'bh']] : [['L', 'ae', 'ah'], ['R', 'be', 'bh']]) : up ? [['R', 'be', 'bh'], ['L', 'ae', 'ah']] : [['L', 'be', 'bh'], ['R', 'ae', 'ah']];
@@ -126,14 +147,17 @@ function bench(a, b) {
 function buildProps(m, k, S) {
   if (m.props) { scene.remove(m.props.g); }
   const g = new THREE.Group(), items = [], P = pt => V((pt[0] - 50) * S, (96 - pt[1]) * S, 0);
-  const { eqs, att } = FIGANIM.eqFor(k);
+  const { eqs: eq0, att } = FIGANIM.eqFor(k);
+  const eqs = eq0.map(e => m.mir ? e.map((v, i) => (i === 1 || (i === 3 && !['pl', 'wh', 'db', 'dbv', 'kb'].includes(e[0]))) ? 100 - v : v) : e);
   eqs.forEach((e, i) => {
     let [t] = e;
     const a = att[i] || [], held = a.filter(j => j === 'ah' || j === 'bh');
     let o = null, mode = 'move';
     if (t === 'db' || t === 'dbv' || t === 'kb') { o = t === 'kb' ? kettlebell() : dumbbell(t === 'dbv'); if (held.length) mode = 'hand'; }
     else if (t === 'bb') { o = barbell(true); if (held.length) mode = 'hands'; }
-    else if (t === 'bar' && !/hang|pull|chin|muscle|raise|knee|l_?sit|toes/.test(k)) { o = barbell(true); mode = 'hands'; }
+    else if ((t === 'bar' || t === 'ln') && Math.abs(e[1] - e[3]) < 3 && Math.abs(e[2] - e[4]) > 20) { const p1 = P([e[1], Math.min(e[2], e[4])]); o = new THREE.Mesh(new THREE.BoxGeometry(.06, p1.y + .1, 1.6), mat('wall', 0xf2f3f5, { metalness: 0, roughness: .9 })); o.receiveShadow = true; o.position.set(p1.x + (m.front ? 0 : .02), (p1.y + .1) / 2, -.2); mode = 'fixed'; }
+    else if (/band/.test(k) && (t === 'ln' || t === 'cb')) { if (t === 'cb') { o = cyl(.008, 1, mat('band', 0xe9d53a, { metalness: 0, roughness: .6 }), 'y'); mode = 'cable'; } }
+    else if (t === 'bar' && !/hang|pullup|chinup|wpullup|muscle|hangingleg|toes|x_legraise/.test(k)) { o = barbell(true); mode = 'hands'; }
     else if (t === 'bar') { o = barbell(false, 1.3); mode = 'static'; { for (const z of [-.62, .62]) { const p = P([e[1], e[2]]); const post = cyl(.025, p.y, mat('frame', 0x3a3e45, { metalness: .6 }), 'y'); post.position.set(0, -p.y / 2, z); o.add(post); } } }
     else if (t === 'pl') { if (held.length) { o = barbell(true); mode = 'hands'; } else o = plate((e[3] || 6) * S); }
     else if (t === 'wh') { o = cyl((e[3] || 5) * S, .06, rubber()); if (held.length) mode = 'hands'; }
@@ -142,8 +166,8 @@ function buildProps(m, k, S) {
     else if (t === 'cb') { o = cyl(.006, 1, mat('cable', 0x222222), 'y'); mode = 'cable'; }
     if (!o) return;
     const base = e[0] === 'ln' ? V() : e[0] === 'bar' ? P([(e[1] + e[3]) / 2, (e[2] + e[4]) / 2]) : P([e[1], e[2]]);
-    if (e[0] !== 'ln') o.position.copy(base);
-    if (m.front && e[0] !== 'ln') o.rotation.y = Math.PI / 2;
+    if (e[0] !== 'ln' && mode !== 'fixed') o.position.copy(base);
+    if (m.front && e[0] !== 'ln' && mode !== 'fixed') o.rotation.y = Math.PI / 2;
     g.add(o); items.push({ e, a, held, o, mode, base });
   });
   scene.add(g); m.props = { g, items, k };
@@ -159,11 +183,11 @@ function updateProps(m, f, B0, S) {
   }
 }
 
-function frameCam(spec, S) {
+function frameCam(spec, S, mir) {
   // frame every position of the move (sampled over its cycle) from a 3/4 front angle
   const xs = [], ys = [0];
-  for (let t = 0; t < 6000; t += 200) { const f = FIGANIM.poseAt(spec, t); for (const k in f) { xs.push((f[k][0] - 50) * S); ys.push((96 - f[k][1]) * S); } }
-  const x0 = Math.min(...xs) - .18, x1 = Math.max(...xs) + .18, y1 = Math.max(...ys) + .2, y0 = -.05;
+  for (let t = 0; t < 6000; t += 200) { const f = mirF(FIGANIM.poseAt(spec, t), mir); for (const k in f) { xs.push((f[k][0] - 50) * S); ys.push((96 - f[k][1]) * S); } }
+  const x0 = Math.min(...xs) - .18, x1 = Math.max(...xs) + .18, y1 = Math.max(...ys) + .32, y0 = -.05;
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, tf = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
   const dist = Math.max((y1 - y0) / (2 * tf), (x1 - x0) * .9 / (2 * tf * cam.aspect)) * 1.12 + (cam.aspect === 1 ? .1 : .4);
   const dir = V(-.5, .2, 1).normalize();
@@ -172,6 +196,17 @@ function frameCam(spec, S) {
 }
 // lying face up: knees above the hips, or a lying move by name
 const SUP = /bridge|bench|corpse|happy|legsup|crunch|situp|sit_up|deadbug|hollow|legraise|flutter|scissor|pullover|fly$|skull|floorpress|supine|bicycle|vup|toetouch|hipthrust|lyingleg|windshield/;
+const MIRK = ['h', 'n', 'p', 'ae', 'ah', 'be', 'bh', 'lk', 'lf', 'rk', 'rf'];
+const mirF = (f, on) => { if (!on) return f; const o = {}; for (const k in f) o[k] = [100 - f[k][0], f[k][1]]; return o; };
+// does the 2D figure face right (+x)? then mirror it so the 3D person faces the way the model does
+function facesRight(B0) {
+  const flat = Math.abs(B0.n[1] - B0.p[1]) < Math.abs(B0.n[0] - B0.p[0]) * 1.2 || B0.n[1] > B0.p[1];
+  if (flat) return B0.h[0] > B0.p[0] + 2;
+  const kn = (B0.lk[0] - (B0.p[0] + B0.lf[0]) / 2) + (B0.rk[0] - (B0.p[0] + B0.rf[0]) / 2);
+  const hd = ((B0.ah[0] + B0.bh[0]) / 2 - B0.n[0]);
+  const sc = kn + (Math.abs(hd) > 6 ? hd * .6 : 0) + (B0.h[0] - B0.n[0]) * .8;
+  return sc > 3;
+}
 function frontal(B0) {
   const vert = Math.abs(B0.n[0] - B0.p[0]) < Math.abs(B0.n[1] - B0.p[1]) * .3, sa = B0.ah[0] - B0.n[0], sb = B0.bh[0] - B0.n[0], la = B0.lf[0] - B0.p[0], lb = B0.rf[0] - B0.p[0];
   return vert && ((sa * sb < 0 && Math.abs(sa) > 5 && Math.abs(sb) > 5) || (la * lb < 0 && Math.abs(la) > 5 && Math.abs(lb) > 5));
@@ -190,11 +225,11 @@ function live(m, svg, now) {
   draw(m, svg.dataset.k, now, true);
 }
 function draw(m, k, now, track) {
-  const spec = FIGANIM.spec(k), B0 = spec.B;
+  const spec = FIGANIM.spec(k), B0r = spec.B, fr0 = frontal(B0r), mir = !fr0 && facesRight(B0r), B0 = mirF(B0r, mir);
   const leg2 = Math.hypot(B0.p[0] - B0.lk[0], B0.p[1] - B0.lk[1]) + Math.hypot(B0.lk[0] - B0.lf[0], B0.lk[1] - B0.lf[1]);
   const S = m.leg / leg2;
-  if (!track || k !== lastK || !m.props || m.props.k !== k) { frameCam(spec, S); if (track) lastK = k; m.front = frontal(B0); m.up = !m.front && supine(k, B0); m.wrap.rotation.y = m.front ? 0 : -Math.PI / 2; buildProps(m, k, S); }
-  const f = FIGANIM.poseAt(spec, now); pose(m, f, S, m.up);
+  if (!track || k !== lastK || !m.props || m.props.k !== k) { m.mir = mir; frameCam(spec, S, mir); if (track) lastK = k; m.front = fr0; m.up = !m.front && supine(k, B0); m.wrap.rotation.y = m.front ? 0 : -Math.PI / 2; buildProps(m, k, S); }
+  const f = mirF(FIGANIM.poseAt(spec, now), mir); pose(m, f, S, m.up);
   const bar = m.props.items.find(x => x.e[0] === 'bar' && Math.min(Math.abs(B0.ah[1] - x.e[2]), Math.abs(B0.bh[1] - x.e[2])) < 10);
   if (bar && m.hands) { const hy = (m.B.L_Hand.getWorldPosition(V()).y + m.B.R_Hand.getWorldPosition(V()).y) / 2, by = (96 - bar.e[2]) * S; m.wrap.position.y = Math.min(.6, Math.max(0, by - hy - .02)); m.wrap.updateMatrixWorld(true); }
   updateProps(m, f, B0, S);
