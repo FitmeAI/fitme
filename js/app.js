@@ -56,13 +56,13 @@ const VOICES = [
   { id: 'nova', n: 'Nova', g: 'f', d: 'Warm and friendly', lang: /en-US/i, pitch: 1.05, rate: 1.0, c: ['#ff9ad5', '#8b5cf6'], line: 'Hi, I’m Nova. Let’s build a stronger you, one rep at a time.' },
   { id: 'aria', n: 'Aria', g: 'f', d: 'Bright and upbeat', lang: /en-US/i, pitch: 1.2, rate: 1.08, c: ['#ffd24a', '#ff8a1f'], line: 'Hey, I’m Aria! Big energy today. Let’s go!' },
   { id: 'luna', n: 'Luna', g: 'f', d: 'Calm and soothing', lang: /en-(GB|IE|ZA)/i, pitch: 0.98, rate: 0.88, c: ['#9fd8ff', '#5a7dfa'], line: 'I’m Luna. Breathe in slowly… and let it go.' },
-  { id: 'maya', n: 'Maya', g: 'f', d: 'British, crisp', lang: /en-GB/i, pitch: 1.06, rate: 1.0, c: ['#d4ff3a', '#21c08b'], line: 'I’m Maya. Chest up, core tight. Lovely form.' },
-  { id: 'zara', n: 'Zara', g: 'f', d: 'Indian English', lang: /en-IN/i, pitch: 1.05, rate: 1.0, c: ['#ffb36b', '#ff5a7a'], line: 'Hi, I’m Zara. Ready to sweat? Let’s begin.' },
+  { id: 'maya', n: 'Zeba', g: 'f', d: 'British, crisp', lang: /en-GB/i, pitch: 1.06, rate: 1.0, c: ['#d4ff3a', '#21c08b'], line: 'I’m Zeba. Chest up, core tight. Lovely form.' },
+  { id: 'zara', n: 'Zahra', g: 'f', d: 'Indian English', lang: /en-IN/i, pitch: 1.05, rate: 1.0, c: ['#ffb36b', '#ff5a7a'], line: 'Hi, I’m Zahra. Ready to sweat? Let’s begin.' },
   { id: 'atlas', n: 'Atlas', g: 'm', d: 'Deep and steady', lang: /en-US/i, pitch: 0.78, rate: 0.95, c: ['#5ac8fa', '#1e3a8a'], line: 'I’m Atlas. Strong and steady. Own every rep.' },
   { id: 'leo', n: 'Leo', g: 'm', d: 'Energetic hype coach', lang: /en-(US|CA)/i, pitch: 1.02, rate: 1.14, c: ['#ff8a1f', '#e11d48'], line: 'Leo here! Push it! Three more, you’ve got this!' },
   { id: 'orion', n: 'Orion', g: 'm', d: 'Calm and focused', lang: /en-(GB|IE)/i, pitch: 0.9, rate: 0.92, c: ['#8b5cf6', '#312e81'], line: 'I’m Orion. Slow down, control the weight, focus.' },
   { id: 'kai', n: 'Kai', g: 'm', d: 'Australian, relaxed', lang: /en-(AU|NZ)/i, pitch: 0.96, rate: 1.0, c: ['#34d399', '#0e7490'], line: 'G’day, I’m Kai. Nice and easy, let’s warm up.' },
-  { id: 'arjun', n: 'Arjun', g: 'm', d: 'Indian English', lang: /en-IN/i, pitch: 0.92, rate: 1.0, c: ['#fbbf24', '#b45309'], line: 'Namaste, I’m Arjun. Let’s make today count.' },
+  { id: 'arjun', n: 'Zaim', g: 'm', d: 'Indian English', lang: /en-IN/i, pitch: 0.92, rate: 1.0, c: ['#fbbf24', '#b45309'], line: 'Namaste, I’m Zaim. Let’s make today count.' },
 ];
 const curVoice = () => { const v = S.voice === 'male' ? 'atlas' : S.voice === 'female' || !S.voice ? 'nova' : S.voice; return VOICES.find(x => x.id === v) || VOICES[0]; };
 function coachVoice(pv) {
