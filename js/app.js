@@ -436,7 +436,7 @@ function render() {
   $('#tabs').innerHTML = TABS.map(([k, n, d]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}" aria-label="${n}">${icon(d)}${n}</button>`).join('');
   const hr = new Date().getHours(), hi = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
   const head = `<header class="top"><button class="hello" data-tab="me" style="background:none;border:0;padding:0;text-align:left" aria-label="Profile and progress"><span class="pic">${esc((S.profile.name || 'M')[0].toUpperCase())}</span><span><small>${hi}</small><b>Hello, ${esc(S.profile.name || 'there')}</b></span></button><div class="sp"></div><button class="av" data-tab="devices" aria-label="Watches and bands" title="Watches and bands">${icon('M8 3h8l1 4H7zM7 17h10l-1 4H8zM6 7h12v10H6zM12 10v3l2 1')}</button><button class="av" data-tab="live" aria-label="Live coaching" title="Live coaching">${icon('M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4')}</button></header>`;
-  const V = { today: vToday, train: vTrain, form: vForm, food: vFood, coach: vCoach, me: vMe, devices: vDevices, live: vLive, sleep: vSleep, walk: vWalk, experts: vExperts }[tab] || vToday;
+  const V = { today: vToday, train: vTrain, form: vForm, food: vFood, coach: vCoach, me: vMe, devices: vDevices, live: vLive, sleep: vSleep, walk: vWalk, experts: vExperts, weight: vWeight }[tab] || vToday;
   app.innerHTML = head + V();
   after[tab]?.();
 }
@@ -596,7 +596,7 @@ function vToday() {
       <div class="rings" style="margin-top:12px">${ringsSvg([[kc / kt, 'var(--orange)'], [minsToday / goalMin, 'var(--lime)'], [wt / glasses, 'var(--sky)']])}
       <div class="lg"><div><i style="background:var(--orange)"></i><div><b>${kc}</b><span>of ${kt} kcal eaten</span></div></div><div><i style="background:var(--lime)"></i><div><b>${minsToday}</b><span>of ${goalMin} min trained</span></div></div><div><i style="background:var(--sky)"></i><div><b>${(wt * 0.25).toFixed(1)}</b><span>of ${mt.water} L water</span></div></div></div></div></div>
     <div class="grid g2">
-      <div class="card stat">${ic('M12 3v18M5 8h14M7 21h10', 'var(--lime)')}<div class="muted small">BMI</div><div class="v">${mt.bmi}</div><span class="tag" style="background:${mt.cat[1]};color:#0a0a0a;align-self:flex-start">${mt.cat[0]}</span></div>
+      <div class="card stat" role="button" data-tab="weight" tabindex="0">${ic('M12 3v18M5 8h14M7 21h10', 'var(--lime)')}<div class="muted small">BMI · ${wFmt(p.wkg)}</div><div class="v">${mt.bmi}</div><span class="tag" style="background:${mt.cat[1]};color:#0a0a0a;align-self:flex-start">${mt.cat[0]}</span></div>
       <div class="card stat" role="button" data-tab="food" tabindex="0">${ic('M12 2c3 4 6 7 6 11a6 6 0 0 1-12 0c0-2 1-4 3-6 0 2 1 3 2 3 0-3 1-6 1-8z', 'var(--orange)')}<div class="muted small">Calories left</div><div class="v">${Math.max(0, kt - kc)}<small> kcal</small></div><div class="bar"><i style="width:${Math.min(100, kc / kt * 100)}%;background:var(--orange)"></i></div></div>
       <div class="card stat">${ic('M6 4h12v4a6 6 0 0 1-12 0zM12 14v7M8 21h8', 'var(--violet)')}<div class="muted small">Protein goal</div><div class="v">${mt.protein}<small> g</small></div></div>
       <div class="card stat" role="button" data-tab="walk" tabindex="0">${ic('M4 20l4-8 4 4 4-10 4 6', 'var(--sky)')}<div class="muted small">Steps</div><div class="v">${isFinite(steps) ? Math.round(steps).toLocaleString() : '--'}</div><div class="small muted">${S.wear.days[dkey()]?.steps != null ? 'from your watch' : walkSteps ? 'from your walks' : 'Tap to track a walk'}</div></div>
@@ -789,6 +789,70 @@ setInterval(() => {
   if (now === ((bed - sl.wind) + 1440) % 1440) fire('w', `Wind down: bedtime in ${sl.wind} minutes`, `Time to wind down. Lights low and screens away. Bedtime in ${sl.wind} minutes.`);
   else if (now === bed) fire('b', 'Bedtime 🌙', 'It is bedtime. Sleep well, you earned it.');
 }, 30000);
+
+/* ---------- Body weight ---------- */
+const wIm = () => S.profile?.units === 'imperial', wFmt = (kg, d = 1) => kg == null ? '--' : (wIm() ? (kg * 2.2046).toFixed(d) + ' lb' : (+kg).toFixed(d) + ' kg'), wU = () => wIm() ? 'lb' : 'kg', wV = kg => wIm() ? r1(kg * 2.2046) : r1(kg);
+let wRange = 90;
+function wStats() {
+  const L = S.logs.weights.slice().sort((a, b) => a.d < b.d ? -1 : 1), p = S.profile, cur = L.length ? L[L.length - 1].kg : p.wkg, start = L.length ? L[0].kg : p.wkg;
+  // weekly rate from a least-squares fit over the last 28 days
+  const cut = dkey(addDays(new Date(), -28)), R = L.filter(w => w.d >= cut); let rate = null;
+  if (R.length >= 3) { const t0 = new Date(R[0].d).getTime(), xs = R.map(w => (new Date(w.d).getTime() - t0) / 864e5), ys = R.map(w => w.kg), n = xs.length, mx = xs.reduce((a, b) => a + b) / n, my = ys.reduce((a, b) => a + b) / n, den = xs.reduce((a, x) => a + (x - mx) ** 2, 0); if (den > 0) rate = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / den * 7; }
+  const tg = +p.target || null, togo = tg ? r1(cur - tg) : null, prog = tg && start !== tg ? Math.max(0, Math.min(1, (start - cur) / (start - tg))) : null;
+  let eta = null; if (tg && rate && Math.sign(rate) === -Math.sign(togo) && Math.abs(togo) > .2) eta = addDays(new Date(), Math.round(Math.abs(togo / rate) * 7));
+  return { L, cur, start, rate, tg, togo, prog, eta, bmi: r1(cur / (p.hcm / 100) ** 2) };
+}
+function wChart(L, tg, mt) {
+  const W = 340, H = 190, pts = L.filter(w => wRange === 0 || w.d >= dkey(addDays(new Date(), -wRange)));
+  if (pts.length < 2) return `<div class="wempty">${icon('M4 19h16M6 15l4-4 3 3 5-6')}<p class="small muted">Log your weight on a few days to see your trend line.</p></div>`;
+  const ma = pts.map((w, i) => { const a = pts.slice(Math.max(0, i - 6), i + 1); return a.reduce((s, x) => s + x.kg, 0) / a.length; });
+  const ys = pts.map(p => p.kg).concat(tg ? [tg] : []), lo = Math.min(...ys, mt.healthyHi + 50) - 1, hi = Math.max(...ys) + 1, lo2 = Math.min(...ys) - 1;
+  const t0 = new Date(pts[0].d).getTime(), t1 = new Date(pts[pts.length - 1].d).getTime() || t0 + 1, X = d => 36 + (new Date(d).getTime() - t0) / Math.max(1, t1 - t0) * (W - 48), Y = v => 12 + (hi - v) / (hi - lo2) * (H - 36);
+  let s = `<defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4ff3a" stop-opacity=".35"/><stop offset="1" stop-color="#d4ff3a" stop-opacity="0"/></linearGradient></defs>`;
+  const hb = [Math.max(lo2, mt.healthyLo), Math.min(hi, mt.healthyHi)]; if (hb[1] > hb[0]) s += `<rect x="36" width="${W - 48}" y="${Y(hb[1])}" height="${Y(hb[0]) - Y(hb[1])}" fill="#d4ff3a" opacity=".06"/><text x="${W - 14}" y="${Y(hb[1]) + 12}" text-anchor="end" font-size="10" fill="#d4ff3a" opacity=".7">healthy range</text>`;
+  for (let k = 0; k < 4; k++) { const v = lo2 + (hi - lo2) * k / 3; s += `<line x1="36" x2="${W - 12}" y1="${Y(v)}" y2="${Y(v)}" stroke="#fff" opacity=".07"/><text x="30" y="${Y(v) + 4}" text-anchor="end" font-size="10" fill="#8a8a8a">${Math.round(wV(v))}</text>`; }
+  if (tg) s += `<line x1="36" x2="${W - 12}" y1="${Y(tg)}" y2="${Y(tg)}" stroke="var(--orange)" stroke-dasharray="4 4"/><text x="40" y="${Y(tg) - 5}" font-size="10" fill="var(--orange)">Goal ${wFmt(tg)}</text>`;
+  const line = pts.map(p => X(p.d).toFixed(1) + ',' + Y(p.kg).toFixed(1)).join(' ');
+  s += `<polygon fill="url(#wg)" points="${X(pts[0].d)},${H - 24} ${line} ${X(pts[pts.length - 1].d)},${H - 24}"/>`;
+  s += `<polyline class="wline" fill="none" stroke="#d4ff3a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${line}"/>`;
+  s += `<polyline fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 3" opacity=".55" points="${pts.map((p, i) => X(p.d).toFixed(1) + ',' + Y(ma[i]).toFixed(1)).join(' ')}"/>`;
+  s += pts.map((p, i) => i === pts.length - 1 ? `<circle cx="${X(p.d)}" cy="${Y(p.kg)}" r="6" fill="#d4ff3a" stroke="#050505" stroke-width="3" style="filter:drop-shadow(0 0 6px #d4ff3a)"/>` : pts.length < 40 ? `<circle cx="${X(p.d)}" cy="${Y(p.kg)}" r="2.5" fill="#d4ff3a"/>` : '').join('');
+  const fd = d => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  s += `<text x="36" y="${H - 6}" font-size="10" fill="#8a8a8a">${fd(pts[0].d)}</text><text x="${W - 12}" y="${H - 6}" text-anchor="end" font-size="10" fill="#8a8a8a">${fd(pts[pts.length - 1].d)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="wsvg" role="img" aria-label="Weight trend chart">${s}</svg><div class="row small muted" style="gap:14px"><span><i class="lgd" style="background:#d4ff3a"></i>Daily weight</span><span><i class="lgd" style="background:#fff;opacity:.6"></i>7-day average</span></div>`;
+}
+function vWeight() {
+  const p = S.profile, mt = metrics(p), w = wStats(), today = S.logs.weights.find(x => x.d === dkey());
+  const ch = w.L.length > 1 ? w.cur - w.start : 0, dn = ch < 0, wantDown = w.tg ? w.tg < w.start : p.goal === 'fat';
+  const good = ch === 0 ? null : dn === wantDown;
+  const rateTxt = w.rate == null ? 'Log 3+ times in 4 weeks' : (w.rate > 0 ? '+' : '') + wV(w.rate) + ' ' + wU() + ' / week';
+  const safe = w.rate != null && Math.abs(w.rate) > p.wkg * .01 ? '<p class="small" style="color:var(--orange)">That is faster than 1% of body weight per week. A slower pace protects muscle and is easier to keep off.</p>' : '';
+  const hist = w.L.slice().reverse().slice(0, 14);
+  return `<section class="stack"><div class="row between"><h1>Body weight</h1><button class="btn ghost sm" data-tab="today">Done</button></div>
+    <div class="card whero"><div class="row between" style="align-items:flex-start"><div><span class="small muted">Current</span><div class="big num wbig">${wV(w.cur)}<small> ${wU()}</small></div>
+      ${w.L.length > 1 ? `<span class="tag num" style="background:${good == null ? '#2a2a2a' : good ? 'var(--lime)' : 'var(--orange)'};color:${good == null ? '#fff' : '#0a0a0a'}">${dn ? '▼' : ch > 0 ? '▲' : '•'} ${wV(Math.abs(ch))} ${wU()} since start</span>` : '<span class="small muted">Your starting point</span>'}</div>
+      <div class="wbmi">${bmiDial(w.bmi)}</div></div>
+      ${w.tg ? `<div style="margin-top:14px"><div class="row between small"><span class="muted">Start ${wFmt(w.start)}</span><b>${Math.abs(w.togo) <= .2 ? '🎉 Goal reached' : wV(Math.abs(w.togo)) + ' ' + wU() + ' to go'}</b><span class="muted">Goal ${wFmt(w.tg)}</span></div><div class="bar wbar"><i style="width:${Math.round((w.prog || 0) * 100)}%"></i></div></div>` : `<button class="btn ghost sm" id="wGoalBtn" style="margin-top:12px">Set a goal weight</button>`}
+      <div class="grid g3 wstats"><div><span class="small muted">Weekly pace</span><b class="num">${rateTxt}</b></div><div><span class="small muted">Goal date</span><b class="num">${w.eta ? w.eta.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: '2-digit' }) : '--'}</b></div><div><span class="small muted">Healthy range</span><b class="num">${wV(mt.healthyLo)}–${wV(mt.healthyHi)} ${wU()}</b></div></div>${safe}</div>
+    <div class="card stack"><h3>${today ? 'Update today’s weigh-in' : 'Log today’s weigh-in'}</h3>
+      <div class="wstep"><button class="wpm" data-wstep="-1" aria-label="Decrease">−</button><label class="wval"><input id="wLog" type="number" inputmode="decimal" step="0.1" value="${wV(today ? today.kg : w.cur)}" aria-label="Weight in ${wU()}"><span>${wU()}</span></label><button class="wpm" data-wstep="1" aria-label="Increase">+</button></div>
+      <button class="btn block" id="wSave">${today ? 'Update weight' : 'Save weight'}</button>
+      <p class="small muted">Best practice: weigh yourself in the morning, after the bathroom and before eating, 2 to 4 times a week. Daily weight jumps up and down with water; follow the 7-day average.</p></div>
+    <div class="card stack"><div class="row between"><h3>Trend</h3><div class="row" style="gap:6px">${[[30, '1M'], [90, '3M'], [365, '1Y'], [0, 'All']].map(([d, l]) => `<button class="chip ${wRange === d ? 'on' : ''}" data-wr="${d}">${l}</button>`).join('')}</div></div>${wChart(w.L, w.tg, mt)}</div>
+    <div class="card stack"><h3>Goal weight</h3><div class="row" style="flex-wrap:nowrap;gap:8px"><input class="in" id="wGoal" type="number" inputmode="decimal" step="0.1" placeholder="Goal in ${wU()}" value="${w.tg ? wV(w.tg) : ''}"><button class="btn sm" id="wGoalSave">Save</button></div><p class="small muted">A healthy goal for your height is ${wFmt(mt.healthyLo)} to ${wFmt(mt.healthyHi)} (BMI 18.5 to 24.9).</p></div>
+    ${hist.length ? `<div class="card"><h3>History</h3><div class="list" style="margin-top:6px">${hist.map((x, i) => { const prev = hist[i + 1], d = prev ? x.kg - prev.kg : 0; return `<div><span class="grow"><b class="num">${wFmt(x.kg)}</b><br><span class="small muted">${new Date(x.d).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}</span></span>${prev ? `<span class="tag num" style="color:${Math.abs(d) < .05 ? 'var(--mute)' : (d < 0) === wantDown ? 'var(--lime)' : 'var(--orange)'}">${d > 0 ? '+' : ''}${wV(d)}</span>` : ''}<button class="btn ghost sm" data-wdel="${x.d}" aria-label="Delete this entry">✕</button></div>`; }).join('')}</div></div>` : ''}
+  </section>`;
+}
+after.weight = () => {
+  bindCommon();
+  const inp = $('#wLog');
+  document.querySelectorAll('[data-wstep]').forEach(b => b.addEventListener('click', () => { inp.value = r1(+inp.value + .1 * +b.dataset.wstep); }));
+  $('#wSave').addEventListener('click', () => { const v = +inp.value, kg = toKg(v); if (!v || kg < 25 || kg > 350) return toast('Please enter a realistic weight'); const k = dkey(); S.logs.weights = S.logs.weights.filter(w => w.d !== k); S.logs.weights.push({ d: k, kg }); S.logs.weights.sort((a, b) => a.d < b.d ? -1 : 1); S.profile.wkg = kg; save(); render(); toast('Weight saved · BMI ' + r1(kg / (S.profile.hcm / 100) ** 2)); });
+  const sg = () => { const v = +$('#wGoal').value; if (!v) { S.profile.target = null; } else { const kg = toKg(v); if (kg < 30 || kg > 300) return toast('Please enter a realistic goal'); S.profile.target = kg; } save(); render(); toast('Goal saved'); };
+  $('#wGoalSave').addEventListener('click', sg); $('#wGoalBtn')?.addEventListener('click', () => $('#wGoal').focus());
+  document.querySelectorAll('[data-wr]').forEach(b => b.addEventListener('click', () => { wRange = +b.dataset.wr; render(); }));
+  document.querySelectorAll('[data-wdel]').forEach(b => b.addEventListener('click', () => { if (b.dataset.c) { S.logs.weights = S.logs.weights.filter(w => w.d !== b.dataset.wdel); const l = S.logs.weights[S.logs.weights.length - 1]; if (l) S.profile.wkg = l.kg; save(); render(); } else { b.dataset.c = 1; b.textContent = 'Delete?'; } }));
+};
 
 /* ---------- Experts ---------- */
 function vExperts() {
@@ -1261,7 +1325,7 @@ function vMe() {
   const hist = S.logs.workouts.slice(-8).reverse();
   return `<section class="stack"><div><h1>${esc(p.name)}</h1>${p.phone ? `<p class="muted num">${esc((p.cc || '') + ' ' + p.phone)}</p>` : `<p><button class="btn ghost sm" id="addPh">Add your mobile number</button></p>`}</div>
     <div class="grid g3"><div class="card"><div class="small muted">Weight</div><div class="big num" style="font-size:32px">${im ? Math.round(p.wkg * 2.2046) + ' lb' : p.wkg + ' kg'}</div></div><div class="card"><div class="small muted">BMI</div><div class="big num" style="font-size:32px">${mt.bmi}</div><span class="small">${mt.cat[0]}</span></div><div class="card"><div class="small muted">Workouts</div><div class="big num" style="font-size:32px">${S.logs.workouts.length}</div><span class="small">${streak()} day streak</span></div></div>
-    <div class="card stack"><div class="row between"><h3>Weight trend</h3><form class="row" id="wf"><input class="in" id="wIn" type="number" step=".1" inputmode="decimal" placeholder="${im ? 'lb' : 'kg'}" style="width:110px;min-height:44px"><button class="btn sm">Log</button></form></div><div class="fig" id="wchart"><svg></svg></div></div>
+    <div class="card stack"><div class="row between"><h3>Weight trend</h3><button type="button" class="btn ghost sm" data-tab="weight">Open tracker</button></div><div class="row between"><span class="small muted">Quick log</span><form class="row" id="wf"><input class="in" id="wIn" type="number" step=".1" inputmode="decimal" placeholder="${im ? 'lb' : 'kg'}" style="width:110px;min-height:44px"><button class="btn sm">Log</button></form></div><div class="fig" id="wchart"><svg></svg></div></div>
     <div class="card"><h3>Recent sessions</h3><div class="list" style="margin-top:6px">${hist.map(w => `<div><span class="grow"><b>${esc(w.t)}</b><br><span class="small muted">${esc(w.d)}</span></span><span class="tag num">${w.min} min</span>${w.vol ? `<span class="tag num">${w.vol} kg</span>` : ''}</div>`).join('') || '<p class="muted">No sessions yet. Your first one is waiting on the Today tab.</p>'}</div></div>
     <div class="card stack"><h3>Your numbers</h3><div class="grid g2 small"><div>Maintenance <b class="num">${mt.tdee} kcal</b></div><div>BMR <b class="num">${mt.bmr} kcal</b></div><div>Target <b class="num">${mt.kcal} kcal</b></div><div>Healthy weight <b class="num">${mt.healthyLo}–${mt.healthyHi} kg</b></div></div>
       <p class="small muted">Goal: ${GOALS[p.goal].n} · ${LEVELS[p.lvl].n} · ${WHERE[p.where].n} · ${p.days}×${p.mins} min · Health: ${p.cond.map(c => COND[c]).join(', ') || 'none'}</p>
