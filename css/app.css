@@ -560,3 +560,7 @@ h3{font-weight:700;letter-spacing:-.01em}
 .qkc{background:#121212;border:1px solid #232323;border-radius:18px;padding:10px 4px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px}
 .qkc .qkf{width:46px;height:46px;color:var(--lime)}.qkc .qkf svg{width:100%;height:100%}.qkc b{font-size:13.5px}.qkc small{color:var(--mute);font-size:11px}
 .lg-guest{margin-top:10px;background:#ffffff10!important;border:1px solid #ffffff22!important;color:#fff!important}
+/* 3D coach */
+.stage.is3d{padding:0;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,#f7f8fa,#dfe3e8 70%,#cfd4da);border-color:#d5d9df}
+.stage.is3d>svg.fig{display:none}
+.stage .h3d{display:block;width:100%;height:auto}

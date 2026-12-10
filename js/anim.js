@@ -264,6 +264,7 @@
       paint(svg, now);
     }
   }
-  window.FIGANIM = { spec, poseAt };
+  function eqFor(k) { const s = spec(k), q = P[k] || P.stand, eqs = (q.eq || []).slice(); if (q.bar) eqs.push(['bar', q.bar[0][0], q.bar[0][1], q.bar[1][0], q.bar[1][1]]); EQ[k] = eqs; return { eqs, att: eqAttach(k, s.B) }; }
+  window.FIGANIM = { spec, poseAt, eqFor };
   if (!RM) requestAnimationFrame(frame);
 })();
