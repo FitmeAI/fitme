@@ -298,3 +298,12 @@ h3{font-weight:700;letter-spacing:-.01em}
 .gl svg{width:100%;height:100%}
 .gl .gw{fill:transparent;transition:fill .3s}
 .gl.on{color:#5ac8fa}.gl.on .gw{fill:#5ac8fa}
+/* walk tracker */
+.walkcard{background:linear-gradient(170deg,#121a08,#111 55%);border-color:#2a3a12}
+.route{width:100%;height:auto;aspect-ratio:3/2;border-radius:18px;background:#0b0b0b;display:block}
+.route.empty{display:grid;place-items:center;color:var(--mute);font-size:14px;border:1px dashed #2a2a2a}
+.wtime{font:800 clamp(52px,15vw,76px)/1 "Outfit",sans-serif;text-align:center;margin:16px 0 12px;letter-spacing:-.02em}
+.wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wtile{background:#0d0d0d;border:1px solid #232323;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column}
+.wtile b{font:800 30px/1.05 "Outfit",sans-serif}
+.live-dot{background:#16300a;color:var(--lime)}

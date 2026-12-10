@@ -409,7 +409,7 @@ function render() {
   $('#tabs').innerHTML = TABS.map(([k, n, d]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}" aria-label="${n}">${icon(d)}${n}</button>`).join('');
   const hr = new Date().getHours(), hi = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
   const head = `<header class="top"><button class="hello" data-tab="me" style="background:none;border:0;padding:0;text-align:left" aria-label="Profile and progress"><span class="pic">${esc((S.profile.name || 'M')[0].toUpperCase())}</span><span><small>${hi}</small><b>Hello, ${esc(S.profile.name || 'there')}</b></span></button><div class="sp"></div><button class="av" data-tab="devices" aria-label="Watches and bands" title="Watches and bands">${icon('M8 3h8l1 4H7zM7 17h10l-1 4H8zM6 7h12v10H6zM12 10v3l2 1')}</button><button class="av" data-tab="live" aria-label="Live coaching" title="Live coaching">${icon('M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4')}</button></header>`;
-  const V = { today: vToday, train: vTrain, form: vForm, food: vFood, coach: vCoach, me: vMe, devices: vDevices, live: vLive, sleep: vSleep }[tab] || vToday;
+  const V = { today: vToday, train: vTrain, form: vForm, food: vFood, coach: vCoach, me: vMe, devices: vDevices, live: vLive, sleep: vSleep, walk: vWalk }[tab] || vToday;
   app.innerHTML = head + V();
   after[tab]?.();
 }
@@ -553,7 +553,7 @@ function vToday() {
   const fm = dayMeals(today), fl0 = S.logs.food[dkey(today)] || {}, eaten = (fl0.eaten || []), kc = fm.filter(x => eaten.includes(x.i)).reduce((a, x) => a + x.kcal, 0);
   const wb = weekBars(), mx = Math.max(30, ...wb.map(b => b.m)), minsToday = S.logs.workouts.filter(w => w.d === dkey(today)).reduce((a, w) => a + (w.min || 0), 0);
   const rd = readiness(), kt = kcalTarget(mt, rd), glasses = Math.ceil(mt.water / 0.25), wt = fl0.water || 0;
-  const goalMin = d.kind === 'rest' ? 20 : dayMinutes(d), steps = S.wear.days[dkey()]?.steps;
+  const goalMin = d.kind === 'rest' ? 20 : dayMinutes(d), walkSteps = (S.logs.walks || []).filter(w => w.d === dkey()).reduce((a, w) => a + w.steps, 0), steps = S.wear.days[dkey()]?.steps ?? (walkSteps || NaN);
   const ic = (d2, col) => `<span class="ic" style="color:${col};background:color-mix(in srgb,${col} 16%,#111)">${icon(d2)}</span>`;
   return `<section class="stack">
     <div class="hero" style="${bgph(photoFor(d), 900)}">
@@ -572,7 +572,7 @@ function vToday() {
       <div class="card stat">${ic('M12 3v18M5 8h14M7 21h10', 'var(--lime)')}<div class="muted small">BMI</div><div class="v">${mt.bmi}</div><span class="tag" style="background:${mt.cat[1]};color:#0a0a0a;align-self:flex-start">${mt.cat[0]}</span></div>
       <div class="card stat" role="button" data-tab="food" tabindex="0">${ic('M12 2c3 4 6 7 6 11a6 6 0 0 1-12 0c0-2 1-4 3-6 0 2 1 3 2 3 0-3 1-6 1-8z', 'var(--orange)')}<div class="muted small">Calories left</div><div class="v">${Math.max(0, kt - kc)}<small> kcal</small></div><div class="bar"><i style="width:${Math.min(100, kc / kt * 100)}%;background:var(--orange)"></i></div></div>
       <div class="card stat">${ic('M6 4h12v4a6 6 0 0 1-12 0zM12 14v7M8 21h8', 'var(--violet)')}<div class="muted small">Protein goal</div><div class="v">${mt.protein}<small> g</small></div></div>
-      <div class="card stat" role="button" data-tab="devices" tabindex="0">${ic('M4 20l4-8 4 4 4-10 4 6', 'var(--sky)')}<div class="muted small">Steps</div><div class="v">${isFinite(steps) ? Math.round(steps).toLocaleString() : '--'}</div><div class="small muted">${isFinite(steps) ? 'from your watch' : 'Connect a watch'}</div></div>
+      <div class="card stat" role="button" data-tab="walk" tabindex="0">${ic('M4 20l4-8 4 4 4-10 4 6', 'var(--sky)')}<div class="muted small">Steps</div><div class="v">${isFinite(steps) ? Math.round(steps).toLocaleString() : '--'}</div><div class="small muted">${S.wear.days[dkey()]?.steps != null ? 'from your watch' : walkSteps ? 'from your walks' : 'Tap to track a walk'}</div></div>
     </div>
     <div class="card stack"><div class="row between"><h3>This week</h3><span class="small muted">${wb.filter(b => b.m).length} of ${p.days} sessions</span></div>
       <div class="bars">${wb.map(b => `<div><i class="${b.m ? '' : 'z'}" style="height:${Math.max(4, b.m / mx * 100)}%"></i>${b.l}</div>`).join('')}</div></div>
@@ -582,6 +582,7 @@ function vToday() {
       <button class="hero sm" style="${bgph('box', 500)};text-align:left;color:#fff" data-tab="live"><span class="top2"><span class="glass">● Live</span></span><h3>Train live with a coach</h3><span class="small muted">Classes and 1:1 video</span></button>
       <button class="hero sm" style="${bgph('legs', 500)};text-align:left;color:#fff" data-tab="form"><span class="top2"><span class="glass">AI</span></span><h3>AI form check</h3><span class="small muted">Rep count and posture tips</span></button>
       <button class="hero sm" style="${bgph('yoga2', 500)};text-align:left;color:#fff" data-gotrain="yoga"><h3>Yoga and breathing</h3><span class="small muted">${D.flows.length} guided flows</span></button>
+      <button class="hero sm" style="${bgph('cardio', 500)};text-align:left;color:#fff" data-tab="walk"><span class="top2"><span class="glass">GPS</span></span><h3>Track a walk</h3><span class="small muted">Km, speed, steps, calories</span></button>
       <button class="hero sm" style="${bgph('back', 500)};text-align:left;color:#fff" data-gotrain="muscles"><h3>Train by muscle</h3><span class="small muted">Advanced programs</span></button>
     </div>
     <div class="card stack"><div class="row between"><div class="row" style="gap:10px"><span class="pic" style="width:40px;height:40px;border-radius:50%;background:var(--lime);display:grid;place-items:center;color:var(--onLime)">${icon('M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z')}</span><div><h3>AI coach</h3><span class="small muted">Ask anything, it adjusts your day</span></div></div><button class="btn sm" data-tab="coach">Open</button></div>
@@ -620,6 +621,93 @@ function bindActs() {
   }));
 }
 
+
+
+/* ---------- GPS walk tracker ---------- */
+const WK = { on: false, paused: false, pts: [], dist: 0, t0: 0, acc: 0, last: 0, watch: null, tick: null, wake: null, motion: 0, mOn: false, lastPeak: 0, err: '', kind: 'walk' };
+const hav = (a, b) => { const R = 6371000, r = x => x * Math.PI / 180, dLa = r(b[0] - a[0]), dLo = r(b[1] - a[1]); const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const strideM = () => (+S.profile?.hcm || 170) * (WK.kind === 'run' ? 0.0065 : 0.00415);
+const metFor = kmh => kmh < 3.2 ? 2.0 : kmh < 4 ? 2.8 : kmh < 4.8 ? 3.5 : kmh < 5.6 ? 4.3 : kmh < 6.4 ? 5.0 : kmh < 8 ? 7.0 : kmh < 9.7 ? 9.0 : 10.5;
+function wkStats() {
+  const sec = WK.on ? (WK.acc + (WK.paused ? 0 : (Date.now() - WK.t0))) / 1000 : 0, km = WK.dist / 1000, kmh = sec > 20 ? km / (sec / 3600) : 0;
+  const steps = WK.mOn && WK.motion > 20 ? WK.motion : Math.round(WK.dist / strideM());
+  const kcal = Math.round(metFor(kmh || 4.5) * (+S.profile?.wkg || 70) * (sec / 3600) * (km > 0.02 ? 1 : 0.6));
+  const pace = km > 0.05 ? sec / 60 / km : 0;
+  return { sec, km, kmh, steps, kcal, pace };
+}
+const mmssL = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+function routeSvg(pts) {
+  if (pts.length < 2) return `<div class="route empty"><span>${WK.on ? 'Waiting for GPS…' : 'Your route appears here'}</span></div>`;
+  const la = pts.map(p => p[0]), lo = pts.map(p => p[1]), mla = Math.min(...la), Mla = Math.max(...la), mlo = Math.min(...lo), Mlo = Math.max(...lo), k = Math.cos(mla * Math.PI / 180);
+  const w = Math.max((Mlo - mlo) * k, Mla - mla, 1e-5), X = p => 10 + ((p[1] - mlo) * k) / w * 280, Y = p => 190 - (p[0] - mla) / w * 180;
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + X(p).toFixed(1) + ' ' + Y(p).toFixed(1)).join(''), e = pts[pts.length - 1];
+  return `<svg class="route" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid meet"><defs><pattern id="rg" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#ffffff0d"/></pattern></defs><rect width="300" height="200" fill="url(#rg)"/><path d="${d}" fill="none" stroke="var(--lime)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px #d4ff3a)"/><circle cx="${X(pts[0])}" cy="${Y(pts[0])}" r="6" fill="#fff"/><circle cx="${X(e)}" cy="${Y(e)}" r="8" fill="var(--lime)" stroke="#000" stroke-width="3"/></svg>`;
+}
+function onMotion(ev) {
+  const a = ev.accelerationIncludingGravity; if (!a || WK.paused) return;
+  const m = Math.sqrt((a.x || 0) ** 2 + (a.y || 0) ** 2 + (a.z || 0) ** 2), t = Date.now();
+  WK.f = (WK.f ?? m) * 0.8 + m * 0.2;
+  if (WK.f > 11.2 && !WK.up && t - WK.lastPeak > 280) { WK.up = true; WK.lastPeak = t; WK.motion++; WK.mOn = true; } else if (WK.f < 10.2) WK.up = false;
+}
+async function wkStart() {
+  if (!('geolocation' in navigator)) { WK.err = 'Location is not available on this device.'; return render(); }
+  try { if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) await DeviceMotionEvent.requestPermission(); } catch (e) {}
+  Object.assign(WK, { on: true, paused: false, pts: [], dist: 0, t0: Date.now(), acc: 0, motion: 0, mOn: false, err: '', km1: 1 });
+  window.addEventListener('devicemotion', onMotion);
+  try { WK.wake = await navigator.wakeLock?.request('screen'); } catch (e) {}
+  WK.watch = navigator.geolocation.watchPosition(pos => {
+    const c = pos.coords; if (WK.paused || c.accuracy > 35) return;
+    const p = [c.latitude, c.longitude, Date.now()], l = WK.pts[WK.pts.length - 1];
+    if (l) { const d = hav(l, p), dt = (p[2] - l[2]) / 1000; if (d < Math.max(4, c.accuracy * 0.4) || d / Math.max(dt, 1) > 12) return; WK.dist += d; }
+    WK.pts.push(p);
+    if (WK.dist / 1000 >= WK.km1) { const st = wkStats(); say(`${WK.km1} kilometre${WK.km1 > 1 ? 's' : ''}. Pace ${Math.floor(st.pace)} minutes ${Math.round((st.pace % 1) * 60)} seconds per kilometre.`); WK.km1++; }
+  }, er => { WK.err = er.code === 1 ? 'Location permission was denied. Allow location for this site in your phone settings to track walks.' : 'Searching for GPS… go outside for a better signal.'; wkPaint(); }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+  WK.tick = setInterval(wkPaint, 1000);
+  render(); say(WK.kind === 'run' ? 'Run started. Let’s go!' : 'Walk started. Enjoy it!');
+}
+function wkPause() { if (WK.paused) { WK.paused = false; WK.t0 = Date.now(); } else { WK.paused = true; WK.acc += Date.now() - WK.t0; } render(); }
+function wkStop(save2) {
+  const st = wkStats();
+  navigator.geolocation.clearWatch(WK.watch); clearInterval(WK.tick); window.removeEventListener('devicemotion', onMotion); try { WK.wake?.release(); } catch (e) {}
+  if (save2 && st.sec > 30) {
+    const w = { d: dkey(), at: Date.now(), kind: WK.kind, km: Math.round(st.km * 100) / 100, min: Math.max(1, Math.round(st.sec / 60)), kmh: Math.round(st.kmh * 10) / 10, steps: st.steps, kcal: st.kcal, pts: WK.pts.filter((_, i, a) => a.length < 300 || i % Math.ceil(a.length / 300) === 0).map(p => [+p[0].toFixed(5), +p[1].toFixed(5)]) };
+    (S.logs.walks ||= []).push(w); if (S.logs.walks.length > 60) S.logs.walks = S.logs.walks.slice(-60);
+    S.logs.workouts.push({ d: w.d, t: `${WK.kind === 'run' ? 'Run' : 'Walk'} ${w.km} km`, min: w.min, sets: [], vol: 0, done: true });
+    save(); toast(`Saved: ${w.km} km, ${w.steps.toLocaleString()} steps, ${w.kcal} kcal`); say('Great job. Saved.');
+  } else if (save2) toast('Too short to save. Walk at least 30 seconds.');
+  WK.on = false; render();
+}
+function wkPaint() {
+  if (tab !== 'walk' || !WK.on) return; const st = wkStats(), set = (id, v) => { const e = $('#' + id); if (e) e.textContent = v; };
+  set('wkT', mmssL(st.sec)); set('wkKm', st.km.toFixed(2)); set('wkSp', st.kmh.toFixed(1)); set('wkSt', st.steps.toLocaleString()); set('wkKc', st.kcal); set('wkPace', st.pace ? `${Math.floor(st.pace)}:${String(Math.round(st.pace % 1 * 60)).padStart(2, '0')} /km` : '--');
+  const r = $('#wkRoute'); if (r) r.innerHTML = routeSvg(WK.pts); const e = $('#wkErr'); if (e) e.textContent = WK.err && !WK.pts.length ? WK.err : '';
+}
+function vWalk() {
+  const st = wkStats(), walks = (S.logs.walks || []).slice().reverse(), wk7 = walks.filter(w => (Date.now() - w.at) < 7 * 864e5);
+  const tile = (id, v, u, l, c) => `<div class="wtile"><span class="small muted">${l}</span><b class="num" id="${id}" style="color:${c || 'inherit'}">${v}</b><span class="small muted">${u}</span></div>`;
+  return `<section class="stack"><div class="row between"><h1>${WK.on ? (WK.paused ? 'Paused' : WK.kind === 'run' ? 'Running' : 'Walking') : 'Walk tracker'}</h1>${WK.on ? '<span class="tag live-dot">● GPS on</span>' : ''}</div>
+    ${WK.on ? '' : `<div class="seg"><button class="${WK.kind === 'walk' ? 'on' : ''}" data-wkind="walk">🚶 Walk</button><button class="${WK.kind === 'run' ? 'on' : ''}" data-wkind="run">🏃 Run</button></div>`}
+    <div class="card walkcard"><div id="wkRoute">${routeSvg(WK.pts)}</div>
+      <div class="wtime num" id="wkT">${mmssL(st.sec)}</div>
+      <div class="wgrid">${tile('wkKm', st.km.toFixed(2), 'km', 'Distance', 'var(--lime)')}${tile('wkSp', st.kmh.toFixed(1), 'km/h', 'Avg speed')}${tile('wkSt', st.steps.toLocaleString(), 'steps', 'Steps', 'var(--sky)')}${tile('wkKc', st.kcal, 'kcal', 'Calories', 'var(--orange)')}</div>
+      <div class="row between small muted" style="margin-top:8px"><span>Pace <b id="wkPace" class="num" style="color:var(--ink)">--</b></span><span>${WK.mOn ? 'Steps from motion sensor' : 'Steps estimated from your height'}</span></div>
+      <p class="small" id="wkErr" style="color:var(--coral)">${esc(WK.err)}</p>
+      ${WK.on ? `<div class="row" style="flex-wrap:nowrap"><button class="btn ghost grow" id="wkP">${WK.paused ? '▶ Resume' : '❚❚ Pause'}</button><button class="btn grow" id="wkS" style="background:var(--coral);color:#fff">■ Finish</button></div>`
+        : `<button class="play" id="wkGo">Start ${WK.kind === 'run' ? 'run' : 'walk'} ${PLAYI}</button>`}
+    </div>
+    <p class="small muted">Keep FitMe open with the screen on while you ${WK.kind}: phones pause GPS for websites when the screen locks. The coach voice announces every kilometre.</p>
+    <div class="card"><div class="row between"><h3>This week</h3><span class="small muted">${wk7.length} ${wk7.length === 1 ? 'session' : 'sessions'}</span></div>
+      <div class="grid g3" style="margin-top:10px">${[['km', r1(wk7.reduce((a, w) => a + w.km, 0)), 'km'], ['steps', wk7.reduce((a, w) => a + w.steps, 0).toLocaleString(), 'steps'], ['kcal', wk7.reduce((a, w) => a + w.kcal, 0), 'kcal']].map(([k, v, u]) => `<div><div class="big num" style="font-size:26px">${v}</div><span class="small muted">${u}</span></div>`).join('')}</div></div>
+    ${walks.length ? `<div class="card"><h3>History</h3><div class="list" style="margin-top:6px">${walks.slice(0, 10).map(w => `<div><span class="thumb" style="color:var(--limeInk)">${fig(w.kind === 'run' ? 'run' : 'stand')}</span><span class="grow"><b>${w.km} km ${w.kind === 'run' ? 'run' : 'walk'}</b><br><span class="small muted">${esc(w.d)} · ${w.min} min · ${w.kmh} km/h</span></span><span class="small num" style="text-align:right">${w.steps.toLocaleString()} steps<br><span class="muted">${w.kcal} kcal</span></span></div>`).join('')}</div></div>` : ''}
+  </section>`;
+}
+after.walk = () => {
+  $('#wkGo')?.addEventListener('click', wkStart);
+  $('#wkP')?.addEventListener('click', wkPause);
+  $('#wkS')?.addEventListener('click', () => wkStop(true));
+  document.querySelectorAll('[data-wkind]').forEach(b => b.addEventListener('click', () => { WK.kind = b.dataset.wkind; render(); }));
+  wkPaint();
+};
 
 /* ---------- Sleep schedule ---------- */
 const getSl = () => (S.sleepSet ||= SLEEP.defaults(+S.profile?.age));
