@@ -233,22 +233,76 @@
     return '';
   }
   const SEG = [['n', 'p'], ['n', 'ae'], ['ae', 'ah'], ['n', 'be'], ['be', 'bh'], ['p', 'lk'], ['lk', 'lf'], ['p', 'rk'], ['rk', 'rf']];
+  /* Human model: each limb is a tapered capsule with skin or clothing, light from the top left,
+     a soft rim shadow and a highlight, so the figure reads as a person rather than a stick. */
+  const TONE = { skin: ['#e9b896', '#b97c5b'], hair: '#2a1b14', top: ['#3a3f4a', '#1f2229'], leg: ['#353a45', '#1b1d23'], shoe: ['#fafafa', '#c9ccd2'], acc: '#d4ff3a' };
+  let UID = 0;
+  const f1 = v => v.toFixed(2);
+  function cap(a, b, ra, rb) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || .001, nx = -dy / L, ny = dx / L;
+    return `M${f1(a[0] + nx * ra)} ${f1(a[1] + ny * ra)}L${f1(b[0] + nx * rb)} ${f1(b[1] + ny * rb)}A${f1(rb)} ${f1(rb)} 0 0 0 ${f1(b[0] - nx * rb)} ${f1(b[1] - ny * rb)}L${f1(a[0] - nx * ra)} ${f1(a[1] - ny * ra)}A${f1(ra)} ${f1(ra)} 0 0 0 ${f1(a[0] + nx * ra)} ${f1(a[1] + ny * ra)}Z`;
+  }
+  const poly = pts => 'M' + pts.map(p => f1(p[0]) + ' ' + f1(p[1])).join('L') + 'Z';
+  const lerp2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  // part list: [name, fill gradient key]; drawn back to front
+  const PARTS = ['aU', 'aL', 'aH', 'lT', 'lS', 'lF', 'neck', 'tor', 'top', 'shorts', 'wb', 'rT', 'rS', 'rF', 'bU', 'bL', 'bH'];
   function build(svg, k) {
     const s = spec(k), q = P[k] || P.stand, eqs = (q.eq || []).slice();
     if (q.bar) eqs.push(['bar', q.bar[0][0], q.bar[0][1], q.bar[1][0], q.bar[1][1]]);
-    EQ[k] = eqs; const att = eqAttach(k, s.B);
-    svg.innerHTML = `<g stroke="currentColor" stroke-width="5.5" stroke-linecap="round" fill="none"><line x1="4" y1="96" x2="96" y2="96" stroke-width="2" opacity=".25"/>${eqs.map((e, i) => `<g data-e="${i}">${eqSvg(e)}</g>`).join('')}${SEG.map(() => '<line/>').join('')}</g><circle r="7" fill="currentColor"/>`;
-    const g = svg.firstChild, lines = [...g.children].slice(1 + eqs.length), head = svg.lastChild, eqG = [...g.querySelectorAll('[data-e]')];
-    svg.__a = { k, s, lines, head, eqG, eqs, att, t0: Math.random() * 400 };
+    EQ[k] = eqs; const att = eqAttach(k, s.B), sex = window.__SEX === 'm' ? 'm' : 'f', id = 'hm' + (++UID);
+    const g = (n, c) => `<linearGradient id="${id}${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`;
+    const fillOf = { aU: 'k', aL: 'k', aH: 'k', neck: 'k', tor: 'k', bU: 'k', bL: 'k', bH: 'k', lT: 'l', lS: sex === 'm' ? 'k' : 'l', rT: 'l', rS: sex === 'm' ? 'k' : 'l', lF: 's', rF: 's', top: 't', shorts: sex === 'm' ? 't' : 'l', wb: 'a' };
+    const far = n => /^[al]/.test(n);
+    svg.innerHTML = `<defs>${g('k', TONE.skin)}${g('l', TONE.leg)}${g('t', TONE.top)}${g('s', TONE.shoe)}
+      <radialGradient id="${id}h" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#f3caa9"/><stop offset="1" stop-color="${TONE.skin[1]}"/></radialGradient>
+      <radialGradient id="${id}o" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <filter id="${id}f" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx=".5" dy=".8" stdDeviation=".7" flood-color="#000" flood-opacity=".28"/></filter></defs>
+      <ellipse class="sh" cx="50" cy="96.4" rx="24" ry="2.4" fill="url(#${id}o)"/>
+      <g stroke-linecap="round" fill="none" style="color:#a9afb8"><line x1="4" y1="96.5" x2="96" y2="96.5" stroke="currentColor" stroke-width=".8" opacity=".25"/>${eqs.map((e, i) => `<g data-e="${i}" stroke="currentColor" stroke-width="5.5">${eqSvg(e)}</g>`).join('')}</g>
+      <g class="hb" filter="url(#${id}f)" stroke-linejoin="round">${PARTS.map(n => `<path data-p="${n}" fill="${n === 'wb' ? TONE.acc : `url(#${id}${fillOf[n]})`}" stroke="rgba(40,20,10,.22)" stroke-width=".35"${far(n) ? ' style="filter:brightness(.82)"' : ''}/>`).join('')}
+        <g class="hl" fill="none" stroke="#fff" stroke-linecap="round" opacity=".2"><path data-p="hl1" stroke-width=".9"/><path data-p="hl2" stroke-width=".8"/><path data-p="hl3" stroke-width=".8"/></g></g>
+      <g class="hd" filter="url(#${id}f)"><ellipse rx="5.2" ry="6" fill="url(#${id}h)"/>${sex === 'm'
+        ? `<path fill="${TONE.hair}" d="M-5.3 -1.2C-5.6 -5.2 -2.6 -6.9 .4 -6.8C3.6 -6.7 5.6 -4.8 5.3 -1.4C4.2 -3.6 2.2 -4.6 -.2 -4.5C-2.6 -4.4 -4.4 -3.4 -5.3 -1.2Z"/>`
+        : `<path fill="${TONE.hair}" d="M-5.4 .6C-6 -4.6 -3 -7.1 .2 -7C3.6 -6.9 5.9 -4.6 5.4 .4C4.4 -3 2.4 -4.7 -.1 -4.6C-2.6 -4.5 -4.5 -2.8 -5.4 .6Z"/><circle class="bun" r="2.9" fill="${TONE.hair}"/>`}</g>`;
+    const P2 = {}; svg.querySelectorAll('[data-p]').forEach(e => P2[e.dataset.p] = e);
+    svg.__a = { k, s, P2, head: svg.querySelector('.hd'), bun: svg.querySelector('.bun'), sh: svg.querySelector('.sh'), eqG: [...svg.querySelectorAll('[data-e]')], eqs, att, sex, t0: Math.random() * 400 };
   }
   function paint(svg, now) {
-    const a = svg.__a, f = poseAt(a.s, now + a.t0), B = a.s.B;
-    a.lines.forEach((l, i) => { const [x, y] = SEG[i]; l.setAttribute('x1', f[x][0].toFixed(1)); l.setAttribute('y1', f[x][1].toFixed(1)); l.setAttribute('x2', f[y][0].toFixed(1)); l.setAttribute('y2', f[y][1].toFixed(1)); });
-    a.head.setAttribute('cx', f.h[0].toFixed(1)); a.head.setAttribute('cy', f.h[1].toFixed(1));
+    const a = svg.__a, f = poseAt(a.s, now + a.t0), B = a.s.B, X = a.P2, m = a.sex === 'm';
+    const n = f.n, p = f.p, h = f.h;
+    const dx = p[0] - n[0], dy = p[1] - n[1], len = Math.hypot(dx, dy) || 1, px = -dy / len, py = dx / len;
+    const at = (t, w) => { const c = lerp2(n, p, t); return [[c[0] + px * w, c[1] + py * w], [c[0] - px * w, c[1] - py * w]]; };
+    const ribs = [at(-.02, m ? 6.4 : 5.4), at(.32, m ? 5.9 : 5), at(.6, m ? 4.6 : 3.9), at(.86, m ? 5 : 5.1), at(1.06, m ? 5.2 : 5.6)];
+    const side = (i0, i1) => { const L = [], R = []; for (let i = i0; i <= i1; i++) { L.push(ribs[i][0]); R.unshift(ribs[i][1]); } return poly(L.concat(R)); };
+    X.tor.setAttribute('d', side(0, 4));
+    X.top.setAttribute('d', m ? side(0, 3) : poly([ribs[0][0], ribs[1][0], lerp2(ribs[1][0], ribs[2][0], .55), lerp2(ribs[1][1], ribs[2][1], .55), ribs[1][1], ribs[0][1]]));
+    const w0 = at(.8, m ? 5.1 : 5), w1 = at(.85, m ? 5.2 : 5.2);
+    X.wb.setAttribute('d', poly([w0[0], w1[0], w1[1], w0[1]]));
+    // leggings/shorts cover the hips
+    const hipW = m ? 5.3 : 5.7, hips = poly([at(.82, hipW - .5)[0], at(1.08, hipW)[0], at(1.08, hipW)[1], at(.82, hipW - .5)[1]]);
+    X.shorts.setAttribute('d', m ? hips + cap(p, lerp2(p, f.rk, .62), 4.4, 3.5) + cap(p, lerp2(p, f.lk, .62), 4.4, 3.5) : hips);
+    X.neck.setAttribute('d', cap(n, lerp2(n, h, .55), 1.9, 1.7));
+    const T = m ? [2.6, 2.1, 1.8, 1.4] : [2.2, 1.8, 1.5, 1.15], Lg = m ? [4.2, 2.9, 2.6, 1.7] : [4.3, 2.8, 2.5, 1.6];
+    const hand = (e, w) => { const d = sub(w, e), l = Math.hypot(d[0], d[1]) || 1, t = [w[0] + d[0] / l * 1.8, w[1] + d[1] / l * 1.8]; return cap(w, t, 1.35, 1.1); };
+    const foot = (kn, ft) => { const dir = Math.abs(ft[0] - kn[0]) > 4 && Math.abs(ft[1] - kn[1]) < 6 ? Math.sign(ft[0] - kn[0]) : (h[0] >= p[0] ? 1 : -1) * (Math.abs(n[1] - p[1]) < 8 ? -1 : 1); return cap([ft[0] - dir * 1.2, ft[1] + .4], [ft[0] + dir * 3.6, ft[1] + .9], 1.7, 1.3); };
+    for (const [s, e, w, U, Lw, H] of [['a', f.ae, f.ah, 'aU', 'aL', 'aH'], ['b', f.be, f.bh, 'bU', 'bL', 'bH']]) {
+      const sh = lerp2(n, p, .07); X[U].setAttribute('d', cap(sh, e, T[0], T[1])); X[Lw].setAttribute('d', cap(e, w, T[1] * .95, T[3])); X[H].setAttribute('d', hand(e, w));
+    }
+    for (const [kn, ft, Th, Sh, Fo] of [[f.lk, f.lf, 'lT', 'lS', 'lF'], [f.rk, f.rf, 'rT', 'rS', 'rF']]) {
+      X[Th].setAttribute('d', cap(lerp2(n, p, .98), kn, Lg[0], Lg[1])); X[Sh].setAttribute('d', cap(kn, ft, Lg[2], Lg[3])); X[Fo].setAttribute('d', foot(kn, ft));
+    }
+    const off = (A, Bp, o) => `M${f1(A[0] + px * o)} ${f1(A[1] + py * o)}L${f1(Bp[0] + px * o)} ${f1(Bp[1] + py * o)}`;
+    X.hl1.setAttribute('d', off(lerp2(n, f.be, .15), lerp2(n, f.be, .85), .9));
+    X.hl2.setAttribute('d', off(lerp2(p, f.rk, .1), lerp2(p, f.rk, .85), 1.8));
+    X.hl3.setAttribute('d', off(lerp2(n, p, .05), lerp2(n, p, .75), 2.6));
+    const hx = h[0] - n[0], hy = h[1] - n[1], ang = Math.atan2(hy, hx) * 180 / Math.PI + 90;
+    a.head.setAttribute('transform', `translate(${f1(h[0])} ${f1(h[1])}) rotate(${f1(ang)})`);
+    if (a.bun) { const face = (f.bh[0] + f.ah[0]) / 2 >= n[0] ? 1 : -1; a.bun.setAttribute('cx', f1(-face * 4.6)); a.bun.setAttribute('cy', '-3.2'); }
+    const lowest = Math.max(f.lf[1], f.rf[1], p[1]); a.sh.setAttribute('cx', f1((f.lf[0] + f.rf[0] + p[0]) / 3)); a.sh.setAttribute('opacity', Math.max(.25, 1 - (96 - lowest) / 30).toFixed(2));
     a.eqG.forEach((g, i) => {
-      const at = a.att[i], e = a.eqs[i];
-      if (e[0] === 'cb') { const l = g.firstChild; at.forEach((j, n) => { if (j) { const d = sub(f[j], B[j]); l.setAttribute(n ? 'x2' : 'x1', (e[n ? 3 : 1] + d[0]).toFixed(1)); l.setAttribute(n ? 'y2' : 'y1', (e[n ? 4 : 2] + d[1]).toFixed(1)); } }); return; }
-      const ds = at.filter(Boolean).map(j => sub(f[j], B[j])); if (!ds.length) return;
+      const at2 = a.att[i], e = a.eqs[i];
+      if (e[0] === 'cb') { const l = g.firstChild; at2.forEach((j, mm) => { if (j) { const d = sub(f[j], B[j]); l.setAttribute(mm ? 'x2' : 'x1', (e[mm ? 3 : 1] + d[0]).toFixed(1)); l.setAttribute(mm ? 'y2' : 'y1', (e[mm ? 4 : 2] + d[1]).toFixed(1)); } }); return; }
+      const ds = at2.filter(Boolean).map(j => sub(f[j], B[j])); if (!ds.length) return;
       const d = [ds.reduce((s, v) => s + v[0], 0) / ds.length, ds.reduce((s, v) => s + v[1], 0) / ds.length];
       g.setAttribute('transform', `translate(${d[0].toFixed(1)} ${d[1].toFixed(1)})`);
     });
@@ -260,7 +314,7 @@
     const vh = innerHeight;
     for (const svg of document.querySelectorAll('svg[data-k]')) {
       const r = svg.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > vh) continue;
-      if (!svg.__a || svg.__a.k !== svg.dataset.k) build(svg, svg.dataset.k);
+      if (!svg.__a || svg.__a.k !== svg.dataset.k || svg.__a.sex !== (window.__SEX === 'm' ? 'm' : 'f')) build(svg, svg.dataset.k);
       paint(svg, now);
     }
   }

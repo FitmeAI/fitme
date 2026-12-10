@@ -452,6 +452,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
 function render() {
   const app = $('#app');
   if (!S.profile || tab === 'onboard') { app.innerHTML = renderOnboard(); $('#tabs').classList.add('hide'); bindOnboard(); return; }
+  window.__SEX = S.profile.sex;
   $('#tabs').classList.remove('hide');
   $('#tabs').innerHTML = TABS.map(([k, n, d]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}" aria-label="${n}">${icon(d)}${n}</button>`).join('');
   const hr = new Date().getHours(), hi = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
