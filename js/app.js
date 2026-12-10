@@ -409,7 +409,7 @@ function render() {
   $('#tabs').innerHTML = TABS.map(([k, n, d]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}" aria-label="${n}">${icon(d)}${n}</button>`).join('');
   const hr = new Date().getHours(), hi = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
   const head = `<header class="top"><button class="hello" data-tab="me" style="background:none;border:0;padding:0;text-align:left" aria-label="Profile and progress"><span class="pic">${esc((S.profile.name || 'M')[0].toUpperCase())}</span><span><small>${hi}</small><b>Hello, ${esc(S.profile.name || 'there')}</b></span></button><div class="sp"></div><button class="av" data-tab="devices" aria-label="Watches and bands" title="Watches and bands">${icon('M8 3h8l1 4H7zM7 17h10l-1 4H8zM6 7h12v10H6zM12 10v3l2 1')}</button><button class="av" data-tab="live" aria-label="Live coaching" title="Live coaching">${icon('M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4')}</button></header>`;
-  const V = { today: vToday, train: vTrain, form: vForm, food: vFood, coach: vCoach, me: vMe, devices: vDevices, live: vLive }[tab] || vToday;
+  const V = { today: vToday, train: vTrain, form: vForm, food: vFood, coach: vCoach, me: vMe, devices: vDevices, live: vLive, sleep: vSleep }[tab] || vToday;
   app.innerHTML = head + V();
   after[tab]?.();
 }
@@ -564,6 +564,7 @@ function vToday() {
     </div>
     ${S.logs.workouts.length < 3 ? waCard() : ''}
     ${readyCard(rd, true)}
+    ${sleepMini()}
     <div class="card"><div class="row between"><h3>Today’s activity</h3><span class="tag num" style="background:var(--lime);color:var(--onLime)">🔥 ${streak()} day streak</span></div>
       <div class="rings" style="margin-top:12px">${ringsSvg([[kc / kt, 'var(--orange)'], [minsToday / goalMin, 'var(--lime)'], [wt / glasses, 'var(--sky)']])}
       <div class="lg"><div><i style="background:var(--orange)"></i><div><b>${kc}</b><span>of ${kt} kcal eaten</span></div></div><div><i style="background:var(--lime)"></i><div><b>${minsToday}</b><span>of ${goalMin} min trained</span></div></div><div><i style="background:var(--sky)"></i><div><b>${(wt * 0.25).toFixed(1)}</b><span>of ${mt.water} L water</span></div></div></div></div></div>
@@ -618,6 +619,60 @@ function bindActs() {
     S.mode[dkey()] = a; save(); render(); toast(a === 'recovery' ? 'Today switched to recovery' : a === 'lighter' ? 'Today is now lighter' : 'Extra set added to today');
   }));
 }
+
+
+/* ---------- Sleep schedule ---------- */
+const getSl = () => (S.sleepSet ||= SLEEP.defaults(+S.profile?.age));
+function sleepMini() {
+  const sl = getSl(), we = sl.weekend && [5, 6].includes(new Date().getDay()), bed = we ? sl.wbed : sl.bed, wake = we ? sl.wwake : sl.wake, u = SLEEP.until(bed);
+  return `<button class="card sleepmini" data-tab="sleep"><span class="moon">${icon('M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z')}</span><span class="grow" style="text-align:left"><span class="small muted">Sleep schedule</span><b>Bedtime ${SLEEP.fmt(SLEEP.toMin(bed))}</b><span class="small muted">Wake ${SLEEP.fmt(SLEEP.toMin(wake))} · ${SLEEP.dur(SLEEP.length(bed, wake))}</span></span><span class="tag num">${u < 60 ? 'in ' + u + ' min' : 'in ' + Math.floor(u / 60) + 'h ' + (u % 60) + 'm'}</span></button>`;
+}
+function vSleep() {
+  const sl = getSl(), len = SLEEP.length(sl.bed, sl.wake), tgt = sl.target * 60, ok = len >= tgt - 15, R = 62, C = 2 * Math.PI * R;
+  const bm = SLEEP.toMin(sl.bed), arcStart = bm / 1440, arcLen = len / 1440;
+  const pts = WEAR.series(S.wear.days, 'sleep', 7), mx = Math.max(10, ...pts.map(p => p.v).filter(isFinite));
+  const notif = 'Notification' in window ? Notification.permission : 'unsupported';
+  const timeIn = (id, v, l) => `<label class="tbox" for="${id}"><span class="small muted">${l}</span><input type="time" id="${id}" value="${v}"></label>`;
+  return `<section class="stack"><div class="row between"><h1>Sleep</h1><button class="btn ghost sm" data-tab="me">Done</button></div>
+    <div class="card sleephero"><div class="row" style="flex-wrap:nowrap;gap:18px">
+      <div class="ring" style="width:150px;flex:none"><svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${R}" stroke="#8b5cf62e" stroke-width="14" fill="none"/><circle cx="75" cy="75" r="${R}" stroke="url(#sg)" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.min(1, len / tgt))}" style="filter:drop-shadow(0 0 6px #8b5cf6)"/><defs><linearGradient id="sg"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5ac8fa"/></linearGradient></defs></svg><div class="c"><div class="num" style="font-size:26px;font-weight:800">${SLEEP.dur(len)}</div><div class="small muted">in bed</div></div></div>
+      <div class="grow stack" style="gap:6px"><div><span class="small muted">Bedtime</span><div class="big num" style="font-size:30px">${SLEEP.fmt(bm)}</div></div><div><span class="small muted">Wake up</span><div class="big num" style="font-size:30px">${SLEEP.fmt(SLEEP.toMin(sl.wake))}</div></div>
+      <span class="tag" style="align-self:flex-start;background:${ok ? 'var(--lime)' : 'var(--coral)'};color:#0a0a0a">${ok ? 'Meets your ' + sl.target + 'h goal' : 'Under your ' + sl.target + 'h goal'}</span></div></div></div>
+    <div class="card stack"><h3>Set your schedule</h3>
+      <div class="grid g2">${timeIn('slBed', sl.bed, 'Bedtime')}${timeIn('slWake', sl.wake, 'Wake up')}</div>
+      <label class="f">Sleep goal</label><div class="row">${[7, 7.5, 8, 8.5, 9].map(h => `<button class="chip ${sl.target === h ? 'on' : ''}" data-slt="${h}">${h} h</button>`).join('')}</div>
+      <label class="f">Wind-down reminder</label><div class="row">${[15, 30, 45, 60].map(m => `<button class="chip ${sl.wind === m ? 'on' : ''}" data-slw="${m}">${m} min before</button>`).join('')}</div>
+      <label class="row" style="gap:10px;margin-top:6px;cursor:pointer;flex-wrap:nowrap"><input type="checkbox" id="slWe" ${sl.weekend ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--lime)"><b>Different times on weekends</b></label>
+      ${sl.weekend ? `<div class="grid g2">${timeIn('slWBed', sl.wbed, 'Fri & Sat bedtime')}${timeIn('slWWake', sl.wwake, 'Sat & Sun wake up')}</div><p class="small muted">Keep weekend times within an hour of weekdays to avoid “social jet lag”.</p>` : ''}
+      <div><span class="small muted">Best bedtimes for waking at ${SLEEP.fmt(SLEEP.toMin(sl.wake))} (full 90-minute sleep cycles):</span><div class="row" style="margin-top:6px">${SLEEP.cycles(sl.wake).map(c => `<button class="chip" data-slbed="${c.bed}">${SLEEP.fmt(SLEEP.toMin(c.bed))} · ${c.h} h</button>`).join('')}</div></div></div>
+    <div class="card stack"><h3>Reminders</h3>
+      <label class="row" style="gap:10px;cursor:pointer;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="slRem" ${sl.remind ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--lime)"><span><b>Remind me in FitMe</b><br><span class="small muted">A wind-down alert ${sl.wind} min before bed, and a voice nudge if the coach voice is on. Works while FitMe is open${notif === 'granted' ? ' and with notifications.' : '.'}</span></span></label>
+      <button class="btn block" id="slCal">${icon('M7 3v3M17 3v3M4 8h16M5 5h14v15H5z')} Add bedtime and wake alarms to my calendar</button>
+      <p class="small muted">Best way to get reminders when the app is closed. Your phone’s calendar will alert you every day at the right times. On iPhone, open the downloaded file and tap Add All.</p></div>
+    ${pts.some(p => isFinite(p.v)) ? `<div class="card"><div class="row between"><h3>Last 7 nights</h3><span class="small muted">from your watch</span></div><div class="bars" style="margin-top:10px">${pts.map(p => `<div><i class="${isFinite(p.v) ? '' : 'z'}" style="height:${isFinite(p.v) ? Math.max(6, p.v / mx * 100) : 4}%;background:${isFinite(p.v) && p.v >= sl.target - .25 ? 'linear-gradient(180deg,#8b5cf6,#5ac8fa)' : '#ff6b4a'}"></i>${new Date(p.d).toLocaleDateString(undefined, { weekday: 'narrow' })}</div>`).join('')}</div></div>` : `<button class="card" data-tab="devices" style="text-align:left"><h3>Track your real sleep</h3><p class="small muted">Connect Apple Watch, Fitbit, WHOOP, Oura or Garmin to see each night against your goal.</p></button>`}
+    <div class="hero sm" style="${bgph('yRest', 700)};min-height:190px"><h3>Bedtime calm yoga</h3><span class="small muted">7 minutes to switch off</span><button class="play" data-flow="bedtime" style="margin-top:12px">Start wind-down ${PLAYI}</button></div>
+    <div class="card"><h3>Coach tips for better sleep</h3><div class="list" style="margin-top:6px">${SLEEP.tips(sl, S.profile).map(([t, d]) => `<div><span class="grow"><b>${esc(t)}</b><br><span class="small muted">${esc(d)}</span></span></div>`).join('')}</div></div>
+  </section>`;
+}
+after.sleep = () => {
+  bindCommon();
+  const sl = getSl(), upd = () => { S.profile.sleep = Math.round(SLEEP.length(sl.bed, sl.wake) / 30) / 2; save(); render(); };
+  [['slBed', 'bed'], ['slWake', 'wake'], ['slWBed', 'wbed'], ['slWWake', 'wwake']].forEach(([id, k]) => $('#' + id)?.addEventListener('change', e => { if (e.target.value) { sl[k] = e.target.value; upd(); } }));
+  document.querySelectorAll('[data-slt]').forEach(b => b.addEventListener('click', () => { sl.target = +b.dataset.slt; upd(); }));
+  document.querySelectorAll('[data-slw]').forEach(b => b.addEventListener('click', () => { sl.wind = +b.dataset.slw; upd(); }));
+  document.querySelectorAll('[data-slbed]').forEach(b => b.addEventListener('click', () => { sl.bed = b.dataset.slbed; upd(); toast('Bedtime set to ' + SLEEP.fmt(SLEEP.toMin(sl.bed))); }));
+  $('#slWe').addEventListener('change', e => { sl.weekend = e.target.checked; upd(); });
+  $('#slRem').addEventListener('change', async e => { sl.remind = e.target.checked; if (sl.remind && 'Notification' in window && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch (er) {} } upd(); toast(sl.remind ? 'Bedtime reminders on' : 'Reminders off'); });
+  $('#slCal').addEventListener('click', () => { const b = new Blob([SLEEP.ics(sl, S.profile.name)], { type: 'text/calendar' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'FitMe-sleep-schedule.ics'; document.body.appendChild(a); a.click(); a.remove(); toast('Calendar file ready: open it to add the alarms'); });
+};
+// in-app wind-down and wake reminders while FitMe is open
+setInterval(() => {
+  const sl = S.sleepSet; if (!sl || !sl.remind || !S.profile) return;
+  const d = new Date(), we = sl.weekend && [5, 6].includes(d.getDay()), bed = SLEEP.toMin(we ? sl.wbed : sl.bed), now = d.getHours() * 60 + d.getMinutes(), k = dkey(d);
+  const fire = (id, title, body) => { if (S.slFired === k + id) return; S.slFired = k + id; save(); toast(title); say(body, true); try { if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body, icon: 'apple-touch-icon.png' }); } catch (e) {} };
+  if (now === ((bed - sl.wind) + 1440) % 1440) fire('w', `Wind down: bedtime in ${sl.wind} minutes`, `Time to wind down. Lights low and screens away. Bedtime in ${sl.wind} minutes.`);
+  else if (now === bed) fire('b', 'Bedtime 🌙', 'It is bedtime. Sleep well, you earned it.');
+}, 30000);
 
 /* ---------- Devices ---------- */
 const DEV = [
@@ -1019,6 +1074,7 @@ function vMe() {
       <p class="small muted">Goal: ${GOALS[p.goal].n} · ${LEVELS[p.lvl].n} · ${WHERE[p.where].n} · ${p.days}×${p.mins} min · Health: ${p.cond.map(c => COND[c]).join(', ') || 'none'}</p>
       <div class="row"><button class="btn ghost" data-tab="devices">Watches and bands</button><button class="btn" id="edit">Edit answers and rebuild plan</button><button class="btn ghost" id="units">Use ${im ? 'kg and cm' : 'lb and ft'}</button></div></div>
     ${fl.map(([t, d]) => `<div class="card warn"><h3>${esc(t)}</h3><p class="small">${esc(d)}</p></div>`).join('')}
+    ${sleepMini()}
     <div class="card stack"><h3>Coach voice</h3><p class="small muted">The voice that counts your sets and calls your boxing combos. Turn it on with the Voice button in the workout player.</p>
       <div class="seg"><button class="${S.voice !== 'male' ? 'on' : ''}" data-voice="female">Female coach</button><button class="${S.voice === 'male' ? 'on' : ''}" data-voice="male">Male coach</button></div>
       <button class="btn ghost sm" id="vTest" style="align-self:flex-start">▶ Test voice</button><p class="small muted">Tip: on iPhone, download an Enhanced or Premium English voice in Settings, Accessibility, Spoken Content, Voices for the most natural sound.</p></div>

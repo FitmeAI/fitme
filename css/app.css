@@ -264,3 +264,16 @@ h3{font-weight:700;letter-spacing:-.01em}
 .btn.wa-btn{background:#25d366;color:#04210f;text-decoration:none}
 .btn.wa-btn:hover{box-shadow:0 0 24px #25d36666}
 .about .logo i{display:block}
+/* sleep */
+.sleepmini{display:flex;align-items:center;gap:14px;width:100%;color:inherit;background:linear-gradient(150deg,#1a1430,#121212 65%);border-color:#2c2450}
+.sleepmini b{display:block;font-family:"Outfit",sans-serif;font-size:19px}
+.sleepmini .small{display:block}
+.moon{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#8b5cf6,#5ac8fa);color:#fff;box-shadow:0 0 22px #8b5cf655}
+.moon svg{width:22px;height:22px}
+.sleephero{background:linear-gradient(160deg,#1c1535,#111 70%);border-color:#2c2450}
+.tbox{display:flex;flex-direction:column;gap:4px;background:#0f0f0f;border:1.5px solid #2a2a2a;border-radius:18px;padding:10px 14px}
+.tbox input{background:none;border:0;color:#fff;font:800 19px "Outfit",sans-serif;color-scheme:dark;width:100%;padding:0;outline:none}
+.tbox:focus-within{border-color:#8b5cf6;box-shadow:0 0 0 3px #8b5cf633}
+.btn svg{width:20px;height:20px;flex:none}
+#slRem,#slWe{flex:none;margin-top:2px}
+.tbox input::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55;margin-left:0;padding:0}
