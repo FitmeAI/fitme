@@ -458,3 +458,16 @@ h3{font-weight:700;letter-spacing:-.01em}
 .vbook .seg{display:flex}.vbook .seg button{flex:1;padding-left:6px;padding-right:6px;font-size:13px;white-space:nowrap}
 .vsess a.btn{text-decoration:none}
 .vhead .glass{display:inline-block;background:#ffffff26;border:1px solid #ffffff33;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800}
+
+/* coach voices */
+.vgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:560px){.vgrid{grid-template-columns:repeat(5,1fr)}}
+.vcard{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px 12px;border-radius:20px;border:1px solid #2a2a2a;background:#161616;color:#fff;font:inherit;text-align:center}
+.vcard b{font-family:"Outfit",system-ui,sans-serif;font-size:16px;margin-top:6px}.vcard small{font-size:11.5px;color:var(--mute);line-height:1.3}
+.vcard.on{border-color:var(--lime);background:#d4ff3a10;box-shadow:0 0 0 1px var(--lime) inset}
+.vorb{position:relative;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff8,transparent 45%),linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 0 18px color-mix(in srgb,var(--c1) 50%,transparent);display:flex;align-items:center;justify-content:center;gap:3px;animation:orb 6s ease-in-out infinite}
+@keyframes orb{50%{transform:scale(1.04);filter:hue-rotate(12deg)}}
+.vorb i{width:3px;height:6px;border-radius:2px;background:#fff;opacity:0;transition:opacity .2s}
+.vcard.talk .vorb i{opacity:.95;animation:vbar .5s ease-in-out infinite alternate}
+.vcard.talk .vorb i:nth-child(2){animation-delay:.15s}.vcard.talk .vorb i:nth-child(3){animation-delay:.3s}.vcard.talk .vorb i:nth-child(4){animation-delay:.08s}
+@keyframes vbar{to{height:22px}}

@@ -51,22 +51,41 @@ let tts = null, voiceOn = false;
 const FEM = /samantha|karen|moira|tessa|serena|victoria|fiona|allison|ava|susan|zira|aria|jenny|libby|sonia|natasha|catherine|kate|martha|nicky|female|woman|salli|joanna|kendra|kimberly|amy|emma|olivia|neerja|veena|heera|hazel/i;
 const MAL = /daniel|alex|fred|aaron|arthur|oliver|tom\b|evan|nathan|rishi|david|mark|guy|ryan|thomas|james|male|man\b|matthew|joey|justin|brian|george|lee|gordon|ravi|prabhat/i;
 const GOOD = /premium|enhanced|natural|neural|online|google/i;
-function coachVoice() {
+/* named coach voices: each picks the best matching voice on the device and adds its own pitch and pace */
+const VOICES = [
+  { id: 'nova', n: 'Nova', g: 'f', d: 'Warm and friendly', lang: /en-US/i, pitch: 1.05, rate: 1.0, c: ['#ff9ad5', '#8b5cf6'], line: 'Hi, I’m Nova. Let’s build a stronger you, one rep at a time.' },
+  { id: 'aria', n: 'Aria', g: 'f', d: 'Bright and upbeat', lang: /en-US/i, pitch: 1.2, rate: 1.08, c: ['#ffd24a', '#ff8a1f'], line: 'Hey, I’m Aria! Big energy today. Let’s go!' },
+  { id: 'luna', n: 'Luna', g: 'f', d: 'Calm and soothing', lang: /en-(GB|IE|ZA)/i, pitch: 0.98, rate: 0.88, c: ['#9fd8ff', '#5a7dfa'], line: 'I’m Luna. Breathe in slowly… and let it go.' },
+  { id: 'maya', n: 'Maya', g: 'f', d: 'British, crisp', lang: /en-GB/i, pitch: 1.06, rate: 1.0, c: ['#d4ff3a', '#21c08b'], line: 'I’m Maya. Chest up, core tight. Lovely form.' },
+  { id: 'zara', n: 'Zara', g: 'f', d: 'Indian English', lang: /en-IN/i, pitch: 1.05, rate: 1.0, c: ['#ffb36b', '#ff5a7a'], line: 'Hi, I’m Zara. Ready to sweat? Let’s begin.' },
+  { id: 'atlas', n: 'Atlas', g: 'm', d: 'Deep and steady', lang: /en-US/i, pitch: 0.78, rate: 0.95, c: ['#5ac8fa', '#1e3a8a'], line: 'I’m Atlas. Strong and steady. Own every rep.' },
+  { id: 'leo', n: 'Leo', g: 'm', d: 'Energetic hype coach', lang: /en-(US|CA)/i, pitch: 1.02, rate: 1.14, c: ['#ff8a1f', '#e11d48'], line: 'Leo here! Push it! Three more, you’ve got this!' },
+  { id: 'orion', n: 'Orion', g: 'm', d: 'Calm and focused', lang: /en-(GB|IE)/i, pitch: 0.9, rate: 0.92, c: ['#8b5cf6', '#312e81'], line: 'I’m Orion. Slow down, control the weight, focus.' },
+  { id: 'kai', n: 'Kai', g: 'm', d: 'Australian, relaxed', lang: /en-(AU|NZ)/i, pitch: 0.96, rate: 1.0, c: ['#34d399', '#0e7490'], line: 'G’day, I’m Kai. Nice and easy, let’s warm up.' },
+  { id: 'arjun', n: 'Arjun', g: 'm', d: 'Indian English', lang: /en-IN/i, pitch: 0.92, rate: 1.0, c: ['#fbbf24', '#b45309'], line: 'Namaste, I’m Arjun. Let’s make today count.' },
+];
+const curVoice = () => { const v = S.voice === 'male' ? 'atlas' : S.voice === 'female' || !S.voice ? 'nova' : S.voice; return VOICES.find(x => x.id === v) || VOICES[0]; };
+function coachVoice(pv) {
   try {
-    const all = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); if (!all.length) return null;
-    const want = S.voice === 'male' ? MAL : FEM, avoid = S.voice === 'male' ? FEM : MAL;
-    const fits = all.filter(v => want.test(v.name) && !(S.voice === 'male' ? /female/i : /\bmale/i).test(v.name) && !(avoid.test(v.name) && !want.test(v.name)));
+    const P = pv || curVoice(), all = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); if (!all.length) return null;
+    const male = P.g === 'm', want = male ? MAL : FEM, avoid = male ? FEM : MAL;
+    const fits = all.filter(v => want.test(v.name) && !(male ? /female/i : /\bmale/i).test(v.name) && !(avoid.test(v.name) && !want.test(v.name)));
     const pool = fits.length ? fits : all;
-    return pool.find(v => GOOD.test(v.name) && /en-(GB|US|AU|IN)/i.test(v.lang)) || pool.find(v => GOOD.test(v.name)) || pool.find(v => /en-(GB|US)/i.test(v.lang)) || pool[0];
+    const score = v => (P.lang.test(v.lang) ? 4 : /en-(US|GB)/i.test(v.lang) ? 1 : 0) + (GOOD.test(v.name) ? 2 : 0);
+    const ranked = pool.slice().sort((a, b) => score(b) - score(a)), top = ranked.filter(v => score(v) === score(ranked[0]));
+    const same = VOICES.filter(x => x.g === P.g && x.lang.source === P.lang.source), k = same.indexOf(P);
+    return top[Math.max(0, k) % top.length] || ranked[0];
   } catch (e) { return null; }
 }
 try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {}
+let VOICE_TRY = null;
 function say(t, force) {
   if (!voiceOn && !force) return;
   try {
-    const u = new SpeechSynthesisUtterance(t), v = coachVoice();
+    const P = VOICE_TRY || curVoice(), u = new SpeechSynthesisUtterance(t), v = coachVoice(P);
     if (v) { u.voice = v; u.lang = v.lang; }
-    u.rate = 1.03; u.pitch = S.voice === 'male' ? 0.88 : 1.08; u.volume = 1;
+    u.rate = P.rate; u.pitch = P.pitch; u.volume = 1;
+    u.onstart = () => document.querySelectorAll('.vcard').forEach(c => c.classList.toggle('talk', c.dataset.voice === P.id)); u.onend = () => document.querySelectorAll('.vcard.talk').forEach(c => c.classList.remove('talk'));
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch (e) { if (tts) tts.speak(t).catch(() => {}); }
 }
@@ -1442,12 +1461,12 @@ function vMe() {
       <div class="row"><button class="btn ghost" data-tab="devices">Watches and bands</button><button class="btn" id="edit">Edit answers and rebuild plan</button><button class="btn ghost" id="units">Use ${im ? 'kg and cm' : 'lb and ft'}</button></div></div>
     ${fl.map(([t, d]) => `<div class="card warn"><h3>${esc(t)}</h3><p class="small">${esc(d)}</p></div>`).join('')}${fl.length ? `<a class="btn block" href="${waLink('doc')}" target="_blank" rel="noopener" style="text-decoration:none">${WA_ICON} Consult a sports doctor on WhatsApp</a>` : ''}
     ${sleepMini()}
-    <div class="card stack"><h3>Coach voice</h3><p class="small muted">The voice that counts your sets and calls your boxing combos. Turn it on with the Voice button in the workout player.</p>
-      <div class="seg"><button class="${S.voice !== 'male' ? 'on' : ''}" data-voice="female">Female coach</button><button class="${S.voice === 'male' ? 'on' : ''}" data-voice="male">Male coach</button></div>
+    <div class="card stack"><h3>Coach voice</h3><p class="small muted">Pick the voice that counts your sets, calls your combos and cheers you on. Tap a voice to hear it.</p>
+      <div class="vgrid">${VOICES.map(v => `<button class="vcard ${curVoice().id === v.id ? 'on' : ''}" data-voice="${v.id}" aria-pressed="${curVoice().id === v.id}"><span class="vorb" style="--c1:${v.c[0]};--c2:${v.c[1]}"><i></i><i></i><i></i><i></i></span><b>${v.n}</b><small>${v.d}</small></button>`).join('')}</div>
       <button class="btn ghost sm" id="vTest" style="align-self:flex-start">▶ Test voice</button><p class="small muted">Tip: on iPhone, download an Enhanced or Premium English voice in Settings, Accessibility, Spoken Content, Voices for the most natural sound.</p></div>
     ${expertsCard()}
     <div class="card stack about"><div class="row" style="gap:12px;flex-wrap:nowrap"><span class="logo"><i style="width:48px;height:48px">${window.FITME_LOGO || ''}</i></span><div><h3>About FitMe</h3><p class="small muted">AI fitness coach for gym, yoga, boxing and diet</p></div></div>
-      <p class="small">Created by <b>Basheer Mankadakuzhi</b>.</p><p class="small muted">Version 1.0 · Coach on WhatsApp: +971 52 962 0546</p></div>
+      <p class="small">Designed and developed by <b>Basheer Mankadakuzhi</b>.</p><p class="small muted">Version 1.0 · Coach on WhatsApp: +971 52 962 0546</p></div>
     ${window.FITME_LOGOUT ? '<button class="btn ghost" id="logout">Log out</button>' : ''}
     <details class="card"><summary>Reset all data</summary><p class="small">Deletes your profile, logs and chat from this app.</p><button class="btn ghost sm" id="reset" style="color:var(--coral);border-color:var(--coral)">Delete everything</button></details>
     <p class="small muted">FitMe gives general fitness guidance, not medical advice. Your data is saved to your FitMe account.</p></section>`;
@@ -1455,7 +1474,8 @@ function vMe() {
 after.me = () => {
   $('#edit').onclick = () => { obInit(); go('onboard'); };
   $('#logout')?.addEventListener('click', () => window.FITME_LOGOUT());
-  document.querySelectorAll('[data-voice]').forEach(b => b.addEventListener('click', () => { S.voice = b.dataset.voice; save(); render(); say(S.voice === 'male' ? 'Hi, I am your FitMe coach. Let’s get to work.' : 'Hi, I am your FitMe coach. Let’s get to work.', true); }));
+  document.querySelectorAll('.vcard[data-voice]').forEach(b => b.addEventListener('click', () => { S.voice = b.dataset.voice; save(); document.querySelectorAll('.vcard').forEach(c => { c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', c === b); }); const P = curVoice(); VOICE_TRY = P; say(P.line, true); VOICE_TRY = null; }));
+  document.querySelectorAll('.never-match').forEach(b => b.addEventListener('click', () => { say(S.voice === 'male' ? 'Hi, I am your FitMe coach. Let’s get to work.' : 'Hi, I am your FitMe coach. Let’s get to work.', true); }));
   $('#vTest')?.addEventListener('click', () => say('Squat. Set one of three. Ten reps. Chest up, push the floor away.', true));
   $('#addPh')?.addEventListener('click', () => { obInit(); go('onboard'); });
   $('#units').onclick = () => { S.profile.units = S.profile.units === 'imperial' ? 'metric' : 'imperial'; save(); render(); };
