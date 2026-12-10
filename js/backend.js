@@ -37,8 +37,8 @@ window.FITME_LOGO = '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linear
       <div class="lg-top"><div class="logo"><i>${window.FITME_LOGO}</i>FitMe</div><span class="lg-pill">AI coach</span></div>
       <div class="lg-head"><span class="lg-eyebrow">YOUR PERSONAL AI FITNESS COACH</span>
         <h1>Train smarter.<br><em>Every single day.</em></h1>
-        <p>Personal plans for gym, yoga and boxing, a diet built around you, and live coaches when you want them.</p>
-        <div class="lg-feats"><span>🏋️ Gym</span><span>🧘 Yoga</span><span>🥊 Boxing</span><span>🥗 Diet</span><span>⌚ Watch sync</span></div></div>
+        <p>Personal plans for gym, yoga and boxing, and a diet built around you. Real experts are one tap away: a personal coach, a dietitian and a fitness doctor will help you achieve your fitness goals.</p>
+        <div class="lg-feats"><span>🏋️ Gym</span><span>🧘 Yoga</span><span>🥊 Boxing</span><span>🥗 Diet</span><span>👨‍⚕️ Fitness doctor</span><span>🍎 Dietitian</span><span>🧑‍🏫 Personal coach</span><span>⌚ Watch sync</span></div></div>
       <div class="lg-card">
         <form id="lgA"><label class="lg-l" for="lgN">${quick ? 'Enter your mobile number to get started' : 'Log in with your mobile number'}</label>
           <div class="lg-phone"><select id="lgC" aria-label="Country code">${CCS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select><input id="lgN" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="50 123 4567" required></div>
