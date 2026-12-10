@@ -310,3 +310,38 @@ h3{font-weight:700;letter-spacing:-.01em}
 
 .empty.formhero{background:#000 center 30%/cover no-repeat;display:flex;align-items:flex-end;justify-content:flex-start;padding:0}
 .fh-txt{width:100%;padding:60px 16px 14px;text-align:left;background:linear-gradient(transparent,#000d);color:#fff}
+/* jar shows water left to drink */
+.jar-left{position:absolute;left:0;right:0;top:42%;text-align:center;font-weight:800;font-size:22px;color:#fff;text-shadow:0 2px 8px #0009;line-height:1}
+.jar-left small{display:block;font-size:11px;font-weight:600;opacity:.85;margin-top:2px}
+/* glass row fills from the bottom */
+.gl .gw{fill:#5ac8fa;transform:scaleY(0);transform-origin:50% 100%;transform-box:fill-box;transition:transform .7s cubic-bezier(.3,1.2,.5,1)}
+.gl.on .gw{fill:#5ac8fa;transform:scaleY(1)}
+.gl.pour{animation:glpop .7s ease}
+@keyframes glpop{40%{transform:translateY(-4px) scale(1.12)}}
+/* pour animation */
+.pourfx{position:fixed;inset:0;z-index:90;display:grid;place-items:center;align-content:center;gap:10px;pointer-events:none;background:radial-gradient(circle at 50% 50%,#04141fee 0,#04141fcc 30%,#0006 65%);animation:pfIn 1.7s ease forwards}
+.pourfx b{font-size:26px;color:#bfe8ff;text-shadow:0 0 18px #5ac8fa}
+.pf-glass,.dp-glass{position:relative;width:110px;height:146px}
+.pf-glass svg,.dp-glass svg{width:100%;height:100%;filter:drop-shadow(0 0 18px #5ac8fa88)}
+.pf-w{fill:#2b9be8;transform:translateY(80px);animation:pfFill 1.1s .15s cubic-bezier(.3,.9,.4,1) forwards}
+.pf-wave{fill:#5ac8fa;transform:translateY(80px);animation:pfFill 1.1s .15s cubic-bezier(.3,.9,.4,1) forwards,none}
+.pf-stream{position:absolute;left:50%;top:-60px;width:8px;margin-left:-4px;height:0;border-radius:6px;background:linear-gradient(#bfe8ff,#5ac8fa);animation:pfStream 1.2s ease forwards}
+@keyframes pfFill{to{transform:translateY(16px)}}
+@keyframes pfStream{0%{height:0;opacity:1}30%{height:150px}80%{height:150px;opacity:1}100%{height:150px;opacity:0;top:90px}}
+@keyframes pfIn{0%{opacity:0;transform:scale(.8)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+/* drink reminder popup */
+.drinkpop{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:20px;background:#000b;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:dpIn .35s ease}
+.drinkpop.out{opacity:0;transition:opacity .3s}
+.dp-card{position:relative;overflow:hidden;width:min(360px,100%);padding:28px 22px 22px;border-radius:28px;text-align:center;background:linear-gradient(180deg,#0d2233,#0b1116);border:1px solid #5ac8fa55;box-shadow:0 0 50px #5ac8fa33;display:flex;flex-direction:column;gap:12px;align-items:center;animation:dpBounce .6s cubic-bezier(.3,1.5,.5,1)}
+.dp-card h2{margin:4px 0 0}
+.dp-card .btn{width:100%}
+.dp-glass{animation:dpWiggle 1.6s ease-in-out infinite}
+.dp-glass .pf-w,.dp-glass .pf-wave{animation:dpLoop 2.4s ease-in-out infinite}
+@keyframes dpLoop{0%{transform:translateY(80px)}55%,80%{transform:translateY(14px)}100%{transform:translateY(80px)}}
+@keyframes dpWiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes dpIn{from{opacity:0}}
+@keyframes dpBounce{from{transform:scale(.7) translateY(40px);opacity:0}}
+.dp-drops i{position:absolute;top:-20px;width:10px;height:14px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#5ac8fa;opacity:.7;animation:drop 2.2s linear infinite}
+.dp-drops i:nth-child(1){left:12%}.dp-drops i:nth-child(2){left:30%;animation-delay:.5s}.dp-drops i:nth-child(3){left:55%;animation-delay:1.1s}.dp-drops i:nth-child(4){left:75%;animation-delay:.3s}.dp-drops i:nth-child(5){left:90%;animation-delay:1.6s}
+@keyframes drop{to{transform:translateY(420px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pourfx,.dp-glass,.dp-drops i,.dp-card{animation:none!important}}
