@@ -625,7 +625,7 @@ function vToday() {
   const goalMin = d.kind === 'rest' ? 20 : dayMinutes(d), walkSteps = (S.logs.walks || []).filter(w => w.d === dkey()).reduce((a, w) => a + w.steps, 0), steps = S.wear.days[dkey()]?.steps ?? (walkSteps || NaN);
   const ic = (d2, col) => `<span class="ic" style="color:${col};background:color-mix(in srgb,${col} 16%,#111)">${icon(d2)}</span>`;
   return `<section class="stack">
-    <div class="hero" style="${bgph(photoFor(d), 900)}">
+    <div class="hero${photoFor(d) === 'calm' ? ' warm' : ''}" style="${bgph(photoFor(d), 900)}">
       <div class="top2"><span class="glass">${DOW[today.getDay()]} · ${d.kind === 'rest' ? 'Recovery day' : 'Today’s workout'}</span>${doneToday ? '<span class="glass" style="background:var(--lime);color:var(--onLime)">Done ✓</span>' : ''}</div>
       <h2>${esc(d.title)}</h2><p class="muted">${esc(d.focus)}</p>${d.adjusted ? `<p class="small" style="color:var(--lime)"><b>${esc(typeof d.adjusted === 'string' ? d.adjusted : 'Adjusted by your coach')}</b></p>` : ''}
       <div class="meta">${d.kind !== 'rest' ? `<span>⏱ ${dayMinutes(d)} min</span>${d.items ? `<span>${d.items.length} exercise${d.items.length > 1 ? "s" : ""}</span>` : ''}<span>${esc(LEVELS[p.lvl].n)}</span>` : '<span>Walk · stretch · sleep</span>'}</div>
@@ -648,7 +648,7 @@ function vToday() {
     ${fl.length ? `<div class="card warn"><h3>${esc(fl[0][0])}</h3><p class="small">${esc(fl[0][1])}</p>${fl.length > 1 ? `<p class="small"><a href="#me" style="color:inherit">See ${fl.length - 1} more health note${fl.length > 2 ? 's' : ''}</a></p>` : ''}</div>` : ''}
     <div class="sectionh"><h3>Explore</h3><button data-gotrain="classes">See all</button></div>
     <div class="tiles">
-      <button class="hero sm" style="${bgph('tLive', 500)};background-position:30% 40%;text-align:left;color:#fff" data-tab="live"><span class="top2"><span class="glass">● Live</span></span><h3>Train live with a coach</h3><span class="small muted">Classes and 1:1 video</span></button>
+      <button class="hero sm lvtile" style="text-align:left;color:#fff" data-tab="live"><span class="lvbg" style="${bgph('tLive', 500)}"></span><span class="top2"><span class="lvrec"><i></i>LIVE <b class="lvtime">12:47</b></span><span class="lvview"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> 24</span></span><span class="lvpip"><span>You</span></span><span class="lvwave"><i></i><i></i><i></i><i></i><i></i></span><h3>Train live with a coach</h3><span class="small muted">Classes and 1:1 video</span><span class="lvctl"><i><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i><i><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3z"/></svg></i><i class="end"><svg viewBox="0 0 24 24" width="14" height="14" fill="#fff"><path d="M3 14.5c5-4.6 13-4.6 18 0l-2.4 2.4-3.3-1.6v-2.6c-2.1-.7-4.5-.7-6.6 0v2.6l-3.3 1.6z"/></svg></i></span></button>
       <button class="hero sm" style="${bgph('aiform', 500)};background-position:center 30%;text-align:left;color:#fff" data-tab="form"><span class="top2"><span class="glass">AI</span></span><h3>AI form check</h3><span class="small muted">Rep count and posture tips</span></button>
       <button class="hero sm" style="${bgph('yoga2', 500)};text-align:left;color:#fff" data-gotrain="yoga"><h3>Yoga and breathing</h3><span class="small muted">${D.flows.length} guided flows</span></button>
       <button class="hero sm" style="${bgph('tWalk', 500)};text-align:left;color:#fff" data-tab="walk"><span class="top2"><span class="glass">GPS</span></span><h3>Track a walk</h3><span class="small muted">Km, speed, steps, calories</span></button>
@@ -808,7 +808,7 @@ function vSleep() {
       <button class="btn block" id="slCal">${icon('M7 3v3M17 3v3M4 8h16M5 5h14v15H5z')} Add bedtime and wake alarms to my calendar</button>
       <p class="small muted">Best way to get reminders when the app is closed. Your phone’s calendar will alert you every day at the right times. On iPhone, open the downloaded file and tap Add All.</p></div>
     ${pts.some(p => isFinite(p.v)) ? `<div class="card"><div class="row between"><h3>Last 7 nights</h3><span class="small muted">from your watch</span></div><div class="bars" style="margin-top:10px">${pts.map(p => `<div><i class="${isFinite(p.v) ? '' : 'z'}" style="height:${isFinite(p.v) ? Math.max(6, p.v / mx * 100) : 4}%;background:${isFinite(p.v) && p.v >= sl.target - .25 ? 'linear-gradient(180deg,#8b5cf6,#5ac8fa)' : '#ff6b4a'}"></i>${new Date(p.d).toLocaleDateString(undefined, { weekday: 'narrow' })}</div>`).join('')}</div></div>` : `<button class="card" data-tab="devices" style="text-align:left"><h3>Track your real sleep</h3><p class="small muted">Connect Apple Watch, Fitbit, WHOOP, Oura or Garmin to see each night against your goal.</p></button>`}
-    <div class="hero sm" style="${bgph('calm', 700)};min-height:190px"><h3>Bedtime calm yoga</h3><span class="small muted">7 minutes to switch off</span><button class="play" data-flow="bedtime" style="margin-top:12px">Start wind-down ${PLAYI}</button></div>
+    <div class="hero sm warm" style="${bgph('calm', 700)};min-height:190px"><h3>Bedtime calm yoga</h3><span class="small muted">7 minutes to switch off</span><button class="play" data-flow="bedtime" style="margin-top:12px">Start wind-down ${PLAYI}</button></div>
     <div class="card"><h3>Coach tips for better sleep</h3><div class="list" style="margin-top:6px">${SLEEP.tips(sl, S.profile).map(([t, d]) => `<div><span class="grow"><b>${esc(t)}</b><br><span class="small muted">${esc(d)}</span></span></div>`).join('')}</div></div>
   </section>`;
 }
@@ -1108,7 +1108,7 @@ function vTrain() {
     const now = new Date(), start = addDays(now, -now.getDay());
     const sd = addDays(start, selDay), d = dayPlan(sd);
     body = `<div class="week">${Array.from({ length: 7 }, (_, i) => { const x = addDays(start, i), pl = buildPlan(S.profile)[i]; return `<button class="${i === selDay ? 'on' : ''}" data-day="${i}" aria-label="${DOW[i]}">${DOW[i]}<b>${x.getDate()}</b><span class="dot ${pl.kind === 'rest' ? 'r' : ''}"></span></button>`; }).join('')}</div>
-    <div class="hero" style="${bgph(photoFor(d), 900)};min-height:240px"><div class="top2"><span class="glass">${DOW[selDay]} ${sd.getDate()}</span>${d.kind !== 'rest' ? `<span class="glass num">⏱ ${dayMinutes(d)} min</span>` : ''}</div><h2>${esc(d.title)}</h2><p class="muted">${esc(d.focus)}</p>${d.kind !== 'rest' ? `<button class="play" id="startSel" style="margin-top:14px">Start workout ${PLAYI}</button>` : ''}</div>
+    <div class="hero${photoFor(d) === 'calm' ? ' warm' : ''}" style="${bgph(photoFor(d), 900)};min-height:240px"><div class="top2"><span class="glass">${DOW[selDay]} ${sd.getDate()}</span>${d.kind !== 'rest' ? `<span class="glass num">⏱ ${dayMinutes(d)} min</span>` : ''}</div><h2>${esc(d.title)}</h2><p class="muted">${esc(d.focus)}</p>${d.kind !== 'rest' ? `<button class="play" id="startSel" style="margin-top:14px">Start workout ${PLAYI}</button>` : ''}</div>
     <div class="card stack">
       ${d.items ? `<div class="list">${d.items.map(it => { const e = exById(it.id); return `<button data-ex="${e.id}" style="background:none;border:0;border-top:1px solid var(--line);text-align:left;width:100%"><span class="thumb" style="color:var(--limeInk)">${fig(figKey(e.id, e.p))}</span><span class="grow"><b>${esc(e.n)}</b><br><span class="small muted">${esc(e.m)}${it.rpe ? ' · ' + esc(it.rpe) : ''}</span></span><span class="tag num">${rxText(it)}</span></button>`; }).join('')}</div>
         <p class="small muted">Includes a 5-minute warm-up and 4-minute cool-down. Rest ${d.items[0].rest}s between sets on the first exercise.</p>` : ''}
@@ -1639,3 +1639,6 @@ after.live = () => {
 render();
 setTimeout(() => { if (S.profile) lvStart(); }, 1500);
 }
+
+// Live tile: ticking call timer
+(function () { let t0 = Date.now() - 767000; setInterval(() => { const e = Math.floor((Date.now() - t0) / 1000), m = Math.floor(e / 60) % 60, sec = e % 60; document.querySelectorAll('.lvtime').forEach(x => { x.textContent = `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`; }); }, 1000); })();
