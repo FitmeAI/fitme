@@ -351,3 +351,19 @@ h3{font-weight:700;letter-spacing:-.01em}
 .xrow:hover{border-color:#25d36688}.xrow:active{transform:scale(.98)}
 .xic{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center}.xic svg{width:24px;height:24px}
 .xgo{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;background:#25d366;color:#04210f}.xgo svg{width:20px;height:20px}
+
+/* login v3: expert team */
+.lg-pill{display:inline-flex;align-items:center;gap:7px}.lg-pill b{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px var(--lime);animation:lgPulse 1.6s ease-in-out infinite}
+@keyframes lgPulse{50%{opacity:.35}}
+.lg-head h1{font-size:clamp(38px,10.5vw,54px)}
+.lg-head p{font-size:15px;line-height:1.5}
+.lg-team{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.lg-x{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:2px;padding:12px 10px 11px;border-radius:20px;background:linear-gradient(160deg,#ffffff17,#ffffff08);border:1px solid #ffffff22;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:lgUp .6s cubic-bezier(.2,.9,.3,1) both}
+.lg-x:nth-child(2){animation-delay:.08s}.lg-x:nth-child(3){animation-delay:.16s}
+.lg-x::before{content:"";position:absolute;top:-30px;right:-30px;width:80px;height:80px;border-radius:50%;background:var(--c);opacity:.18;filter:blur(18px)}
+.lg-x span{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);margin-bottom:6px}
+.lg-x span svg{width:20px;height:20px}
+.lg-x b{font-family:"Outfit",system-ui,sans-serif;font-size:14px;line-height:1.1;color:#fff}
+.lg-x small{font-size:11.5px;color:#bdbdbd}
+@keyframes lgUp{from{opacity:0;transform:translateY(14px)}}
+.lg-feats{gap:6px;margin-top:12px}.lg-feats span{padding:6px 10px;font-size:12px}

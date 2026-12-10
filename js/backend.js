@@ -34,11 +34,16 @@ window.FITME_LOGO = '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linear
     const el = document.createElement('div');
     el.id = 'login'; el.className = 'ov login';
     el.innerHTML = `<div class="lg-bg" aria-hidden="true"></div><div class="lg-wrap">
-      <div class="lg-top"><div class="logo"><i>${window.FITME_LOGO}</i>FitMe</div><span class="lg-pill">AI coach</span></div>
-      <div class="lg-head"><span class="lg-eyebrow">YOUR PERSONAL AI FITNESS COACH</span>
-        <h1>Train smarter.<br><em>Every single day.</em></h1>
-        <p>Personal plans for gym, yoga and boxing, and a diet built around you. Real experts are one tap away: a personal coach, a dietitian and a fitness doctor will help you achieve your fitness goals.</p>
-        <div class="lg-feats"><span>🏋️ Gym</span><span>🧘 Yoga</span><span>🥊 Boxing</span><span>🥗 Diet</span><span>👨‍⚕️ Fitness doctor</span><span>🍎 Dietitian</span><span>🧑‍🏫 Personal coach</span><span>⌚ Watch sync</span></div></div>
+      <div class="lg-top"><div class="logo"><i>${window.FITME_LOGO}</i>FitMe</div><span class="lg-pill"><b></b>AI + real experts</span></div>
+      <div class="lg-head"><span class="lg-eyebrow">AI COACH · DIETITIAN · FITNESS DOCTOR</span>
+        <h1>Your fitness team.<br><em>In one app.</em></h1>
+        <p>AI builds your gym, yoga, boxing and diet plan. Book a 1:1 consultation with a personal coach, dietitian or fitness doctor to help you reach your goals.</p>
+        <div class="lg-team">
+          <div class="lg-x" style="--c:#d4ff3a"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9v6M18 9v6M3 11v2M21 11v2M6 12h12"/></svg></span><b>Personal coach</b><small>Training plan</small></div>
+          <div class="lg-x" style="--c:#ff8a1f"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-4-2-7-6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4-3 8-7 10zM12 8c0-2 1-4 3-5"/></svg></span><b>Dietitian</b><small>Meal plan</small></div>
+          <div class="lg-x" style="--c:#5ac8fa"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v4a3 3 0 0 0 6 0V3M12 10v4a4 4 0 0 0 8 0v-2M20 10a2 2 0 1 0 0 .01"/></svg></span><b>Fitness doctor</b><small>Health check</small></div>
+        </div>
+        <div class="lg-feats"><span>🏋️ Gym</span><span>🧘 Yoga</span><span>🥊 Boxing</span><span>🥗 Diet</span><span>🤖 AI form check</span><span>⌚ Watch sync</span></div></div>
       <div class="lg-card">
         <form id="lgA"><label class="lg-l" for="lgN">${quick ? 'Enter your mobile number to get started' : 'Log in with your mobile number'}</label>
           <div class="lg-phone"><select id="lgC" aria-label="Country code">${CCS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select><input id="lgN" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="50 123 4567" required></div>
