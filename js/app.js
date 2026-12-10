@@ -629,7 +629,7 @@ function vToday() {
     ${fl.length ? `<div class="card warn"><h3>${esc(fl[0][0])}</h3><p class="small">${esc(fl[0][1])}</p>${fl.length > 1 ? `<p class="small"><a href="#me" style="color:inherit">See ${fl.length - 1} more health note${fl.length > 2 ? 's' : ''}</a></p>` : ''}</div>` : ''}
     <div class="sectionh"><h3>Explore</h3><button data-gotrain="classes">See all</button></div>
     <div class="tiles">
-      <button class="hero sm" style="${bgph('tLive', 500)};text-align:left;color:#fff" data-tab="live"><span class="top2"><span class="glass">● Live</span></span><h3>Train live with a coach</h3><span class="small muted">Classes and 1:1 video</span></button>
+      <button class="hero sm" style="${bgph('tLive', 500)};background-position:62% 40%;text-align:left;color:#fff" data-tab="live"><span class="top2"><span class="glass">● Live</span></span><h3>Train live with a coach</h3><span class="small muted">Classes and 1:1 video</span></button>
       <button class="hero sm" style="${bgph('aiform', 500)};background-position:center 30%;text-align:left;color:#fff" data-tab="form"><span class="top2"><span class="glass">AI</span></span><h3>AI form check</h3><span class="small muted">Rep count and posture tips</span></button>
       <button class="hero sm" style="${bgph('yoga2', 500)};text-align:left;color:#fff" data-gotrain="yoga"><h3>Yoga and breathing</h3><span class="small muted">${D.flows.length} guided flows</span></button>
       <button class="hero sm" style="${bgph('tWalk', 500)};text-align:left;color:#fff" data-tab="walk"><span class="top2"><span class="glass">GPS</span></span><h3>Track a walk</h3><span class="small muted">Km, speed, steps, calories</span></button>
