@@ -1079,7 +1079,7 @@ after.train = () => {
 };
 function showEx(id) {
   const e = exById(id), ov = document.createElement('div'); ov.className = 'ov';
-  ov.innerHTML = `<div class="in2 stack"><div class="row between"><h2>${esc(e.n)}</h2><button class="btn ghost sm" data-x>Close</button></div>
+  ov.innerHTML = `<div class="in2 stack"><div class="ovbar"><button class="backbtn" data-x aria-label="Back">${icon('M15 5l-7 7 7 7')}<span>Back</span></button><h2>${esc(e.n)}</h2></div>
     <div class="stage" style="color:var(--limeInk)">${fig(figKey(e.id, e.p), 'fig')}</div>
     <div class="row"><span class="tag">${esc(e.m)}</span><span class="tag">${LEVELS[e.lvl].n}</span><span class="tag">${[...e.eq].map(c => ({ g: 'Gym', d: 'Dumbbells', b: 'Bodyweight' })[c]).join(' · ')}</span></div>
     <div class="card"><h3>How to do it</h3><ol class="steps">${e.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>
