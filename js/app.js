@@ -86,10 +86,10 @@ function waLink(kind = 'coach') {
     : `Hi FitMe coach! I'm ${who} and I'd like to book a personal coaching appointment before I start.${goal}` + (p.lvl && LEVELS[p.lvl] ? ` Level: ${LEVELS[p.lvl].n}.` : '');
   return `https://wa.me/${WA_COACH}?text=${encodeURIComponent(msg)}`;
 }
-const expertBtn = k => { const e = EXPERTS[k]; return `<a class="xrow" href="${waLink(k)}" target="_blank" rel="noopener"><span class="xic" style="background:${e.c}22;color:${e.c}">${icon(e.ic)}</span><span class="grow"><b>${e.n}</b>${e.free ? ' <span class="tag" style="background:#25d366;color:#04210f">FREE</span>' : ''}<br><span class="small muted">${e.d}</span></span><span class="xgo">${WA_ICON}</span></a>`; };
+const expertBtn = k => { const e = EXPERTS[k]; return `<a class="xrow" data-wa="${k}" href="${waLink(k)}" target="_blank" rel="noopener"><span class="xic" style="background:${e.c}22;color:${e.c}">${icon(e.ic)}</span><span class="grow"><b>${e.n}</b>${e.free ? ' <span class="tag" style="background:#25d366;color:#04210f">FREE</span>' : ''}<br><span class="small muted">${e.d}</span></span><span class="xgo">${WA_ICON}</span></a>`; };
 const expertsCard = (title, sub, keys = ['coach', 'diet', 'doc']) => `<div class="card stack experts"><div><h3>${title || 'Talk to an expert'}</h3><p class="small muted">${sub || 'Book a consultation on WhatsApp. Your details are filled in for you.'}</p></div><div class="xlist">${keys.map(expertBtn).join('')}</div></div>`;
 const WA_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>';
-const waCard = (sub) => `<div class="card wa stack"><div class="row" style="flex-wrap:nowrap;gap:12px"><span class="wa-ic">${WA_ICON}</span><div class="grow"><h3>1:1 with a personal coach</h3><p class="small muted">${sub || 'Before you start, talk to a real coach about your goals, injuries and plan. Book on WhatsApp in one tap.'}</p></div></div><a class="btn block wa-btn" href="${waLink()}" target="_blank" rel="noopener">${WA_ICON} Book appointment on WhatsApp</a></div>`;
+const waCard = (sub) => `<div class="card wa stack"><div class="row" style="flex-wrap:nowrap;gap:12px"><span class="wa-ic">${WA_ICON}</span><div class="grow"><h3>1:1 with a personal coach</h3><p class="small muted">${sub || 'Before you start, talk to a real coach about your goals, injuries and plan. Book on WhatsApp in one tap.'}</p></div></div><a class="btn block wa-btn" data-wa="coach" href="${waLink()}" target="_blank" rel="noopener">${WA_ICON} Book appointment on WhatsApp</a></div>`;
 
 /* ---------- stick figures ---------- */
 const P = {
@@ -493,7 +493,7 @@ function renderOnboard() {
     <label class="f">Favourite cuisines</label>${chips('cuisine', Object.entries(CUIS), true)}`;
   if (s === 8) {
     const p = normalise(ob), mt = metrics(p), fl = flags(p, mt), wk = buildPlan(p);
-    body = `<h1>${esc(p.name || 'Your')} plan is ready</h1><div style="margin-top:14px">${waCard('Before your first workout, book a call with a personal coach to check your plan and technique.')}</div>
+    body = `<h1>${p.name ? esc(p.name.split(' ')[0]) + ', your' : 'Your'} plan is ready</h1><div style="margin-top:14px">${notifCard()}</div><div style="margin-top:12px">${S.waBooked?.coach ? '' : waCard('Before your first workout, book a call with a personal coach to check your plan and technique.')}</div>
       <div class="grid g2" style="margin-top:16px"><div class="card">${bmiDial(mt.bmi)}<p class="small muted" style="text-align:center">Healthy range for your height: ${mt.healthyLo} to ${mt.healthyHi} kg</p></div>
       <div class="card lime"><div class="muted small">Daily calories</div><div class="big num">${mt.kcal}</div><p class="small">Protein ${mt.protein} g · Carbs ${mt.carbs} g · Fat ${mt.fat} g<br>Water ${mt.water} L · Maintenance ${mt.tdee} kcal</p>${mt.weeks ? `<p class="small"><b>About ${mt.weeks} weeks</b> to reach ${p.target} kg at a safe pace.</p>` : ''}</div></div>
       ${mt.notes.map(n => `<div class="card warn" style="margin-top:12px"><p>${esc(n)}</p></div>`).join('')}
@@ -545,7 +545,9 @@ function bindOnboard() {
   }));
   $('#obBack')?.addEventListener('click', () => { readBody(); obStep--; render(); scrollTo(0, 0); });
   $('#obCancel')?.addEventListener('click', () => { ob = null; go('me'); });
+  $('#obNotif')?.addEventListener('click', async () => { await askNotif(); render(); });
   $('#obNext').addEventListener('click', () => {
+    if (obStep === 8 && notifState() === 'default') askNotif();
     readBody();
     const err = obValid(); if (err) { $('#obErr').textContent = err; return; }
     if (obStep < 8) { obStep++; render(); scrollTo(0, 0); return; }
@@ -555,6 +557,27 @@ function bindOnboard() {
     if (first || !S.logs.weights.length || S.logs.weights[S.logs.weights.length - 1].kg !== p.wkg) S.logs.weights.push({ d: dkey(), kg: p.wkg });
     save(); ob = null; go('today'); toast(first ? 'Welcome to FitMe!' : 'Plan updated');
   });
+}
+
+/* remember WhatsApp bookings so the coach card stops showing once a message is sent */
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('a[data-wa]'); if (!a) return;
+  S.waBooked = { ...(S.waBooked || {}), [a.dataset.wa]: Date.now() }; save();
+  setTimeout(() => { if (!ob && (location.hash.slice(1) || 'today') === 'today') render(); }, 800);
+});
+/* notifications: asked during registration */
+const notifState = () => !('Notification' in window) ? 'unsupported' : Notification.permission;
+async function askNotif() {
+  if (notifState() !== 'default') return notifState();
+  try { const r = await Notification.requestPermission(); if (r === 'granted') { S.waterRem && (S.waterRem.on = true); try { new Notification('FitMe reminders are on 🎉', { body: 'We’ll nudge you for water, workouts and bedtime.', icon: 'apple-touch-icon.png' }); } catch (e) {} } return r; } catch (e) { return 'denied'; }
+}
+function notifCard() {
+  const st = notifState(), ios = /iphone|ipad/i.test(navigator.userAgent), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const body = st === 'granted' ? '<p class="small" style="color:var(--lime)"><b>✓ Notifications are on.</b> You’ll get water, workout and bedtime reminders.</p>'
+    : st === 'denied' ? '<p class="small muted">Notifications are blocked. You can turn them on later in your phone’s settings for this app.</p>'
+    : st === 'unsupported' ? `<p class="small muted">${ios && !standalone ? 'On iPhone, first add FitMe to your Home Screen (Share, then Add to Home Screen) and open it from there. Then you can allow notifications.' : 'This browser can’t show notifications. FitMe will still remind you while it’s open.'}</p>`
+    : '<button class="btn block" id="obNotif">🔔 Allow notifications</button><p class="small muted" style="margin-top:6px">Reminders to drink water, train and go to bed on time. You can change them any time.</p>';
+  return `<div class="card stack notifcard"><div class="row" style="gap:12px;flex-wrap:nowrap"><span class="bellic">🔔</span><div><h3>Stay on track with reminders</h3><p class="small muted">Allow notifications so your coach can remind you.</p></div></div>${body}</div>`;
 }
 
 /* ---------- Today ---------- */
@@ -589,7 +612,7 @@ function vToday() {
       <div class="meta">${d.kind !== 'rest' ? `<span>⏱ ${dayMinutes(d)} min</span>${d.items ? `<span>${d.items.length} exercise${d.items.length > 1 ? "s" : ""}</span>` : ''}<span>${esc(LEVELS[p.lvl].n)}</span>` : '<span>Walk · stretch · sleep</span>'}</div>
       ${d.kind === 'rest' ? `<button class="play" data-flow="${d.flowSug}">Bedtime yoga ${PLAYI}</button>` : `<button class="play" id="startToday">Start workout ${PLAYI}</button>`}
     </div>
-    ${S.logs.workouts.length < 3 ? waCard() : ''}
+    ${S.logs.workouts.length < 3 && !S.waBooked?.coach ? waCard() : ''}
     ${readyCard(rd, true)}
     ${sleepMini()}
     <div class="card"><div class="row between"><h3>Today’s activity</h3><span class="tag num" style="background:var(--lime);color:var(--onLime)">🔥 ${streak()} day streak</span></div>

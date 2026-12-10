@@ -430,3 +430,7 @@ h3{font-weight:700;letter-spacing:-.01em}
 .lg-feats span{flex:none;white-space:nowrap}
 .lg-card{padding:18px}
 .lg-go{margin-top:12px}
+
+.notifcard{border-color:#d4ff3a44;background:radial-gradient(120% 90% at 0 0,#d4ff3a14,transparent 60%),var(--card)}
+.bellic{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;background:#d4ff3a22;font-size:22px;animation:bell 2.4s ease-in-out infinite;transform-origin:50% 10%}
+@keyframes bell{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(14deg)}80%{transform:rotate(-12deg)}85%{transform:rotate(8deg)}90%{transform:rotate(-4deg)}}
