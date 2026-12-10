@@ -978,6 +978,7 @@ function onPose(st) {
 }
 
 /* ---------- Food ---------- */
+const WP = {}; const wPrev = (k, cur) => WP[k] ?? cur;
 function vFood() {
   const p = S.profile, mt0 = metrics(p), rd = foodOff === 0 ? readiness() : null, mt = { ...mt0, kcal: kcalTarget(mt0, rd) }, date = addDays(new Date(), foodOff), k = dkey(date), ms = dayMeals(date), log = S.logs.food[k] || { eaten: [], water: 0 };
   const eaten = ms.filter(x => log.eaten.includes(x.i)), sum = f => eaten.reduce((a, x) => a + x[f], 0), plan = f => ms.reduce((a, x) => a + x[f], 0);
@@ -989,7 +990,14 @@ function vFood() {
   return `<section class="stack"><div class="row between"><h1>Food</h1><div class="row"><button class="btn ghost sm" data-fo="-1" aria-label="Previous day">‹</button><b>${label}</b><button class="btn ghost sm" data-fo="1" aria-label="Next day">›</button></div></div>
     <div class="grid wide2"><div class="card row" style="flex-wrap:nowrap;gap:18px"><div class="ring" style="width:150px;flex:none"><svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${R}" stroke="#ff8a1f2e" stroke-width="14" fill="none"/><circle cx="75" cy="75" r="${R}" stroke="var(--orange)" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.min(1, kc / mt.kcal))}" style="filter:drop-shadow(0 0 6px var(--orange))"/></svg><div class="c"><div class="num" style="font-size:30px;font-weight:900">${kc}</div><div class="small muted">of ${mt.kcal} kcal</div></div></div>
       <div class="grow stack">${[['Protein', 'p', mt.protein, 'var(--lime)'], ['Carbs', 'c', mt.carbs, 'var(--sky)'], ['Fat', 'fat', mt.fat, 'var(--violet)']].map(([n, f, t, c]) => `<div><div class="row between small"><b>${n}</b><span class="num muted">${sum(f)} / ${t} g</span></div><div class="bar"><i style="width:${Math.min(100, sum(f) / t * 100)}%;background:${c}"></i></div></div>`).join('')}</div></div>
-      <div class="card stack"><div class="row between"><h3>Water</h3><span class="num muted small">${r1(log.water * .25)} / ${mt.water} L</span></div><div class="water">${Array.from({ length: glasses }, (_, i) => `<button class="${i < log.water ? 'on' : ''}" data-w="${i + 1}" aria-label="${i + 1} glasses"></button>`).join('')}</div><p class="small muted">Each glass is 250 ml.</p></div></div>
+      <div class="card stack watercard"><div class="row between"><h3>Water</h3><span class="num muted small">Goal ${mt.water} L</span></div>
+        <div class="row" style="flex-wrap:nowrap;gap:18px;align-items:center">
+          <div class="jar" aria-label="${r1(log.water * .25)} of ${mt.water} litres"><div class="jar-lid"></div><div class="jar-body"><div class="jar-water" id="wLevel" style="height:${Math.min(100, wPrev(k, log.water) * .25 / mt.water * 100)}%" data-to="${Math.min(100, log.water * .25 / mt.water * 100)}%"><i class="wave w1"></i><i class="wave w2"></i><span class="bub b1"></span><span class="bub b2"></span><span class="bub b3"></span></div><div class="jar-shine"></div><div class="jar-marks"><span></span><span></span><span></span></div></div></div>
+          <div class="grow stack" style="gap:8px"><div><div class="big num" style="font-size:40px">${r1(log.water * .25)}<small style="font-size:18px;color:var(--mute)"> L</small></div><div class="small muted">${log.water} of ${glasses} glasses · ${Math.max(0, r1(mt.water - log.water * .25))} L to go</div></div>
+            <button class="btn block drink" data-wadd="1">${icon('M7 3h10l-1.5 18h-7zM7.4 8h9.2')} Drink a glass</button>
+            <div class="row" style="gap:8px"><button class="btn ghost sm" data-wadd="-1" ${log.water ? '' : 'disabled'} aria-label="Remove a glass">− Undo</button><button class="btn ghost sm" data-wadd="2">+ Bottle 500 ml</button></div></div></div>
+        <div class="glasses">${Array.from({ length: glasses }, (_, i) => `<button class="gl ${i < log.water ? 'on' : ''}" data-w="${i + 1}" aria-label="${i + 1} glasses"><svg viewBox="0 0 24 30"><path class="gw" d="M5.3 ${30 - 2 - 24 * (i < log.water ? 0.8 : 0)}H18.7L17 28H7z"/><path d="M3 2h18l-2.3 26H5.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>`).join('')}</div>
+        <p class="small muted">Each glass is 250 ml. ${log.water >= glasses ? '🎉 Goal reached, great job!' : 'Tap a glass to set the count.'}</p></div>
     ${rd?.kcalAdj ? `<div class="card"><p class="small"><b>${rd.kcalAdj > 0 ? '+' : ''}${rd.kcalAdj} kcal</b> added to today’s target from your watch’s activity data.</p></div>` : ''}
     ${proteinGap > 15 ? `<div class="card warn"><p class="small">This day’s menu is about ${proteinGap} g short of your protein goal. Add a ${p.diet === 'vegan' ? 'soy protein smoothie or extra tofu' : p.allergies.includes('dairy') ? 'portion of eggs, tofu or lean meat' : 'whey shake, Greek yogurt or extra eggs'} to close the gap.</p></div>` : ''}
     <div class="grid meals">${ms.map(x => { const on = log.eaten.includes(x.i); return `<div class="card stack"><div class="row between"><span class="tag">${x.slot[0].toUpperCase() + x.slot.slice(1)}</span><span class="num small muted">${x.kcal} kcal</span></div>
@@ -1003,7 +1011,9 @@ after.food = () => {
   const k = dkey(addDays(new Date(), foodOff)), L = () => (S.logs.food[k] ||= { eaten: [], water: 0 });
   document.querySelectorAll('[data-fo]').forEach(b => b.addEventListener('click', () => { foodOff = Math.max(-7, Math.min(7, foodOff + +b.dataset.fo)); render(); }));
   document.querySelectorAll('[data-eat]').forEach(b => b.addEventListener('click', () => { const l = L(), i = +b.dataset.eat, j = l.eaten.indexOf(i); j < 0 ? l.eaten.push(i) : l.eaten.splice(j, 1); save(); render(); }));
-  document.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => { const l = L(), n = +b.dataset.w; l.water = l.water === n ? n - 1 : n; save(); render(); }));
+  document.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => { const l = L(), n = +b.dataset.w; WP[k] = l.water; l.water = l.water === n ? n - 1 : n; save(); render(); }));
+  document.querySelectorAll('[data-wadd]').forEach(b => b.addEventListener('click', () => { const l = L(); WP[k] = l.water; l.water = Math.max(0, (l.water || 0) + +b.dataset.wadd); save(); render(); if (+b.dataset.wadd > 0) { try { navigator.vibrate?.(30); } catch (e) {} } }));
+  const wl = $('#wLevel'); if (wl) requestAnimationFrame(() => requestAnimationFrame(() => { wl.style.height = wl.dataset.to; })); delete WP[k];
   document.querySelectorAll('[data-swap]').forEach(b => b.addEventListener('click', () => { const key = k + ':' + b.dataset.swap; S.swaps[key] = (S.swaps[key] || 0) + 1; const l = L(), j = l.eaten.indexOf(+b.dataset.swap); if (j >= 0) l.eaten.splice(j, 1); save(); render(); }));
 };
 

@@ -277,3 +277,24 @@ h3{font-weight:700;letter-spacing:-.01em}
 .btn svg{width:20px;height:20px;flex:none}
 #slRem,#slWe{flex:none;margin-top:2px}
 .tbox input::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.55;margin-left:0;padding:0}
+/* water jar */
+.watercard{background:linear-gradient(165deg,#0b1d2a,#111 65%);border-color:#173447}
+.jar{position:relative;width:118px;flex:none;padding-top:14px}
+.jar-lid{position:absolute;top:0;left:50%;transform:translateX(-50%);width:70%;height:16px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#3a4a55,#1d272e);box-shadow:inset 0 2px 0 #ffffff22}
+.jar-body{position:relative;height:170px;border-radius:22px 22px 30px 30px;border:3px solid #9fd8ff55;background:linear-gradient(90deg,#ffffff0a,#ffffff03 40%,#ffffff0d);overflow:hidden;box-shadow:inset 0 0 18px #5ac8fa22,0 0 30px #5ac8fa1a}
+.jar-water{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#5ac8fa,#1e7fd6);transition:height 1s cubic-bezier(.3,1.3,.5,1);box-shadow:0 0 20px #5ac8fa66}
+.jar-water .wave{position:absolute;left:-50%;width:200%;height:16px;top:-9px;background:radial-gradient(14px 9px at 14px 9px,#5ac8fa 98%,#0000) 0 0/28px 16px repeat-x;animation:wave 2.6s linear infinite}
+.jar-water .wave.w2{top:-6px;opacity:.5;animation-duration:3.8s;animation-direction:reverse;filter:brightness(1.25)}
+@keyframes wave{to{transform:translateX(28px)}}
+.bub{position:absolute;bottom:6px;width:7px;height:7px;border-radius:50%;border:1.5px solid #ffffffaa;animation:bub 3s ease-in infinite;opacity:0}
+.bub.b1{left:22%}.bub.b2{left:55%;animation-delay:1s;width:5px;height:5px}.bub.b3{left:75%;animation-delay:2s}
+@keyframes bub{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-120px);opacity:0}}
+.jar-shine{position:absolute;top:10px;left:12px;width:12px;height:70%;border-radius:10px;background:linear-gradient(180deg,#ffffff40,#ffffff00)}
+.jar-marks{position:absolute;right:8px;top:18%;bottom:18%;display:flex;flex-direction:column;justify-content:space-between}
+.jar-marks span{width:14px;height:2px;background:#ffffff40;border-radius:2px}
+.btn.drink{background:linear-gradient(135deg,#5ac8fa,#2a8de0);color:#04141f;box-shadow:0 0 22px #5ac8fa55}
+.glasses{display:flex;flex-wrap:wrap;gap:6px}
+.gl{width:34px;height:42px;border:0;background:none;padding:0;color:#5ac8fa88}
+.gl svg{width:100%;height:100%}
+.gl .gw{fill:transparent;transition:fill .3s}
+.gl.on{color:#5ac8fa}.gl.on .gw{fill:#5ac8fa}
