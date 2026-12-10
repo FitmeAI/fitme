@@ -226,7 +226,7 @@ nav.tabs button.on svg{background:var(--lime);color:var(--onLime);border-radius:
 @keyframes pop{0%{transform:scale(.7);opacity:.3}100%{transform:scale(1);opacity:1}}
 /* login */
 .ov.login{padding:0;background:#000;overflow:auto}
-.lg-bg{position:fixed;inset:0;background:url('https://images.unsplash.com/photo-1574680376345-b2995af0324f?w=1200&q=70&auto=format&fit=crop') center 20%/cover no-repeat}
+.lg-bg{position:fixed;inset:0;background:url('../img/strength.jpg') center 20%/cover no-repeat}
 .lg-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#000a 0%,#0004 25%,#000c 55%,#000 78%),radial-gradient(80% 50% at 50% 100%,#d4ff3a22,#0000)}
 .lg-wrap{position:relative;min-height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:max(20px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}
 .lg-top{display:flex;justify-content:space-between;align-items:center}
@@ -307,3 +307,6 @@ h3{font-weight:700;letter-spacing:-.01em}
 .wtile{background:#0d0d0d;border:1px solid #232323;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column}
 .wtile b{font:800 30px/1.05 "Outfit",sans-serif}
 .live-dot{background:#16300a;color:var(--lime)}
+
+.empty.formhero{background:#000 center 30%/cover no-repeat;display:flex;align-items:flex-end;justify-content:flex-start;padding:0}
+.fh-txt{width:100%;padding:60px 16px 14px;text-align:left;background:linear-gradient(transparent,#000d);color:#fff}

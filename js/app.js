@@ -396,12 +396,12 @@ let selMus = 'chest';
 let tab = location.hash.slice(1) || 'today', trainSeg = 'plan', selDay = new Date().getDay(), foodOff = 0, libQ = '', libP = 'all', obStep = 0, ob = null;
 const TABS = [['today','Today','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],['train','Train','M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12'],['form','AI form','M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M12 8v8M9 11h6'],['food','Food','M7 3v8a3 3 0 0 0 6 0V3M10 3v18M17 3c-2 2-2 7 0 9v9'],['live','Live','M15 10l5-3v10l-5-3zM3 7h12v10H3z'],['coach','Coach','M4 5h16v11H9l-5 4z']];
 const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-/* photos: free Unsplash images, loaded from images.unsplash.com */
+/* photos: free Unsplash images, self-hosted in img/ (see assets_list.txt) */
 const PH = { strength:'1574680376345-b2995af0324f', legs:'1722925541142-5db2668ca492', arms:'1574680088814-c9e8a10d8a4d', muscle:'1554344728-77cf90d9ed26', back:'1641337221253-fdc7237f6b61', cardio:'1581889470536-467bdbe30cd0', yoga:'1544367567-0f2fcb009e0b', yoga2:'1599901860904-17e6ed7083a0', calm:'1506126613408-eca07ce68773', home:'1571019613454-1cb2f99b2d8b', push:'1714646442330-9068099f5521', box:'1591504771094-a1ca4de142d7', stretch:'1552196527-bffef41ef674', food1:'1546069901-ba9599a7e63c', food2:'1512621776951-a57141f2eefd', food3:'1490645935967-10de6ba17061', ySun:'1606663368493-131f4f97c095', yTwist:'1767611129027-c8c9e40c02e3', yChild:'1767611102585-baf80e9be291', yPigeon:'1791371783222-f6e4ef6983db', yWarrior:'1767611131739-a009e323f62f', yRest:'1767611104976-86ce57776dc3' };
 Object.assign(PH, { cBoxFund: '1606335543042-57c525922933', cBoxBag: '1762744828343-42b6d865dd8e', cBoxHiit: '1622599504752-14e0a7eba919', cBoxFight: '1506799699865-4c8d6491b32b', boxHero: '1716307046875-4c4ba2f43cab', cHiit: '1536922246289-88c42f957773', cLow: '1606903037631-f09fd0bd74b4', cCore: '1767611097425-87ceea79a3f0', cMob: '1593431763017-c689a61b729a', cLegs: '1649887974297-4be052375a67', tLive: '1758875569399-99a7d80ace43', tForm: '1764426445448-95103b0024a6', tMuscle: '1704223523169-52feeed90365', tWalk: '1480179087180-d9f0ec044897', onboard: '1517838277536-f5f99be501cd' });
 const CLSPH = { box_fund: 'cBoxFund', box_bag: 'cBoxBag', box_hiit: 'cBoxHiit', box_fight: 'cBoxFight', box: 'box', hiit20: 'cHiit', lowimpact: 'cLow', core15: 'cCore', mobility: 'cMob', legs: 'cLegs' };
 const FLOWPH = { morning: 'ySun', desk: 'yTwist', lowback: 'yChild', hips: 'yPigeon', power: 'yWarrior', bedtime: 'yRest' };
-const ph = (k, w = 800) => `https://images.unsplash.com/photo-${PH[k] || PH.strength}?w=${w}&q=70&auto=format&fit=crop`;
+const ph = (k, w = 800) => `img/${PH[k] || k === 'aiform' ? k : 'strength'}${w <= 500 ? '-sm' : ''}.jpg`;
 const bgph = (k, w) => `background-image:url('${ph(k, w)}')`;
 function photoFor(d) {
   if (!d) return 'strength';
@@ -595,7 +595,7 @@ function vToday() {
     <div class="sectionh"><h3>Explore</h3><button data-gotrain="classes">See all</button></div>
     <div class="tiles">
       <button class="hero sm" style="${bgph('tLive', 500)};text-align:left;color:#fff" data-tab="live"><span class="top2"><span class="glass">● Live</span></span><h3>Train live with a coach</h3><span class="small muted">Classes and 1:1 video</span></button>
-      <button class="hero sm" style="${bgph('tForm', 500)};text-align:left;color:#fff" data-tab="form"><span class="top2"><span class="glass">AI</span></span><h3>AI form check</h3><span class="small muted">Rep count and posture tips</span></button>
+      <button class="hero sm" style="${bgph('aiform', 500)};background-position:center 30%;text-align:left;color:#fff" data-tab="form"><span class="top2"><span class="glass">AI</span></span><h3>AI form check</h3><span class="small muted">Rep count and posture tips</span></button>
       <button class="hero sm" style="${bgph('yoga2', 500)};text-align:left;color:#fff" data-gotrain="yoga"><h3>Yoga and breathing</h3><span class="small muted">${D.flows.length} guided flows</span></button>
       <button class="hero sm" style="${bgph('tWalk', 500)};text-align:left;color:#fff" data-tab="walk"><span class="top2"><span class="glass">GPS</span></span><h3>Track a walk</h3><span class="small muted">Km, speed, steps, calories</span></button>
       <button class="hero sm" style="${bgph('tMuscle', 500)};text-align:left;color:#fff" data-gotrain="muscles"><h3>Train by muscle</h3><span class="small muted">Advanced programs</span></button>
@@ -1045,7 +1045,7 @@ function vForm() {
     <div class="seg">${Object.entries(FORMS).map(([k, n]) => `<button class="${formEx === k ? 'on' : ''}" data-fx="${k}">${n}</button>`).join('')}</div>
     <div class="grid wide2"><div class="cam" id="cam"><video id="vid" playsinline muted></video><canvas id="cv"></canvas>
       <div class="hud"><div class="reps"><span id="repN">0</span><small id="repL">${formEx === 'plank' ? 'SECONDS' : 'REPS'}</small></div><div class="fb" id="fb"></div></div>
-      <div class="empty" id="camEmpty"><div><div style="width:120px;margin:0 auto;color:var(--lime)">${fig(formEx === 'pushup' || formEx === 'plank' ? 'push' : formEx === 'curl' ? 'curl' : formEx === 'press' ? 'press' : formEx === 'jack' ? 'star' : formEx === 'lunge' ? 'lunge' : 'squat')}</div><p><b>${FORMS[formEx]}</b><br><span class="small">${SETUP[formEx]}</span></p></div></div></div>
+      <div class="empty formhero" id="camEmpty" style="background-image:url('img/aiform.jpg')"><div class="fh-txt"><b>${FORMS[formEx]}</b><br><span class="small">${SETUP[formEx]}</span></div></div></div>
       <div class="stack"><div class="card stack"><h3>Start</h3>
         <button class="btn block" id="camBtn">Use live camera</button>
         <label class="btn ghost block" for="vidFile" style="cursor:pointer">Upload a video of your set</label><input type="file" id="vidFile" accept="video/*" class="hide">
