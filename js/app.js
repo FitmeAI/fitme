@@ -462,11 +462,11 @@ function render() {
 document.addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (t) go(t.dataset.tab); });
 
 /* ---------- onboarding ---------- */
-const OB = ['You','Body','Goal','Level','Where','Schedule','Health','Food','Plan'];
 function obInit() {
   let lp = {}; try { lp = JSON.parse(localStorage.getItem('fitme.phone') || '{}') || {}; } catch (e) {}
   ob = S.profile ? JSON.parse(JSON.stringify(S.profile)) : { cc: lp.cc || '+971', phone: lp.d || '', name: '', age: '', sex: '', hcm: '', wkg: '', target: '', units: 'metric', goal: '', lvl: 0, where: '', styles: [], days: 3, mins: 45, cond: [], parq: '', act: 1, sleep: 7, diet: 'any', allergies: [], meals: 4, cuisine: ['in'] };
-  obStep = 0;
+  ob.zones = ob.zones || []; ob.wtime = ob.wtime || ''; ob.styles = ob.styles || []; ob.cond = ob.cond || [];
+  obStep = S.profile ? 1 : 0;
 }
 const opt = (key, val, n, d, multi) => { const on = multi ? ob[key].includes(val) : ob[key] === val; return `<button class="opt ${on ? 'on' : ''}" data-k="${key}" data-v="${val}" data-m="${multi ? 1 : 0}" aria-pressed="${on}"><b>${n}</b>${d ? `<span>${d}</span>` : ''}</button>`; };
 const chips = (key, list, multi) => `<div class="row">${list.map(([v, n]) => { const on = multi ? ob[key].includes(v) : String(ob[key]) === String(v); return `<button class="chip ${on ? 'on' : ''}" data-k="${key}" data-v="${v}" data-m="${multi ? 1 : 0}" aria-pressed="${on}">${n}</button>`; }).join('')}</div>`;
@@ -479,97 +479,199 @@ function bmiDial(b) {
 }
 function obBMI() { const h = +ob.hcm, w = +ob.wkg; return h > 90 && w > 25 ? w / (h / 100) ** 2 : 0; }
 const loginPhone = () => { try { return !!localStorage.getItem('fitme.phone'); } catch (e) { return false; } };
+function normalise(o) {
+  return { ...o, age: +o.age, hcm: +o.hcm, wkg: +o.wkg, target: o.target ? +o.target : 0, lvl: +o.lvl, days: +o.days, mins: +o.mins, act: +o.act, meals: +o.meals, sleep: +o.sleep, cond: o.cond.filter(c => c !== 'none'), cuisine: o.cuisine.length ? o.cuisine : ['in'] };
+}
+/* ---- onboarding quiz: one question per screen ---- */
+const QI = { fat: '🔥', muscle: '💪', strength: '🏋️', fit: '⚡', flex: '🧘', endure: '🏃' };
+const ZONES = [['arms', 'Arms'], ['chest', 'Chest'], ['back', 'Back'], ['abs', 'Abs'], ['butt', 'Butt'], ['legs', 'Legs']];
+const SLEEPS = [[4.5, 'Less than 5 hours', '😵'], [5.5, '5 to 6 hours', '🥱'], [7.5, '7 to 8 hours', '😴'], [9, 'More than 8 hours', '🛌']];
+const WTIME = [['am', 'Morning', 'Before work, 5 to 9 AM', '🌅'], ['mid', 'Midday', 'Lunch break, 11 AM to 2 PM', '☀️'], ['pm', 'Evening', 'After work, 5 to 9 PM', '🌆'], ['any', 'It varies', 'Different times each day', '🔄']];
+const STYLEI = { weights: ['Strength workout', '🏋️'], yoga: ['Yoga', '🧘'], hiit: ['HIIT', '⚡'], cardio: ['Cardio and running', '🏃'], boxing: ['Boxing', '🥊'], classes: ['Follow-along classes', '📺'] };
+const PICKS = [['weights', 'Strength', 'strength'], ['yoga', 'Yoga', 'yoga2'], ['hiit', 'HIIT', 'cHiit'], ['cardio', 'Cardio', 'cardio'], ['boxing', 'Boxing', 'boxHero'], ['classes', 'Follow-along', 'home']];
+const WHEREI = { g: '🏢', d: '🏠', b: '🤸' }, ACTI = ['💺', '🚶', '🧍', '🏗️'], DIETI = { any: '🍽️', halal: '☪️', pesc: '🐟', egg: '🥚', veg: '🥦', vegan: '🌱' };
+const OB = [['', 'hi'], ['Goal', 'goal'], ['Goal', 'sex'], ['Goal', 'zones'], ['Goal', 'lvl'],
+  ['Lifestyle', 'styles'], ['Lifestyle', 'where'], ['Lifestyle', 'days'], ['Lifestyle', 'wtime'], ['Lifestyle', 'act'], ['Lifestyle', 'diet'], ['Lifestyle', 'sleep'],
+  ['About you', 'age'], ['About you', 'height'], ['About you', 'weight'], ['About you', 'target'],
+  ['Personal', 'health'], ['Personal', 'food'], ['Personal', 'name'], ['Personal', 'path'],
+  ['Your plan', 'picks'], ['', 'build'], ['Your plan', 'ready']];
+const OBSEC = ['Goal', 'Lifestyle', 'About you', 'Personal', 'Your plan'];
+const OB_AUTO = ['goal', 'sex', 'lvl', 'where', 'wtime', 'act', 'diet', 'sleep'];
+let obWheels = [], obBuildT = 0;
+const obId = () => OB[obStep][1];
+const qo = (key, val, n, d, ic, multi) => { const on = multi ? (ob[key] || []).includes(String(val)) : String(ob[key]) === String(val); return `<button class="qo ${on ? 'on' : ''}" data-k="${key}" data-v="${val}" data-m="${multi ? 1 : 0}" aria-pressed="${on}">${ic ? `<span class="qi">${ic}</span>` : ''}<span class="qt"><b>${n}</b>${d ? `<small>${d}</small>` : ''}</span><span class="qc">${on ? '✓' : ''}</span></button>`; };
+const qh = (t, sub) => `<h1 class="qh">${t}</h1>${sub ? `<p class="qsub">${sub}</p>` : ''}`;
+function wheel(id, vals, cur, fmt, set) {
+  let i = vals.findIndex(v => v == cur); if (i < 0) i = Math.floor(vals.length / 2);
+  obWheels.push({ id, vals, i, set });
+  return `<div class="qwheel" id="${id}"><div class="qwsel"></div><div class="qwl"><div></div><div></div>${vals.map((v, j) => `<div class="${j === i ? 'on' : ''}">${fmt ? fmt(v) : v}</div>`).join('')}<div></div><div></div></div></div>`;
+}
+function bodyFig() {
+  const z = ob.zones || [], on = k => z.includes(k) ? 'on' : '';
+  const fig = (back) => `<g class="bf-base"><circle cx="50" cy="22" r="13"/><rect x="44" y="33" width="12" height="9" rx="3"/></g>
+    <path class="bz ${on('arms')}" data-zone="arms" d="M24 46c-6 2-9 8-10 16l-5 44c-1 5 6 7 8 2l8-40 3-14zM76 46c6 2 9 8 10 16l5 44c1 5-6 7-8 2l-8-40-3-14z"/>
+    ${back ? `<path class="bz ${on('back')}" data-zone="back" d="M27 44c8-4 38-4 46 0 3 2 4 5 3 9l-4 38c-1 4-3 6-7 6H35c-4 0-6-2-7-6l-4-38c-1-4 0-7 3-9z"/>
+    <path class="bz ${on('butt')}" data-zone="butt" d="M30 99h40c3 0 5 3 4 7l-2 14c-1 4-4 6-8 6H36c-4 0-7-2-8-6l-2-14c-1-4 1-7 4-7z"/>`
+    : `<path class="bz ${on('chest')}" data-zone="chest" d="M27 44c8-4 38-4 46 0 3 2 4 5 3 9l-1 13c-1 4-4 6-8 6H33c-4 0-7-2-8-6l-1-13c-1-4 0-7 3-9z"/>
+    <path class="bz ${on('abs')}" data-zone="abs" d="M32 75h36c3 0 4 2 4 5l-2 22c0 4-3 7-7 7H37c-4 0-7-3-7-7l-2-22c0-3 1-5 4-5z"/>
+    <path class="bf-base" d="M30 111h40c3 0 4 3 3 6l-2 8H29l-2-8c-1-3 0-6 3-6z"/>`}
+    <path class="bz ${on('legs')}" data-zone="legs" d="M29 128h19l-2 82c0 5-3 7-6 7h-1c-3 0-6-2-6-7zM52 128h19l-4 82c0 5-3 7-6 7h-1c-3 0-6-2-6-7z"/>`;
+  return `<div class="bfig"><div><svg viewBox="0 0 100 222">${fig(0)}</svg><small>Front</small></div><div><svg viewBox="0 0 100 222">${fig(1)}</svg><small>Back</small></div></div>`;
+}
+function pathChart() {
+  const p = normalise({ ...ob, cond: ob.cond || [] }), mt = metrics(p), im = ob.units === 'imperial', u = v => im ? Math.round(v * 2.2046) + ' lb' : r1(v) + ' kg';
+  const hasT = p.target && Math.abs(p.target - p.wkg) >= 0.5;
+  const wks = hasT ? (mt.weeks || Math.ceil(Math.abs(p.target - p.wkg) / 0.5)) : 4;
+  const down = hasT && p.target < p.wkg, y0 = hasT ? (down ? 30 : 118) : 118, y1 = hasT ? (down ? 118 : 30) : 34;
+  const c = `M12 ${y0}C${90} ${y0 + (y1 - y0) * .08} ${140} ${y0 + (y1 - y0) * .55} ${190} ${y0 + (y1 - y0) * .82}S${250} ${y1} ${268} ${y1}`;
+  const head = hasT ? `<span>Weight</span><span class="lime">${down ? '−' : '+'}${u(Math.abs(p.target - p.wkg))} in about ${wks} weeks</span>` : `<span>Fitness and energy</span><span class="lime">Noticeably fitter in 4 weeks</span>`;
+  return `<div class="qchart"><div class="qch">${head}</div><svg viewBox="0 0 280 150"><defs><linearGradient id="qpa" x1="0" x2="1"><stop offset="0" stop-color="#ffb23e"/><stop offset=".5" stop-color="#d4ff3a"/><stop offset="1" stop-color="#2ee6a6"/></linearGradient><linearGradient id="qpf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4ff3a" stop-opacity=".22"/><stop offset="1" stop-color="#d4ff3a" stop-opacity="0"/></linearGradient></defs>
+    <path d="${c}V140H12Z" fill="url(#qpf)"/><path class="qline" d="${c}" fill="none" stroke="url(#qpa)" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="12" cy="${y0}" r="6" fill="#ffb23e"/><circle class="qend" cx="268" cy="${y1}" r="7" fill="#2ee6a6" stroke="#050505" stroke-width="3"/>
+    ${hasT ? `<text x="14" y="${y0 - 12}" fill="#bbb" font-size="11" font-weight="700">${u(p.wkg)}</text><text x="266" y="${y1 - 13}" fill="#fff" font-size="12" font-weight="800" text-anchor="end">${u(p.target)}</text>` : `<text x="14" y="${y0 - 12}" fill="#bbb" font-size="11" font-weight="700">Now</text><text x="266" y="${y1 - 13}" fill="#fff" font-size="12" font-weight="800" text-anchor="end">You, fitter</text>`}</svg>
+    <div class="qcx"><span>Today</span><span>Week ${Math.max(2, Math.round(wks / 2))}</span><span>Week ${wks}</span></div></div>`;
+}
+function bmiCard() {
+  const b = obBMI(); if (!b) return '';
+  const pos = Math.max(2, Math.min(98, (b - 15) / 25 * 100)), cat = bmiCat(b)[0], ok = b >= 18.5 && b < 25;
+  return `<div class="qbmi ${ok ? 'ok' : ''}"><b>${ok ? '✓ ' : ''}Your BMI is <em>${r1(b)}</em>, ${ok ? 'in the healthy range.' : cat.toLowerCase() + '.'}</b><span>${ok ? 'Great start. Your plan builds strength and keeps you here.' : 'Your plan is paced to move you towards the healthy range safely.'}</span><div class="qbar"><i style="left:${pos}%"></i></div><div class="qbl"><span>Under</span><span>Healthy</span><span>Over</span><span>High</span></div></div>`;
+}
 function renderOnboard() {
   if (!ob) obInit();
-  const s = obStep, im = ob.units === 'imperial';
-  const ft = ob.hcm ? Math.floor(ob.hcm / 30.48) : '', inch = ob.hcm ? Math.round((ob.hcm / 2.54) % 12) : '', lb = v => v ? Math.round(v * 2.2046) : '';
+  obWheels = [];
+  const s = obStep, id = obId(), im = ob.units === 'imperial', first = (ob.name || '').trim().split(' ')[0];
   let body = '';
-  if (s === 0) body = `<div class="hero" style="${bgph('onboard', 900)};min-height:260px;margin-bottom:18px"><span class="small" style="color:var(--lime);font-weight:800;letter-spacing:.08em">FITME AI COACH</span><h2>Train your body.<br>Elevate your spirit.</h2></div><h1>Hi! Let’s build your plan.</h1><p class="muted">A few questions so your coach can personalise training, yoga and meals. Takes about two minutes.</p>
-    <label class="f" for="nm">Your first name</label><input class="in" id="nm" data-f="name" value="${esc(ob.name)}" autocomplete="given-name">
-    ${loginPhone() ? '' : `<label class="f" for="ph">Mobile number</label><div class="unit"><select class="in" id="cc" data-f="cc" style="flex:0 0 110px">${[['+971','UAE +971'],['+91','India +91'],['+966','KSA +966'],['+974','Qatar +974'],['+968','Oman +968'],['+965','Kuwait +965'],['+973','Bahrain +973'],['+44','UK +44'],['+1','US/CA +1']].map(([v, n]) => `<option value="${v}" ${(ob.cc || '+971') === v ? 'selected' : ''}>${n}</option>`).join('')}</select><input class="in" id="ph" data-f="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="50 123 4567" value="${esc(ob.phone || '')}"></div>
-    `}<label class="f" for="ag">Age</label><input class="in" id="ag" data-f="age" type="number" inputmode="numeric" min="13" max="95" value="${esc(ob.age)}">
-    <label class="f">Sex (used for calorie maths)</label>${chips('sex', [['m','Male'],['f','Female']])}`;
-  if (s === 1) body = `<h1>Height and weight</h1><p class="muted">We use these for your BMI and daily calories.</p>
-    ${chips('units', [['metric','cm · kg'],['imperial','ft · lb']])}
-    <label class="f">Height</label>${im ? `<div class="unit"><input class="in" id="hft" type="number" inputmode="numeric" placeholder="ft" value="${ft}"><input class="in" id="hin" type="number" inputmode="numeric" placeholder="in" value="${inch}"></div>` : `<input class="in" id="hcm" type="number" inputmode="decimal" placeholder="cm" value="${esc(ob.hcm)}">`}
-    <label class="f">Current weight</label><input class="in" id="wt" type="number" inputmode="decimal" placeholder="${im ? 'lb' : 'kg'}" value="${im ? lb(ob.wkg) : esc(ob.wkg)}">
-    <label class="f">Goal weight (optional)</label><input class="in" id="tw" type="number" inputmode="decimal" placeholder="${im ? 'lb' : 'kg'}" value="${im ? lb(ob.target) : esc(ob.target)}">
-    <div class="card" style="margin-top:18px" id="bmiBox">${bmiDial(obBMI())}</div>`;
-  if (s === 2) body = `<h1>What’s your main goal?</h1><p class="muted">Pick the one that matters most right now.</p><div class="opts" style="margin-top:16px">${Object.entries(GOALS).map(([k, g]) => opt('goal', k, g.n, g.d)).join('')}</div>`;
-  if (s === 3) body = `<h1>Your training experience</h1><p class="muted">Be honest; we’ll progress you quickly if it’s too easy.</p><div class="opts" style="margin-top:16px">${[1,2,3].map(l => opt('lvl', l, LEVELS[l].n, LEVELS[l].d)).join('')}</div>`;
-  if (s === 4) body = `<h1>Where will you train?</h1><div class="opts" style="margin-top:16px">${Object.entries(WHERE).map(([k, w]) => opt('where', k, w.n, w.d)).join('')}</div>
-    <label class="f">What do you enjoy? (pick any)</label>${chips('styles', [['weights','Weights'],['yoga','Yoga'],['hiit','HIIT'],['cardio','Cardio'],['boxing','Boxing'],['classes','Follow-along classes']], true)}`;
-  if (s === 5) body = `<h1>Your weekly schedule</h1><label class="f">Days per week</label>${chips('days', [2,3,4,5,6].map(n => [n, n + ' days']))}
-    <label class="f">Minutes per session</label>${chips('mins', [20,30,45,60,90].map(n => [n, n + ' min']))}
-    <label class="f">Daily activity outside workouts</label><div class="opts">${ACT.map((a, i) => opt('act', i, a[0], a[1])).join('')}</div>`;
-  if (s === 6) body = `<h1>Health check</h1><p class="muted">So we keep your plan safe. Pick all that apply.</p>
-    <div class="row" style="margin-top:12px">${Object.entries(COND).map(([k, n]) => { const on = ob.cond.includes(k) || (k === 'none' && !ob.cond.length); return `<button class="chip ${on ? 'on' : ''}" data-cond="${k}" aria-pressed="${on}">${n}</button>`; }).join('')}</div>
-    <label class="f">In the last year, have you had chest pain, fainting or dizziness during activity, or has a doctor told you to avoid exercise?</label>${chips('parq', [['no','No'],['yes','Yes']])}
-    <label class="f" for="sl">Average sleep per night (hours)</label><input class="in" id="sl" data-f="sleep" type="number" min="3" max="12" step=".5" value="${esc(ob.sleep)}">`;
-  if (s === 7) body = `<h1>Food preferences</h1><label class="f">Diet</label>${chips('diet', Object.entries(DIETS))}
-    <label class="f">Allergies or foods to avoid</label>${chips('allergies', Object.entries(ALLERG), true)}
-    <label class="f">Meals per day</label>${chips('meals', [[3,'3 meals'],[4,'3 + snack'],[5,'3 + 2 snacks']])}
-    <label class="f">Favourite cuisines</label>${chips('cuisine', Object.entries(CUIS), true)}`;
-  if (s === 8) {
+  if (id === 'hi') body = `<div class="qhero" style="${bgph('onboard', 900)}"></div><div class="qhi"><h1>Your body. Your plan.<br><span class="lime">Built by AI.</span></h1><p class="qsub">Answer a few quick questions. FitMe AI builds your workouts, yoga and meals around your goal, your body and your day, with real experts one tap away.</p><div class="qpills"><span>⏱ 2 minutes</span><span>🏠 Home or gym</span><span>👥 Men and women</span><span>🩺 Dietitian and doctor</span></div></div>`;
+  if (id === 'goal') body = qh('What’s your main goal?', 'We’ll shape every workout around it.') + Object.entries(GOALS).map(([k, g]) => qo('goal', k, g.n, g.d, QI[k])).join('');
+  if (id === 'sex') body = qh('What’s your sex?', 'This sets your calorie maths and how we build your plan.') + qo('sex', 'f', 'Female', '', '♀️') + qo('sex', 'm', 'Male', '', '♂️');
+  if (id === 'zones') body = qh('Which zones need more attention?', 'Tap the body or the list. Pick as many as you like.') + `<div class="qzones">${bodyFig()}<div class="qzl">${ZONES.map(([k, n]) => qo('zones', k, n, '', '', 1)).join('')}${qo('zones', 'full', 'Full body', '', '', 1)}</div></div>`;
+  if (id === 'lvl') body = qh('How experienced are you?', 'Be honest. If it’s too easy, we’ll move you up fast.') + [1, 2, 3].map(l => qo('lvl', l, LEVELS[l].n, LEVELS[l].d, ['', '🌱', '🌿', '🌳'][l])).join('');
+  if (id === 'styles') body = qh('Which activities do you enjoy?', 'Pick as many as you like.') + Object.entries(STYLEI).map(([k, [n, ic]]) => qo('styles', k, n, '', ic, 1)).join('');
+  if (id === 'where') body = qh('Where will you train?', '') + Object.entries(WHERE).map(([k, w]) => qo('where', k, w.n, w.d, WHEREI[k])).join('');
+  if (id === 'days') body = qh('How often can you train?', 'Pick what you can really keep up.') + `<label class="qlab">Days per week</label><div class="qnums">${[2, 3, 4, 5, 6].map(n => `<button class="qn ${+ob.days === n ? 'on' : ''}" data-k="days" data-v="${n}" data-m="0"><b>${n}</b><small>days</small></button>`).join('')}</div>
+    <label class="qlab">Minutes per session</label><div class="qnums">${[20, 30, 45, 60, 90].map(n => `<button class="qn ${+ob.mins === n ? 'on' : ''}" data-k="mins" data-v="${n}" data-m="0"><b>${n}</b><small>min</small></button>`).join('')}</div>`;
+  if (id === 'wtime') body = qh('When’s a good time to work out?', 'We’ll remind you at the right time.') + WTIME.map(([k, n, d, ic]) => qo('wtime', k, n, d, ic)).join('');
+  if (id === 'act') body = qh('What does your typical day look like?', 'Outside of workouts.') + ACT.map((a, i) => qo('act', i, a[0], a[1], ACTI[i])).join('');
+  if (id === 'diet') body = qh('Which diet do you follow?', 'Your meal plan will match it.') + Object.entries(DIETS).map(([k, n]) => qo('diet', k, n, '', DIETI[k])).join('');
+  if (id === 'sleep') body = qh('How much do you sleep?', 'Sleep drives recovery. We plan around it.') + SLEEPS.map(([v, n, ic]) => qo('sleep', v, n, '', ic)).join('');
+  if (id === 'age') { if (!ob.age) ob.age = 30; body = qh('How old are you?', 'Your age shapes intensity and recovery.') + wheel('wAge', Array.from({ length: 83 }, (_, i) => i + 13), ob.age, v => v, v => ob.age = v); }
+  if (id === 'height') {
+    if (!ob.hcm) ob.hcm = ob.sex === 'f' ? 162 : 175;
+    body = qh('How tall are you?', '') + `<div class="qunit">${chips('units', [['metric', 'cm'], ['imperial', 'ft']])}</div>` + (im
+      ? wheel('wH', Array.from({ length: 40 }, (_, i) => i + 48), Math.round(ob.hcm / 2.54), v => `${Math.floor(v / 12)}′ ${v % 12}″`, v => ob.hcm = Math.round(v * 2.54))
+      : wheel('wH', Array.from({ length: 101 }, (_, i) => i + 120), Math.round(ob.hcm), v => v + ' cm', v => ob.hcm = v));
+  }
+  if (id === 'weight') {
+    if (!ob.wkg) ob.wkg = ob.sex === 'f' ? 62 : 78;
+    body = qh('What’s your current weight?', '') + `<div class="qunit">${chips('units', [['metric', 'kg'], ['imperial', 'lb']])}</div>` + (im
+      ? wheel('wW', Array.from({ length: 375 }, (_, i) => i + 66), Math.round(ob.wkg * 2.2046), v => v + ' lb', v => ob.wkg = r1(v / 2.2046))
+      : wheel('wW', Array.from({ length: 171 }, (_, i) => i + 30), Math.round(ob.wkg), v => v + ' kg', v => ob.wkg = v)) + `<div id="bmiBox">${bmiCard()}</div>`;
+  }
+  if (id === 'target') {
+    const def = ob.target || Math.round(+ob.wkg + (ob.goal === 'fat' ? -5 : ob.goal === 'muscle' ? 3 : 0));
+    if (ob.target === '' || ob.target == null) ob.target = def;
+    body = qh('What’s your goal weight?', 'Optional. Skip it if you just want to get fitter.') + (im
+      ? wheel('wT', Array.from({ length: 375 }, (_, i) => i + 66), Math.round(ob.target * 2.2046), v => v + ' lb', v => ob.target = r1(v / 2.2046))
+      : wheel('wT', Array.from({ length: 171 }, (_, i) => i + 30), Math.round(ob.target), v => v + ' kg', v => ob.target = v)) + `<p style="text-align:center;margin-top:14px"><button class="btn ghost sm" id="obSkipT">Skip, no goal weight</button></p>`;
+  }
+  if (id === 'health') body = qh('Any injuries or health conditions?', 'We’ll avoid moves that could hurt. Pick all that apply.') + `<div class="row" style="margin-top:4px">${Object.entries(COND).map(([k, n]) => { const on = ob.cond.includes(k) || (k === 'none' && !ob.cond.length); return `<button class="chip ${on ? 'on' : ''}" data-cond="${k}" aria-pressed="${on}">${n}</button>`; }).join('')}</div>
+    <label class="qlab">In the last year, have you had chest pain, fainting or dizziness during activity, or has a doctor told you to avoid exercise?</label>${chips('parq', [['no', 'No'], ['yes', 'Yes']])}`;
+  if (id === 'food') body = qh('A few food details', 'So every meal fits you.') + `<label class="qlab">Allergies or foods to avoid</label>${chips('allergies', Object.entries(ALLERG), true)}
+    <label class="qlab">Meals per day</label>${chips('meals', [[3, '3 meals'], [4, '3 + snack'], [5, '3 + 2 snacks']])}
+    <label class="qlab">Favourite cuisines</label>${chips('cuisine', Object.entries(CUIS), true)}`;
+  if (id === 'name') body = qh('What should your coach call you?', 'A nickname is fine.') + `<input class="in qname" id="nm" data-f="name" value="${esc(ob.name)}" autocomplete="given-name" placeholder="Your name">
+    ${loginPhone() ? '' : `<label class="qlab" for="ph">Mobile number</label><div class="unit"><select class="in" id="cc" data-f="cc" style="flex:0 0 110px">${[['+971', 'UAE +971'], ['+91', 'India +91'], ['+966', 'KSA +966'], ['+974', 'Qatar +974'], ['+968', 'Oman +968'], ['+965', 'Kuwait +965'], ['+973', 'Bahrain +973'], ['+44', 'UK +44'], ['+1', 'US/CA +1']].map(([v, n]) => `<option value="${v}" ${(ob.cc || '+971') === v ? 'selected' : ''}>${n}</option>`).join('')}</select><input class="in" id="ph" data-f="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="50 123 4567" value="${esc(ob.phone || '')}"></div>`}`;
+  if (id === 'path') body = qh(`${first ? esc(first) + ', here’s' : 'Here’s'} your path`, 'A steady, safe pace based on your answers.') + pathChart() + `<p class="qsub" style="margin-top:12px">This is an estimate, not a promise. Your AI coach adjusts it every week from your logs, and a real coach can check it with you.</p>`;
+  if (id === 'picks') {
+    if (!ob.styles.length) ob.styles = { fat: ['hiit', 'weights', 'cardio'], muscle: ['weights'], strength: ['weights'], flex: ['yoga'], endure: ['cardio', 'hiit'], fit: ['weights', 'yoga'] }[ob.goal] || ['weights'];
+    body = qh('We picked these for you', 'Based on your answers. Tap to change.') + `<div class="qpicks">${PICKS.map(([k, n, ph]) => `<button class="qpk ${ob.styles.includes(k) ? 'on' : ''}" data-k="styles" data-v="${k}" data-m="1" style="${bgph(ph, 400)}"><em></em><b>${n}</b></button>`).join('')}</div>`;
+  }
+  if (id === 'build') body = `<div class="qbuild"><h1 class="qh" style="text-align:center">Building your plan</h1><div class="qring"><svg viewBox="0 0 190 190"><circle cx="95" cy="95" r="80" fill="none" stroke="#1a1a1a" stroke-width="14"/><circle id="qrc" cx="95" cy="95" r="80" fill="none" stroke="var(--lime)" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 503" transform="rotate(-90 95 95)"/></svg><b id="qrp">0%</b></div>
+    <div class="qsteps">${['Reading your profile', 'Calculating your metabolism', 'Matching moves to your body and injuries', 'Writing your weekly plan and meals'].map(t => `<div class="qst">${t}</div>`).join('')}</div></div>`;
+  if (id === 'ready') {
     const p = normalise(ob), mt = metrics(p), fl = flags(p, mt), wk = buildPlan(p);
-    body = `<h1>${p.name ? esc(p.name.split(' ')[0]) + ', your' : 'Your'} plan is ready</h1><div style="margin-top:14px">${notifCard()}</div><div style="margin-top:12px">${S.waBooked?.coach ? '' : waCard('Before your first workout, book a call with a personal coach to check your plan and technique.')}</div>
+    body = `<h1 class="qh">${first ? esc(first) + ', your' : 'Your'} plan is ready</h1><div style="margin-top:14px">${notifCard()}</div><div style="margin-top:12px">${S.waBooked?.coach ? '' : waCard('Before your first workout, book a call with a personal coach to check your plan and technique.')}</div>
       <div class="grid g2" style="margin-top:16px"><div class="card">${bmiDial(mt.bmi)}<p class="small muted" style="text-align:center">Healthy range for your height: ${mt.healthyLo} to ${mt.healthyHi} kg</p></div>
       <div class="card lime"><div class="muted small">Daily calories</div><div class="big num">${mt.kcal}</div><p class="small">Protein ${mt.protein} g · Carbs ${mt.carbs} g · Fat ${mt.fat} g<br>Water ${mt.water} L · Maintenance ${mt.tdee} kcal</p>${mt.weeks ? `<p class="small"><b>About ${mt.weeks} weeks</b> to reach ${p.target} kg at a safe pace.</p>` : ''}</div></div>
       ${mt.notes.map(n => `<div class="card warn" style="margin-top:12px"><p>${esc(n)}</p></div>`).join('')}
       ${fl.map(([t, d]) => `<div class="card warn" style="margin-top:12px"><h3>${esc(t)}</h3><p class="small">${esc(d)}</p></div>`).join('')}
       <div class="card" style="margin-top:12px"><h3>Your week</h3><div class="list" style="margin-top:6px">${wk.map((d, i) => `<div><b style="width:42px">${DOW[i]}</b><div class="grow"><b>${esc(d.title)}</b><div class="small muted">${esc(d.focus)}</div></div>${d.kind !== 'rest' ? `<span class="tag num">${dayMinutes(d)} min</span>` : ''}</div>`).join('')}</div></div>`;
   }
-  return `<div class="ob"><div class="top"><div class="logo"><i>${window.FITME_LOGO || fig('star')}</i>FitMe AI</div><div class="sp"></div><span class="muted small">Step ${s + 1} of ${OB.length}</span></div>
-    <div class="prog"><i style="width:${(s + 1) / OB.length * 100}%"></i></div>${body}
-    <p class="small muted" id="obErr" role="alert"></p>
-    <div class="nav">${s ? `<button class="btn ghost" id="obBack">Back</button>` : ''}<button class="btn grow" id="obNext">${s === 8 ? 'Start training' : s === 7 ? 'Build my plan' : 'Continue'}</button></div>
-    ${S.profile && s < 8 ? `<p style="text-align:center"><button class="btn ghost sm" id="obCancel">Cancel editing</button></p>` : ''}</div>`;
-}
-function normalise(o) {
-  return { ...o, age: +o.age, hcm: +o.hcm, wkg: +o.wkg, target: o.target ? +o.target : 0, lvl: +o.lvl, days: +o.days, mins: +o.mins, act: +o.act, meals: +o.meals, sleep: +o.sleep, cond: o.cond.filter(c => c !== 'none'), cuisine: o.cuisine.length ? o.cuisine : ['in'] };
-}
-function readBody() {
-  if (obStep !== 1) return;
-  const im = ob.units === 'imperial';
-  if (im) { const f = +($('#hft')?.value || 0), i = +($('#hin')?.value || 0); ob.hcm = f || i ? r1((f * 12 + i) * 2.54) : ''; }
-  else ob.hcm = $('#hcm')?.value || '';
-  const w = $('#wt')?.value, t = $('#tw')?.value;
-  ob.wkg = w ? (im ? r1(w / 2.2046) : +w) : ''; ob.target = t ? (im ? r1(t / 2.2046) : +t) : '';
+  const sec = OB[s][0], si = OBSEC.indexOf(sec);
+  const segs = OBSEC.map((n, k) => { const all = OB.filter(o => o[0] === n), idx = all.indexOf(OB[s]); const f = k < si ? 1 : k > si ? 0 : (idx + 1) / all.length; return `<i><u style="width:${Math.round(f * 100)}%"></u></i>`; }).join('');
+  const top = id === 'hi' || id === 'build' ? '' : `<div class="qtop">${s > 1 || (s === 1 && !S.profile) ? `<button class="qback" id="obBack" aria-label="Back">‹</button>` : '<span class="qback" style="visibility:hidden"></span>'}<div class="qprog"><small>${sec.toUpperCase()}</small><div class="qseg">${segs}</div></div>${S.profile && id !== 'ready' ? `<button class="qx" id="obCancel" aria-label="Cancel editing">✕</button>` : '<span class="qback" style="visibility:hidden"></span>'}</div>`;
+  const auto = OB_AUTO.includes(id) && !(id === 'goal' ? ob.goal : id === 'sex' ? ob.sex : id === 'lvl' ? ob.lvl : id === 'where' ? ob.where : id === 'wtime' ? ob.wtime : 1);
+  const label = { hi: 'Get started', path: 'Looks good', picks: 'Build my plan', ready: 'Start training' }[id] || 'Next';
+  return `<div class="ob qz q-${id}">${top}<div class="qbody">${body}</div><p class="small muted" id="obErr" role="alert"></p>
+    ${id === 'build' ? '' : `<div class="qnav"><button class="btn block qnext ${auto ? 'dim' : ''}" id="obNext">${label}</button>${id === 'hi' && !S.profile ? '' : ''}</div>`}</div>`;
 }
 function obValid() {
-  const s = obStep;
-  if (s === 0 && (!ob.name.trim() || !(+ob.age >= 13 && +ob.age <= 95) || !ob.sex)) return 'Please add your name, an age between 13 and 95, and pick an option for sex.';
-  if (s === 0) { const d = String(ob.phone || '').replace(/\D/g, '').replace(/^0+/, ''); if (d.length < 7 || d.length > 12) return 'Please enter a valid mobile number.'; ob.phone = d; ob.cc = ob.cc || '+971'; }
-  if (s === 1 && !(obBMI() > 10 && +ob.hcm < 250 && +ob.wkg < 350)) return 'Please enter a realistic height and weight.';
-  if (s === 2 && !ob.goal) return 'Pick a goal to continue.';
-  if (s === 3 && !ob.lvl) return 'Pick your experience level.';
-  if (s === 4 && !ob.where) return 'Pick where you’ll train.';
-  if (s === 6 && !ob.parq) return 'Please answer the safety question.';
+  const id = obId();
+  if (id === 'goal' && !ob.goal) return 'Pick a goal to continue.';
+  if (id === 'sex' && !ob.sex) return 'Pick an option to continue.';
+  if (id === 'zones' && !(ob.zones || []).length) return 'Pick at least one zone.';
+  if (id === 'lvl' && !ob.lvl) return 'Pick your experience level.';
+  if (id === 'where' && !ob.where) return 'Pick where you’ll train.';
+  if (id === 'age' && !(+ob.age >= 13 && +ob.age <= 95)) return 'Please pick an age between 13 and 95.';
+  if (id === 'weight' && !(obBMI() > 10 && +ob.hcm < 250 && +ob.wkg < 350)) return 'Please pick a realistic height and weight.';
+  if (id === 'health' && !ob.parq) return 'Please answer the safety question.';
+  if (id === 'name' && !ob.name.trim()) return 'Please add your name.';
+  if (id === 'name' && !loginPhone()) { const d = String(ob.phone || '').replace(/\D/g, '').replace(/^0+/, ''); if (d.length < 7 || d.length > 12) return 'Please enter a valid mobile number.'; ob.phone = d; ob.cc = ob.cc || '+971'; }
+  if (id === 'picks' && !ob.styles.length) return 'Pick at least one.';
   return '';
 }
+function obGo(d) { clearInterval(obBuildT); obStep = Math.max(0, Math.min(OB.length - 1, obStep + d)); render(); scrollTo(0, 0); }
 function bindOnboard() {
   const app = $('#app');
+  clearInterval(obBuildT);
   app.querySelectorAll('[data-f]').forEach(i => { i.addEventListener('input', () => { ob[i.dataset.f] = i.value; }); i.addEventListener('change', () => { ob[i.dataset.f] = i.value; }); });
-  app.querySelectorAll('#hcm,#hft,#hin,#wt,#tw').forEach(i => i.addEventListener('input', () => { readBody(); $('#bmiBox').innerHTML = bmiDial(obBMI()); }));
+  obWheels.forEach(w => {
+    const el = $('#' + w.id + ' .qwl'); if (!el) return;
+    const items = [...el.children].slice(2, -2), H = () => items[0]?.offsetHeight || 52;
+    requestAnimationFrame(() => { el.scrollTop = w.i * H(); });
+    let raf = 0;
+    el.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      const j = Math.max(0, Math.min(w.vals.length - 1, Math.round(el.scrollTop / H())));
+      if (j === w.i) return; w.i = j; items.forEach((x, k) => x.classList.toggle('on', k === j)); w.set(w.vals[j]);
+      if (navigator.vibrate) try { navigator.vibrate(4); } catch (e) {}
+      const bb = $('#bmiBox'); if (bb) bb.innerHTML = bmiCard();
+    }); }, { passive: true });
+    items.forEach((x, k) => x.addEventListener('click', () => el.scrollTo({ top: k * H(), behavior: 'smooth' })));
+  });
+  app.querySelectorAll('[data-zone]').forEach(z => z.addEventListener('click', () => { const k = z.dataset.zone, a = ob.zones || (ob.zones = []), i = a.indexOf(k); i < 0 ? a.push(k) : a.splice(i, 1); const f = a.indexOf('full'); if (f >= 0) a.splice(f, 1); render(); }));
   app.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.k, v = isNaN(+b.dataset.v) || k === 'parq' ? b.dataset.v : +b.dataset.v;
-    readBody();
-    if (b.dataset.m === '1') { const a = ob[k], i = a.indexOf(b.dataset.v); i < 0 ? a.push(b.dataset.v) : a.splice(i, 1); } else ob[k] = v;
-    $('#app').innerHTML = renderOnboard(); bindOnboard();
+    if (b.dataset.m === '1') {
+      const a = ob[k] || (ob[k] = []), i = a.indexOf(b.dataset.v);
+      if (k === 'zones' && b.dataset.v === 'full') { ob.zones = i < 0 ? ['full', ...ZONES.map(z => z[0])] : []; }
+      else { i < 0 ? a.push(b.dataset.v) : a.splice(i, 1); if (k === 'zones') { const f = a.indexOf('full'); if (f >= 0) a.splice(f, 1); } }
+    } else ob[k] = v;
+    const id = obId(), st = obStep; render();
+    if (OB_AUTO.includes(id) && b.dataset.m !== '1') setTimeout(() => { if (obStep === st && !obValid()) obGo(1); }, 320);
   }));
   app.querySelectorAll('[data-cond]').forEach(b => b.addEventListener('click', () => {
     const c = b.dataset.cond;
     if (c === 'none') ob.cond = []; else { const i = ob.cond.indexOf(c); i < 0 ? ob.cond.push(c) : ob.cond.splice(i, 1); }
-    $('#app').innerHTML = renderOnboard(); bindOnboard();
+    render();
   }));
-  $('#obBack')?.addEventListener('click', () => { readBody(); obStep--; render(); scrollTo(0, 0); });
-  $('#obCancel')?.addEventListener('click', () => { ob = null; go('me'); });
+  $('#obSkipT')?.addEventListener('click', () => { ob.target = 0; obGo(1); });
+  $('#obBack')?.addEventListener('click', () => obGo(obId() === 'ready' ? -2 : -1));
+  $('#obCancel')?.addEventListener('click', () => { clearInterval(obBuildT); ob = null; go('me'); });
   $('#obNotif')?.addEventListener('click', async () => { await askNotif(); render(); });
-  $('#obNext').addEventListener('click', () => {
-    if (obStep === 8 && notifState() === 'default') askNotif();
-    readBody();
+  if (obId() === 'build') {
+    let pct = 0; const sts = [...app.querySelectorAll('.qst')];
+    obBuildT = setInterval(() => {
+      pct = Math.min(100, pct + 2); const c = $('#qrc'), t = $('#qrp'); if (!c) { clearInterval(obBuildT); return; }
+      c.setAttribute('stroke-dasharray', `${pct * 5.03} 503`); t.textContent = pct + '%';
+      sts.forEach((x, i) => x.classList.toggle('d', pct >= (i + 1) * 25 - 5));
+      if (pct >= 100) { clearInterval(obBuildT); setTimeout(() => { if (obId() === 'build') obGo(1); }, 500); }
+    }, 60);
+  }
+  $('#obNext')?.addEventListener('click', () => {
+    const id = obId();
+    if (id === 'ready' && notifState() === 'default') askNotif();
     const err = obValid(); if (err) { $('#obErr').textContent = err; return; }
-    if (obStep < 8) { obStep++; render(); scrollTo(0, 0); return; }
+    if (id !== 'ready') { obGo(1); return; }
     const p = normalise(ob);
     const first = !S.profile;
     S.profile = p;
