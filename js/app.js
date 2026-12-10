@@ -72,11 +72,22 @@ function say(t, force) {
 }
 /* free 1:1 with a personal coach on WhatsApp */
 const WA_COACH = '971529620546';
-function waLink() {
-  const p = S.profile || ob || {};
-  const msg = `Hi FitMe coach! I'm ${p.name || 'a new member'} and I'd like to book my free personal coaching appointment before I start.` + (p.goal && GOALS[p.goal] ? ` My goal: ${GOALS[p.goal].n}.` : '') + (p.lvl && LEVELS[p.lvl] ? ` Level: ${LEVELS[p.lvl].n}.` : '');
+const EXPERTS = {
+  coach: { n: 'Personal coach', d: 'Goals, technique and your training plan', c: '#25d366', free: true, ic: 'M6 9v6M18 9v6M3 11v2M21 11v2M6 12h12' },
+  diet: { n: 'Dietitian', d: 'Meal plan, weight goals, diabetes or allergies', c: '#ff8a1f', ic: 'M12 21c-4-2-7-6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4-3 8-7 10zM12 8c0-2 1-4 3-5' },
+  doc: { n: 'Sports doctor', d: 'Injuries, pain, heart or blood pressure, medical clearance', c: '#5ac8fa', ic: 'M12 5v14M5 12h14' },
+};
+function waLink(kind = 'coach') {
+  const p = S.profile || ob || {}, who = p.name || 'a new member';
+  const info = [p.age && `Age ${p.age}`, p.sex && (p.sex === 'f' ? 'female' : 'male'), p.hcm && `${p.hcm} cm`, p.wkg && `${p.wkg} kg`].filter(Boolean).join(', ');
+  const goal = p.goal && GOALS[p.goal] ? ` My goal: ${GOALS[p.goal].n}.` : '', cond = (p.cond || []).filter(c => c !== 'none').map(c => COND[c]).join(', ');
+  const msg = kind === 'diet' ? `Hi FitMe! I'm ${who} and I'd like to book a consultation with a dietitian.${goal}${info ? ' ' + info + '.' : ''}${p.diet && DIETS[p.diet] ? ' Diet: ' + DIETS[p.diet] + '.' : ''}${p.allergies?.length ? ' Allergies: ' + p.allergies.map(a => ALLERG[a]).join(', ') + '.' : ''}${cond ? ' Health: ' + cond + '.' : ''}`
+    : kind === 'doc' ? `Hi FitMe! I'm ${who} and I'd like to book a consultation with a sports and fitness doctor.${info ? ' ' + info + '.' : ''}${cond ? ' Health: ' + cond + '.' : ''}${p.parq === 'yes' ? ' I answered yes to the health check (chest pain, dizziness or similar).' : ''}${goal}`
+    : `Hi FitMe coach! I'm ${who} and I'd like to book my free personal coaching appointment before I start.${goal}` + (p.lvl && LEVELS[p.lvl] ? ` Level: ${LEVELS[p.lvl].n}.` : '');
   return `https://wa.me/${WA_COACH}?text=${encodeURIComponent(msg)}`;
 }
+const expertBtn = k => { const e = EXPERTS[k]; return `<a class="xrow" href="${waLink(k)}" target="_blank" rel="noopener"><span class="xic" style="background:${e.c}22;color:${e.c}">${icon(e.ic)}</span><span class="grow"><b>${e.n}</b>${e.free ? ' <span class="tag" style="background:#25d366;color:#04210f">FREE</span>' : ''}<br><span class="small muted">${e.d}</span></span><span class="xgo">${WA_ICON}</span></a>`; };
+const expertsCard = (title, sub, keys = ['coach', 'diet', 'doc']) => `<div class="card stack experts"><div><h3>${title || 'Talk to an expert'}</h3><p class="small muted">${sub || 'Book a consultation on WhatsApp. Your details are filled in for you.'}</p></div><div class="xlist">${keys.map(expertBtn).join('')}</div></div>`;
 const WA_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>';
 const waCard = (sub) => `<div class="card wa stack"><div class="row" style="flex-wrap:nowrap;gap:12px"><span class="wa-ic">${WA_ICON}</span><div class="grow"><span class="tag" style="background:#25d366;color:#04210f">FREE</span><h3 style="margin-top:6px">Free 1:1 with a personal coach</h3><p class="small muted">${sub || 'Before you start, talk to a real coach about your goals, injuries and plan. Book on WhatsApp in one tap.'}</p></div></div><a class="btn block wa-btn" href="${waLink()}" target="_blank" rel="noopener">${WA_ICON} Book free appointment on WhatsApp</a></div>`;
 
@@ -1158,6 +1169,7 @@ function vFood() {
         <p class="small muted">Each glass is 250 ml. ${log.water >= glasses ? '🎉 Goal reached, great job!' : 'Tap a glass to set the count.'}</p></div>
     ${foodOff === 0 ? waterRemCard() : ''}
     ${rd?.kcalAdj ? `<div class="card"><p class="small"><b>${rd.kcalAdj > 0 ? '+' : ''}${rd.kcalAdj} kcal</b> added to today’s target from your watch’s activity data.</p></div>` : ''}
+    ${foodOff === 0 ? expertsCard('Consult a dietitian', 'Get your meal plan checked by a real dietitian, or see a sports doctor for medical questions. Books on WhatsApp with your details filled in.', ['diet', 'doc']) : ''}
     ${proteinGap > 15 ? `<div class="card warn"><p class="small">This day’s menu is about ${proteinGap} g short of your protein goal. Add a ${p.diet === 'vegan' ? 'soy protein smoothie or extra tofu' : p.allergies.includes('dairy') ? 'portion of eggs, tofu or lean meat' : 'whey shake, Greek yogurt or extra eggs'} to close the gap.</p></div>` : ''}
     <div class="grid meals">${ms.map(x => { const on = log.eaten.includes(x.i); return `<div class="card stack"><div class="row between"><span class="tag">${x.slot[0].toUpperCase() + x.slot.slice(1)}</span><span class="num small muted">${x.kcal} kcal</span></div>
       <div class="row" style="flex-wrap:nowrap;align-items:flex-start"><button class="check ${on ? 'on' : ''}" data-eat="${x.i}" aria-pressed="${on}" aria-label="Mark as eaten">${on ? '✓' : ''}</button><div class="grow"><h3>${esc(x.m.n)}</h3><p class="small muted">${x.f !== 1 ? `Portion ×${x.f} · ` : ''}P ${x.p}g · C ${x.c}g · F ${x.fat}g</p></div></div>
@@ -1243,12 +1255,12 @@ function vMe() {
     <div class="card stack"><h3>Your numbers</h3><div class="grid g2 small"><div>Maintenance <b class="num">${mt.tdee} kcal</b></div><div>BMR <b class="num">${mt.bmr} kcal</b></div><div>Target <b class="num">${mt.kcal} kcal</b></div><div>Healthy weight <b class="num">${mt.healthyLo}–${mt.healthyHi} kg</b></div></div>
       <p class="small muted">Goal: ${GOALS[p.goal].n} · ${LEVELS[p.lvl].n} · ${WHERE[p.where].n} · ${p.days}×${p.mins} min · Health: ${p.cond.map(c => COND[c]).join(', ') || 'none'}</p>
       <div class="row"><button class="btn ghost" data-tab="devices">Watches and bands</button><button class="btn" id="edit">Edit answers and rebuild plan</button><button class="btn ghost" id="units">Use ${im ? 'kg and cm' : 'lb and ft'}</button></div></div>
-    ${fl.map(([t, d]) => `<div class="card warn"><h3>${esc(t)}</h3><p class="small">${esc(d)}</p></div>`).join('')}
+    ${fl.map(([t, d]) => `<div class="card warn"><h3>${esc(t)}</h3><p class="small">${esc(d)}</p></div>`).join('')}${fl.length ? `<a class="btn block" href="${waLink('doc')}" target="_blank" rel="noopener" style="text-decoration:none">${WA_ICON} Consult a sports doctor on WhatsApp</a>` : ''}
     ${sleepMini()}
     <div class="card stack"><h3>Coach voice</h3><p class="small muted">The voice that counts your sets and calls your boxing combos. Turn it on with the Voice button in the workout player.</p>
       <div class="seg"><button class="${S.voice !== 'male' ? 'on' : ''}" data-voice="female">Female coach</button><button class="${S.voice === 'male' ? 'on' : ''}" data-voice="male">Male coach</button></div>
       <button class="btn ghost sm" id="vTest" style="align-self:flex-start">▶ Test voice</button><p class="small muted">Tip: on iPhone, download an Enhanced or Premium English voice in Settings, Accessibility, Spoken Content, Voices for the most natural sound.</p></div>
-    ${waCard()}
+    ${expertsCard()}
     <div class="card stack about"><div class="row" style="gap:12px;flex-wrap:nowrap"><span class="logo"><i style="width:48px;height:48px">${window.FITME_LOGO || ''}</i></span><div><h3>About FitMe</h3><p class="small muted">AI fitness coach for gym, yoga, boxing and diet</p></div></div>
       <p class="small">Created by <b>Basheer Mankadakuzhi</b>.</p><p class="small muted">Version 1.0 · Coach on WhatsApp: +971 52 962 0546</p></div>
     ${window.FITME_LOGOUT ? '<button class="btn ghost" id="logout">Log out</button>' : ''}
@@ -1324,7 +1336,7 @@ const mine = () => LV.bookings[LV.uid]?.ids || [];
 function vLive() {
   if (!LV.started) lvStart();
   if (!LV.ready) return `<section class="stack"><h1>Live coaching</h1><p class="muted">Connecting…</p></section>`;
-  if (LV.err) return `<section class="stack"><h1>Live coaching</h1>${waCard('Talk to a personal coach on WhatsApp. Your first appointment is free.')}<p class="small muted">Group classes and in-app coach chat open here soon.</p></section>`;
+  if (LV.err) return `<section class="stack"><h1>Live coaching</h1>${waCard('Talk to a personal coach on WhatsApp. Your first appointment is free.')}${expertsCard('More experts', 'Need advice beyond training? Book a dietitian or a sports doctor on WhatsApp.', ['diet', 'doc'])}<p class="small muted">Group classes and in-app coach chat open here soon.</p></section>`;
   const segs = LV.coach ? `<div class="seg"><button class="${LV.seg === 'member' ? 'on' : ''}" data-lseg="member">Member view</button><button class="${LV.seg === 'coach' ? 'on' : ''}" data-lseg="coach">Coach dashboard${LV.chats.some(c => c.unreadCoach) ? ' •' : ''}</button></div>` : '';
   return `<section class="stack"><h1>Live coaching</h1><p class="muted">Train live with a real coach over video: group classes, private 1:1 sessions and direct chat.</p>${segs}${LV.seg === 'coach' && LV.coach ? vCoachDash() : vMemberLive()}</section>`;
 }
