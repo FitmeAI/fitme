@@ -1,5 +1,5 @@
 # key pexels_video_id start_seconds   (clips are cut to 8 s, muted, looped in the app)
-bwsquat 8837118 1
+bwsquat 4838220 1
 squat_m 35585574 1
 pushup 4367576 1
 inclinepush 6388865 1
@@ -11,7 +11,7 @@ walklunge 35585591 1
 jacks 4764220 1
 jacks_m 6326725 1
 stepjacks 7299359 1
-climbers 6525467 1
+climbers 6525469 1
 rdl 7674502 1
 dbbench 39058443 1
 dbpress 4367541 1

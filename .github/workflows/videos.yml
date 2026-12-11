@@ -21,7 +21,7 @@ jobs:
           : > video/_meta.tsv.new
           while read key id start; do
             [ -z "$key" ] && continue
-            if [ -f "video/$key-720.mp4" ] && [ -f "video/$key.jpg" ]; then grep -P "^$key\t" video/_meta.tsv >> video/_meta.tsv.new 2>/dev/null || true; continue; fi
+            if [ -f "video/.v2/$key" ] && [ -f "video/$key-720.mp4" ]; then grep -P "^$key\t" video/_meta.tsv >> video/_meta.tsv.new 2>/dev/null || true; continue; fi
             src="raw/$key.mp4"; creator=""; url=""
             if [ -n "$PEXELS_API_KEY" ]; then
               curl -fsS -H "Authorization: $PEXELS_API_KEY" "https://api.pexels.com/videos/videos/$id" -o raw/$key.json || true
@@ -33,11 +33,15 @@ jobs:
             [ -z "$url" ] && url="https://www.pexels.com/download/video/$id/"
             curl -fsSL -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36" "$url" -o "$src" || { echo "FAILED download $key $id"; continue; }
             ffprobe -v error "$src" >/dev/null 2>&1 || { echo "FAILED probe $key $id ($(file -b $src))"; continue; }
-            dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$src" | cut -d. -f1)
-            s=$start; [ "${dur:-0}" -lt $((start+8)) ] && s=0
-            vf="scale='if(gt(iw,ih),-2,720)':'if(gt(iw,ih),720,-2)',fps=30"
-            ffmpeg -nostdin -v error -y -ss $s -t 8 -i "$src" -an -vf "$vf" -c:v libx264 -profile:v main -preset slow -crf 27 -pix_fmt yuv420p -movflags +faststart "video/$key-720.mp4"
-            ffmpeg -nostdin -v error -y -ss $s -t 8 -i "$src" -an -vf "scale='if(gt(iw,ih),-2,480)':'if(gt(iw,ih),480,-2)',fps=30" -c:v libx264 -profile:v main -preset slow -crf 29 -pix_fmt yuv420p -movflags +faststart "video/$key-480.mp4"
+            # v2: up to 30 s of continuous movement per clip, with the end cross-faded into the start so the loop has no jump.
+            dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$src")
+            read s L F O < <(python3 -c "d=$dur; s=$start if d>=$start+12 else 0; L=min(30.0,d-s-0.05); F=round(min(0.7,L/5),2); print(s, round(L,3), F, round(L-2*F,3))")
+            for q in 720 480; do
+              crf=$([ $q = 720 ] && echo 26 || echo 28)
+              ffmpeg -nostdin -v error -y -ss $s -t $L -i "$src" -an -filter_complex "[0:v]scale='if(gt(iw,ih),-2,$q)':'if(gt(iw,ih),$q,-2)',fps=30,format=yuv420p,split[x][y];[x]trim=$F:$L,setpts=PTS-STARTPTS[body];[y]trim=0:$F,setpts=PTS-STARTPTS[head];[body][head]xfade=transition=fade:duration=$F:offset=$O[v]" -map "[v]" -c:v libx264 -profile:v main -preset slow -crf $crf -g 60 -movflags +faststart "video/$key-$q.mp4"
+            done
+            mkdir -p video/.v2 && echo "$L" > "video/.v2/$key"
+            echo "LEN $key source=${dur}s clip=${L}s"
             ffmpeg -nostdin -v error -y -ss 2 -i "video/$key-720.mp4" -frames:v 1 -q:v 4 "video/$key.jpg"
             w=$(ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 "video/$key-720.mp4")
             printf '%s\t%s\t%s\t%s\n' "$key" "$id" "$creator" "$w" >> video/_meta.tsv.new

@@ -62,10 +62,10 @@
   }
 
   /* ---------- Exercise video library ---------- */
-  let LIB = null, libP = null;
+  let LIB = null, libP = null; const POS = {};
   function loadLib() {
     if (LIB) return Promise.resolve(LIB);
-    return libP || (libP = fetch(base + 'data/videos.json?v=' + (window.FM_V || 53)).then(r => r.json()).then(j => {
+    return libP || (libP = fetch(base + 'data/videos.json?v=' + (window.FM_V || 54)).then(r => r.json()).then(j => {
       LIB = { byKey: {}, byEx: {}, list: j.videos || [] };
       LIB.list.forEach(x => { LIB.byKey[x.id] = x; (x.exercises || []).forEach(e => { (LIB.byEx[e] = LIB.byEx[e] || []).push(x); }); });
       window.dispatchEvent(new Event('fm:lib'));
@@ -111,6 +111,10 @@
       const fail = () => { if (fallbackHTML != null) w.outerHTML = `<div class="exvfb">${fallbackHTML}</div>`; };
       vid.addEventListener('error', fail, { once: true });
       vid.querySelector('track') && vid.addEventListener('loadedmetadata', () => { if (vid.textTracks[0]) vid.textTracks[0].mode = LS('cc') ? 'showing' : 'hidden'; });
+      // Continuous playback: the same clip picks up where it left off (next set, after rest, after a reload).
+      const k = w.dataset.vkey;
+      vid.addEventListener('loadedmetadata', () => { const t = POS[k]; if (t && t < vid.duration - 0.5) vid.currentTime = t; }, { once: true });
+      vid.addEventListener('timeupdate', () => { POS[k] = vid.currentTime; });
       vid.addEventListener('play', () => set('video', { key: w.dataset.vkey, playing: true }));
       vid.addEventListener('pause', () => set('video', { playing: false }));
       const p = vid.play(); p && p.catch(() => {});

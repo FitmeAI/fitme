@@ -47,7 +47,7 @@ const videos = C.filter(([id]) => meta[id]).map(([id, name, exercises, aliases, 
     id, name, exercises, aliases, muscle_group: mg, difficulty: lvl, trainer_gender: g,
     video_url: `video/${id}-{q}.mp4`, qualities: ['720', '480'], thumbnail: `video/${id}.jpg`,
     front_view_url: `video/${id}-{q}.mp4`, side_view_url: null, orientation: w && h && h > w ? 'portrait' : 'landscape',
-    instructions: steps, reps, duration_seconds: sec, rest_seconds: rest, equipment: eq, safety, clip_seconds: 8,
+    instructions: steps, reps, duration_seconds: sec, rest_seconds: rest, equipment: eq, safety, clip_seconds: existsSync(`video/.v2/${id}`) ? +readFileSync(`video/.v2/${id}`, 'utf8').trim() : 8,
     license: { name: 'Pexels License', url: 'https://www.pexels.com/license/', commercial: true, editing: true, streaming: true, app_distribution: true, casting: true, attribution_required: false, pexels_id: meta[id].id, creator: cr.creator || '', title: cr.title || '', source_url: cr.source_url || `https://www.pexels.com/video/${meta[id].id}/` },
   };
 });
