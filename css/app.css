@@ -640,3 +640,5 @@ html:not(.no3d) .stage:not(.is3d)::after{content:"Loading your coach…";positio
 .stage{position:relative}
 .wkth{display:grid;place-items:center;color:#4d6b00}.wkth svg{width:54px;height:54px}
 .wkslide .stage.wk3d svg.fig{width:200px;color:#4d6b00}
+/* overlays (player, exercise page) keep the dark look even over the light Workouts tab */
+body.light .ov{--bg:#050505;--card:#141414;--card2:#1f1f1f;--glass:#161616e6;--ink:#f5f5f5;--mute:#8e8e93;--line:#262626;--limeInk:#d4ff3a;background:#050505;color:#f5f5f5;color-scheme:dark}
