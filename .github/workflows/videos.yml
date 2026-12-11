@@ -1,0 +1,58 @@
+name: Build exercise videos
+on:
+  push:
+    paths: ['data/video_sources.txt', '.github/workflows/videos.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: videos, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg imagemagick jq >/dev/null
+      - name: Download and encode
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          mkdir -p video raw
+          : > video/_meta.tsv.new
+          grep -v '^#' data/video_sources.txt | while read key id start; do
+            [ -z "$key" ] && continue
+            if [ -f "video/$key-720.mp4" ] && [ -f "video/$key.jpg" ]; then grep -P "^$key\t" video/_meta.tsv >> video/_meta.tsv.new 2>/dev/null || true; continue; fi
+            src="raw/$key.mp4"; creator=""; url=""
+            if [ -n "$PEXELS_API_KEY" ]; then
+              curl -fsS -H "Authorization: $PEXELS_API_KEY" "https://api.pexels.com/videos/videos/$id" -o raw/$key.json || true
+              if [ -s raw/$key.json ]; then
+                url=$(jq -r '[.video_files[]|select(.file_type=="video/mp4" and .height!=null)]|sort_by(.height)|map(select(.height>=720))|.[0].link // empty' raw/$key.json)
+                creator=$(jq -r '.user.name // empty' raw/$key.json)
+              fi
+            fi
+            [ -z "$url" ] && url="https://www.pexels.com/download/video/$id/"
+            curl -fsSL -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36" "$url" -o "$src" || { echo "FAILED download $key $id"; continue; }
+            ffprobe -v error "$src" >/dev/null 2>&1 || { echo "FAILED probe $key $id ($(file -b $src))"; continue; }
+            dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$src" | cut -d. -f1)
+            s=$start; [ "${dur:-0}" -lt $((start+8)) ] && s=0
+            vf="scale='if(gt(iw,ih),-2,720)':'if(gt(iw,ih),720,-2)',fps=30"
+            ffmpeg -v error -y -ss $s -t 8 -i "$src" -an -vf "$vf" -c:v libx264 -profile:v main -preset slow -crf 27 -pix_fmt yuv420p -movflags +faststart "video/$key-720.mp4"
+            ffmpeg -v error -y -ss $s -t 8 -i "$src" -an -vf "scale='if(gt(iw,ih),-2,480)':'if(gt(iw,ih),480,-2)',fps=30" -c:v libx264 -profile:v main -preset slow -crf 29 -pix_fmt yuv420p -movflags +faststart "video/$key-480.mp4"
+            ffmpeg -v error -y -ss 2 -i "video/$key-720.mp4" -frames:v 1 -q:v 4 "video/$key.jpg"
+            w=$(ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 "video/$key-720.mp4")
+            printf '%s\t%s\t%s\t%s\n' "$key" "$id" "$creator" "$w" >> video/_meta.tsv.new
+            echo "OK $key $id $w"
+          done
+          mv video/_meta.tsv.new video/_meta.tsv
+          ls -la video | head -100
+          du -sh video
+      - name: Review sheet
+        run: |
+          ls video/*.jpg >/dev/null 2>&1 && montage video/[!_]*.jpg -label '%t' -tile 6x -geometry 240x240+4+4 -background '#111' -fill white video/_sheet.jpg || true
+      - name: Commit
+        run: |
+          git config user.name "fitme-bot"
+          git config user.email "fitme-bot@users.noreply.github.com"
+          git add video
+          git diff --cached --quiet || git commit -m "Build exercise videos"
+          git pull --rebase -q && git push
