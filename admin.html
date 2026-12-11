@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>FitMe AI Admin</title>
+<link rel="icon" href="favicon-32.png">
+<style>
+  :root{--bg:#050505;--card:#141414;--card2:#1f1f1f;--ink:#f5f5f5;--mute:#8e8e93;--line:#262626;--lime:#c6ff2e;--coral:#ff6b5b}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:24px 16px 60px}
+  h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:0 0 10px}.mute{color:var(--mute)}.small{font-size:13px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
+  label{display:block;font-size:13px;color:var(--mute);margin:12px 0 6px}
+  input{width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}
+  button{background:var(--lime);color:#111;border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer}
+  button.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}button:disabled{opacity:.5}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+  .msg{margin-top:10px;font-size:14px}.err{color:var(--coral)}.ok{color:var(--lime)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stat b{display:block;font-size:30px}
+  table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--card2);font-size:12px}
+  .hide{display:none}a{color:var(--lime)}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;margin-bottom:18px}.logo i{width:34px;height:34px;display:block}
+</style></head><body><div class="wrap">
+<div class="logo"><i id="lg"></i>FitMe AI <span class="tag">Admin</span></div>
+
+<section id="auth" class="card" style="max-width:440px">
+  <h1 id="aT">Admin login</h1><p class="mute small" id="aS">For the FitMe owner and coaches. Members use the normal app login.</p>
+  <form id="aF">
+    <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" minlength="8" required>
+    <div class="row" style="margin-top:16px"><button id="aGo">Log in</button><button type="button" class="ghost" id="aMode">Create admin account</button></div>
+  </form>
+  <p class="small" style="margin-top:12px"><a href="#" id="aForgot">Forgot password?</a> · <a href="./">Back to the app</a></p>
+  <p class="msg" id="aMsg" role="alert"></p>
+</section>
+
+<section id="dash" class="hide">
+  <div class="row between"><div><h1>Dashboard</h1><p class="mute small" id="who"></p></div><button class="ghost" id="out">Log out</button></div>
+  <div class="stats" style="margin-top:14px">
+    <div class="card stat"><span class="mute small">Members</span><b id="sM">–</b></div>
+    <div class="card stat"><span class="mute small">Bookings</span><b id="sB">–</b></div>
+    <div class="card stat"><span class="mute small">Member chats</span><b id="sC">–</b></div>
+    <div class="card stat"><span class="mute small">Trainer videos</span><b id="sV">–</b></div>
+  </div>
+  <div class="card"><h2>Members</h2><div id="mem" class="small mute">Loading…</div></div>
+  <div class="card"><h2>Exercise video library</h2><p class="small mute">Turn a clip off to hide it from members. Edit details in the Supabase table editor (table exercise_videos).</p><div id="vid" class="small mute">Loading…</div></div>
+  <div class="card"><h2>Coach tools</h2><p class="small mute">Live sessions, bookings and member chats are managed in the app's Live tab while signed in as admin.</p><a href="./#live">Open the coach dashboard in the app</a></div>
+</section>
+</div>
+<script src="vendor/supabase.js"></script>
+<script src="js/config.js?v=58"></script>
+<script>
+(() => {
+  const C = window.FITME_CONFIG, sb = supabase.createClient(C.url, C.key, { auth: { persistSession: true, storageKey: 'fitme-admin-auth' } });
+  const $ = s => document.querySelector(s), esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const msg = (t, ok) => { $('#aMsg').textContent = t; $('#aMsg').className = 'msg ' + (ok ? 'ok' : 'err'); };
+  let signup = false;
+  $('#aMode').onclick = () => { signup = !signup; $('#aT').textContent = signup ? 'Create admin account' : 'Admin login'; $('#aGo').textContent = signup ? 'Create account' : 'Log in'; $('#aMode').textContent = signup ? 'I already have an account' : 'Create admin account'; $('#pw').autocomplete = signup ? 'new-password' : 'current-password'; msg(''); };
+  $('#aForgot').onclick = async e => { e.preventDefault(); const em = $('#em').value.trim(); if (!em) return msg('Type your email first.'); const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.href.split('#')[0] }); msg(error ? error.message : 'Check your email for a reset link.', !error); };
+  $('#aF').onsubmit = async e => {
+    e.preventDefault(); const email = $('#em').value.trim(), password = $('#pw').value; $('#aGo').disabled = true; msg('');
+    const r = signup ? await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.href.split('#')[0] } }) : await sb.auth.signInWithPassword({ email, password });
+    $('#aGo').disabled = false;
+    if (r.error) return msg(r.error.message);
+    if (signup && !r.data.session) return msg('Account created. Open the confirmation email, then log in here.', true);
+    enter();
+  };
+  $('#out').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+  // Password reset links land here with a recovery session.
+  sb.auth.onAuthStateChange(async (ev) => { if (ev === 'PASSWORD_RECOVERY') { const p = prompt('New password (at least 8 characters)'); if (p && p.length >= 8) { const { error } = await sb.auth.updateUser({ password: p }); alert(error ? error.message : 'Password updated.'); } } });
+
+  async function enter() {
+    const { data } = await sb.auth.getSession(); if (!data.session) return;
+    const u = data.session.user;
+    const claim = await sb.rpc('claim_first_admin');
+    if (claim.error) { msg('The FitMe database is not set up yet. Run the files in supabase/migrations first.'); return; }
+    const adm = await sb.rpc('is_admin');
+    if (!adm.data) { msg('This account is not an admin. Ask the FitMe owner to add you.'); await sb.auth.signOut(); return; }
+    $('#auth').classList.add('hide'); $('#dash').classList.remove('hide');
+    $('#who').textContent = 'Signed in as ' + (u.email || u.phone) + (claim.data ? ' · you are now the owner admin' : '');
+    load();
+  }
+  async function load() {
+    const p = await sb.from('profiles').select('id,phone,name,created_at').order('created_at', { ascending: false }).limit(200);
+    $('#sM').textContent = p.data ? p.data.length : '–';
+    $('#mem').innerHTML = p.error ? esc(p.error.message) : p.data.length ? `<table><tr><th>Name</th><th>Mobile</th><th>Joined</th></tr>${p.data.map(x => `<tr><td>${esc(x.name || '—')}</td><td>${esc(x.phone || '—')}</td><td>${esc((x.created_at || '').slice(0, 10))}</td></tr>`).join('')}</table>` : 'No members have signed in with a verified number yet.';
+    for (const [coll, el] of [['bookings', '#sB'], ['chats', '#sC']]) { const r = await sb.from('docs').select('path', { count: 'exact', head: true }).eq('coll', coll); $(el).textContent = r.count ?? '–'; }
+    const v = await sb.from('exercise_videos').select('id,name,muscle_group,trainer_gender,published').order('name');
+    if (v.error) { $('#vid').textContent = 'Video table not set up yet (run migration 0002 and the seed).'; return; }
+    $('#sV').textContent = v.data.filter(x => x.published).length;
+    $('#vid').innerHTML = `<table><tr><th>Clip</th><th>Muscles</th><th>Trainer</th><th>Shown</th></tr>${v.data.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.muscle_group)}</td><td>${esc(x.trainer_gender)}</td><td><input type="checkbox" data-v="${esc(x.id)}" ${x.published ? 'checked' : ''} style="width:auto"></td></tr>`).join('')}</table>`;
+    document.querySelectorAll('[data-v]').forEach(c => c.onchange = async () => { const { error } = await sb.from('exercise_videos').update({ published: c.checked, updated_at: new Date().toISOString() }).eq('id', c.dataset.v); if (error) { alert(error.message); c.checked = !c.checked; } });
+  }
+  enter();
+  fetch('icon.svg').then(r => r.text()).then(t => { $('#lg').innerHTML = t; }).catch(() => {});
+})();
+</script>
+</body></html>
