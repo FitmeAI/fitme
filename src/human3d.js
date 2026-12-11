@@ -98,7 +98,17 @@ function pose(m, f, S, up) {
     B.Neck.getWorldQuaternion(qW); qW.premultiply(qTmp.setFromAxisAngle(V(0, 0, 1), a * .8)); B.Neck.parent.getWorldQuaternion(qP); B.Neck.quaternion.copy(qP.invert().multiply(qW)); B.Neck.updateMatrixWorld(true); }
   // limbs: two-bone IK to the 2D hand and foot positions, bending the way the 2D elbow or knee bends
   const arms = fr ? (f.ah[0] < f.bh[0] ? [['R', 'ae', 'ah'], ['L', 'be', 'bh']] : [['L', 'ae', 'ah'], ['R', 'be', 'bh']]) : up ? [['R', 'be', 'bh'], ['L', 'ae', 'ah']] : [['L', 'be', 'bh'], ['R', 'ae', 'ah']];
-  for (const [s, e, h] of arms) ik(B[s + '_UpperArm'], B[s + '_Forearm'], B[s + '_Hand'], P(f[h]), D(f.n, f[e]), D(f.n, f[h]));
+  for (const [s, e, h] of arms) {
+    // free hands follow the 2D arm shape from the real 3D shoulder, scaled to the 3D arm, so curls, rows and presses get full range;
+    // hands resting on the floor, a bench or a bar go to the exact spot instead
+    let T = P(f[h]);
+    if (f[h][1] < 88 && !(m.plant && m.plant[h])) {
+      const arm3 = m.armLen || (m.armLen = (() => { const a = B.L_UpperArm.getWorldPosition(V()), b = B.L_Forearm.getWorldPosition(V()), c = B.L_Hand.getWorldPosition(V()); return a.distanceTo(b) + b.distanceTo(c); })());
+      const arm2 = (Math.hypot(f.n[0] - f[e][0], f.n[1] - f[e][1]) + Math.hypot(f[e][0] - f[h][0], f[e][1] - f[h][1])) * S;
+      const sh = B[s + '_UpperArm'].getWorldPosition(V()); T = sh.clone().add(D(f.n, f[h]).multiplyScalar(arm3 / Math.max(arm2, .01) * .97)); T.z = 0;
+    }
+    ik(B[s + '_UpperArm'], B[s + '_Forearm'], B[s + '_Hand'], T, D(f.n, f[e]), D(f.n, f[h]));
+  }
   const legs = fr ? (f.lf[0] < f.rf[0] ? [['R', 'lk', 'lf'], ['L', 'rk', 'rf']] : [['L', 'lk', 'lf'], ['R', 'rk', 'rf']]) : up ? [['R', 'rk', 'rf'], ['L', 'lk', 'lf']] : [['L', 'rk', 'rf'], ['R', 'lk', 'lf']];
   for (const [s, k, ft] of legs) {
     ik(B[s + '_Thigh'], B[s + '_Calf'], B[s + '_Foot'], V((f[ft][0] - 50) * S, (96 - f[ft][1]) * S + m.ank, 0), D(f.p, f[k]), D(f.p, f[ft]));
@@ -146,6 +156,9 @@ function bench(a, b) {
 }
 function buildProps(m, k, S) {
   if (m.props) { scene.remove(m.props.g); }
+  { const B0 = mirF(FIGANIM.spec(k).B, m.mir), ln = FIGANIM.eqFor(k).eqs.filter(e => e[0] === 'ln' || e[0] === 'bar').map(e => m.mir ? [e[0], 100 - e[1], e[2], 100 - e[3], e[4]] : e);
+    const near = (q, e) => { const ax = e[1], ay = e[2], bx = e[3], by = e[4], dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1, u = Math.max(0, Math.min(1, ((q[0] - ax) * dx + (q[1] - ay) * dy) / l2)); return Math.hypot(q[0] - ax - dx * u, q[1] - ay - dy * u) < 6; };
+    m.plant = { ah: ln.some(e => near(B0.ah, e)), bh: ln.some(e => near(B0.bh, e)) }; }
   const g = new THREE.Group(), items = [], P = pt => V((pt[0] - 50) * S, (96 - pt[1]) * S, 0);
   const { eqs: eq0, att } = FIGANIM.eqFor(k);
   const eqs = eq0.map(e => m.mir ? e.map((v, i) => (i === 1 || (i === 3 && !['pl', 'wh', 'db', 'dbv', 'kb'].includes(e[0]))) ? 100 - v : v) : e);
@@ -162,7 +175,7 @@ function buildProps(m, k, S) {
     else if (t === 'pl') { if (held.length) { o = barbell(true); mode = 'hands'; } else o = plate((e[3] || 6) * S); }
     else if (t === 'wh') { o = cyl((e[3] || 5) * S, .06, rubber()); if (held.length) mode = 'hands'; }
     else if (t === 'ln' && Math.max(e[2], e[4]) < 16 && Math.abs(e[2] - e[4]) < 3) { o = barbell(false, 1.3); mode = 'static'; e = ['bar', e[1], e[2], e[3], e[4]]; for (const z of [-.62, .62]) { const p = P([e[1], e[2]]); const post = cyl(.025, p.y, mat('frame', 0x3a3e45, { metalness: .6 }), 'y'); post.position.set(0, -p.y / 2, z); o.add(post); } }
-    else if (t === 'ln') { o = bench(P([e[1], e[2]]), P([e[3], e[4]])); mode = a.some(Boolean) ? 'move' : 'static'; }
+    else if (t === 'ln') { o = bench(P([e[1], e[2]]), P([e[3], e[4]])); { const one = eqs.some((q, j) => ['db', 'dbv', 'kb'].includes(q[0]) && (att[j] || []).some(x => x === 'ah' || x === 'bh')) && !eqs.some((q, j) => q[0] === 'bb'); const hj = eqs.map((q, j) => ['db', 'dbv', 'kb'].includes(q[0]) ? (att[j] || []).find(x => x === 'ah' || x === 'bh') : null).filter(Boolean); if (one && hj.length === 1 && !m.front) { const side = m.up ? (hj[0] === 'bh' ? 'R' : 'L') : (hj[0] === 'bh' ? 'L' : 'R'); o.position.z = side === 'L' ? -.2 : .2; } } mode = a.some(Boolean) ? 'move' : 'static'; }
     else if (t === 'cb') { o = cyl(.006, 1, mat('cable', 0x222222), 'y'); mode = 'cable'; }
     if (!o) return;
     const base = e[0] === 'ln' ? V() : e[0] === 'bar' ? P([(e[1] + e[3]) / 2, (e[2] + e[4]) / 2]) : P([e[1], e[2]]);
