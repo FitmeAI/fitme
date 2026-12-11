@@ -46,6 +46,27 @@ jobs:
           mv video/_meta.tsv.new video/_meta.tsv
           ls -la video | head -100
           du -sh video
+      - name: Licence metadata (title, creator, page) from each Pexels page
+        run: |
+          python3 - <<'PY'
+          import re, json, subprocess, html
+          rows=[l.rstrip('\n').split('\t') for l in open('video/_meta.tsv') if l.strip()]
+          out={}
+          try: out=json.load(open('video/_credits.json'))
+          except Exception: pass
+          for r in rows:
+              key, vid = r[0], r[1]
+              if out.get(key, {}).get('creator'): continue
+              try:
+                  h=subprocess.run(['curl','-fsSL','-A','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36','-w','\n%{url_effective}',f'https://www.pexels.com/video/{vid}/'],capture_output=True,text=True,timeout=40).stdout
+                  url=h.rsplit('\n',1)[-1]
+                  t=re.search(r'<meta property="og:title" content="([^"]+)"',h)
+                  c=re.search(r'"author"\s*:\s*\{[^}]*"name"\s*:\s*"([^"]+)"',h) or re.search(r'Video by ([^"<]+?) (?:on|from) Pexels',h)
+                  out[key]={'pexels_id':vid,'title':html.unescape(t.group(1)) if t else '','creator':html.unescape(c.group(1)).strip() if c else '','source_url':url if '/video/' in url else f'https://www.pexels.com/video/{vid}/'}
+                  print(key, out[key])
+              except Exception as e: print('meta failed', key, e)
+          json.dump(out, open('video/_credits.json','w'), indent=1)
+          PY
       - name: Review sheet
         run: |
           ls video/*.jpg >/dev/null 2>&1 && montage video/[!_]*.jpg -label '%t' -tile 6x -geometry 240x240+4+4 -background '#111' -fill white video/_sheet.jpg || true
