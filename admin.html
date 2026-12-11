@@ -20,6 +20,12 @@
   table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}
   .tag{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--card2);font-size:12px}
   .hide{display:none}a{color:var(--lime)}
+  .chats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px}@media(max-width:700px){.chats{grid-template-columns:1fr}}
+  .ci{display:block;width:100%;text-align:left;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;font-weight:400}.ci.on{border-color:var(--lime)}.ci b{display:flex;justify-content:space-between;gap:8px}.ci .dot{width:9px;height:9px;border-radius:50%;background:var(--lime);display:inline-block}
+  .ci span{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cview{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:200px;display:flex;flex-direction:column}
+  .msgs{flex:1;overflow:auto;max-height:55vh;display:flex;flex-direction:column;gap:8px;padding-bottom:8px}
+  .m{max-width:85%;padding:8px 12px;border-radius:14px;background:#2a2a2a;white-space:pre-wrap;word-wrap:break-word}.m.c{align-self:flex-end;background:var(--lime);color:#111}.m small{display:block;opacity:.6;font-size:11px;margin-top:3px}
   .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;margin-bottom:18px}.logo i{width:34px;height:34px;display:block}
 </style></head><body><div class="wrap">
 <div class="logo"><i id="lg"></i>FitMe AI <span class="tag">Admin</span></div>
@@ -43,6 +49,8 @@
     <div class="card stat"><span class="mute small">Member chats</span><b id="sC">–</b></div>
     <div class="card stat"><span class="mute small">Trainer videos</span><b id="sV">–</b></div>
   </div>
+  <div class="card"><div class="row between"><h2>Member chats</h2><span class="tag" id="unr"></span></div>
+    <div class="chats"><div id="clist" class="small mute">Loading…</div><div id="cview" class="cview"><p class="mute small">Pick a chat to read and reply.</p></div></div></div>
   <div class="card"><h2>Members</h2><div id="mem" class="small mute">Loading…</div></div>
   <div class="card"><h2>Exercise video library</h2><p class="small mute">Turn a clip off to hide it from members. Edit details in the Supabase table editor (table exercise_videos).</p><div id="vid" class="small mute">Loading…</div></div>
   <div class="card"><h2>Coach tools</h2><p class="small mute">Live sessions, bookings and member chats are managed in the app's Live tab while signed in as admin.</p><a href="./#live">Open the coach dashboard in the app</a></div>
@@ -81,17 +89,52 @@
     $('#who').textContent = 'Signed in as ' + (u.email || u.phone) + (claim.data ? ' · you are now the owner admin' : '');
     load();
   }
-  async function load() {
+  let load = async function () {
     const p = await sb.from('profiles').select('id,phone,name,created_at').order('created_at', { ascending: false }).limit(200);
     $('#sM').textContent = p.data ? p.data.length : '–';
     $('#mem').innerHTML = p.error ? esc(p.error.message) : p.data.length ? `<table><tr><th>Name</th><th>Mobile</th><th>Joined</th></tr>${p.data.map(x => `<tr><td>${esc(x.name || '—')}</td><td>${esc(x.phone || '—')}</td><td>${esc((x.created_at || '').slice(0, 10))}</td></tr>`).join('')}</table>` : 'No members have signed in with a verified number yet.';
-    for (const [coll, el] of [['bookings', '#sB'], ['chats', '#sC']]) { const r = await sb.from('docs').select('path', { count: 'exact', head: true }).eq('coll', coll); $(el).textContent = r.count ?? '–'; }
+    for (const [coll, el] of [['bookings', '#sB']]) { const r = await sb.from('docs').select('path', { count: 'exact', head: true }).eq('coll', coll); $(el).textContent = r.count ?? '–'; }
     const v = await sb.from('exercise_videos').select('id,name,muscle_group,trainer_gender,published').order('name');
     if (v.error) { $('#vid').textContent = 'Video table not set up yet (run migration 0002 and the seed).'; return; }
     $('#sV').textContent = v.data.filter(x => x.published).length;
     $('#vid').innerHTML = `<table><tr><th>Clip</th><th>Muscles</th><th>Trainer</th><th>Shown</th></tr>${v.data.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.muscle_group)}</td><td>${esc(x.trainer_gender)}</td><td><input type="checkbox" data-v="${esc(x.id)}" ${x.published ? 'checked' : ''} style="width:auto"></td></tr>`).join('')}</table>`;
     document.querySelectorAll('[data-v]').forEach(c => c.onchange = async () => { const { error } = await sb.from('exercise_videos').update({ published: c.checked, updated_at: new Date().toISOString() }).eq('id', c.dataset.v); if (error) { alert(error.message); c.checked = !c.checked; } });
   }
+  /* ---------- Member chats (the same chats members use in the app's Live tab) ---------- */
+  let CH = [], NM = {}, open = null;
+  const fmt = t => new Date(t).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  async function loadChats() {
+    const r = await sb.from('docs').select('doc_id,data').eq('coll', 'chats');
+    if (r.error) { $('#clist').textContent = r.error.message; return; }
+    CH = r.data.map(x => Object.assign({ id: x.doc_id }, x.data)).sort((a, b) => (b.updated || 0) - (a.updated || 0));
+    const need = CH.map(c => c.id).filter(i => !(i in NM));
+    if (need.length) { const p = await sb.from('profiles').select('id,name,phone').in('id', need); (p.data || []).forEach(x => { NM[x.id] = x.name || x.phone || 'Member'; }); need.forEach(i => { NM[i] = NM[i] || 'Member'; }); }
+    const n = CH.filter(c => c.unreadCoach).length; $('#unr').textContent = n ? n + ' unread' : 'All read'; $('#sC').textContent = CH.length;
+    $('#clist').innerHTML = CH.length ? CH.map(c => { const last = (c.msgs || []).slice(-1)[0]; return `<button class="ci${open === c.id ? ' on' : ''}" data-c="${esc(c.id)}"><b>${esc(NM[c.id])}${c.unreadCoach ? '<i class="dot" aria-label="unread"></i>' : ''}</b><span>${last ? (last.from === 'coach' ? 'You: ' : '') + esc(last.t) : ''}</span><span>${c.updated ? fmt(c.updated) : ''}</span></button>`; }).join('') : 'No member has messaged yet.';
+    document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { open = b.dataset.c; showChat(); loadChats(); });
+    if (open) showChat(true);
+  }
+  function showChat(keepInput) {
+    const c = CH.find(x => x.id === open); if (!c) return;
+    const typed = keepInput && $('#rIn') ? $('#rIn').value : '';
+    $('#cview').innerHTML = `<b style="margin-bottom:8px">${esc(NM[c.id])}</b><div class="msgs" id="msgs">${(c.msgs || []).map(m => `<div class="m ${m.from === 'coach' ? 'c' : ''}">${esc(m.t)}<small>${m.from === 'coach' ? 'You' : esc(NM[c.id])} · ${fmt(m.at)}</small></div>`).join('') || '<p class="mute small">No messages yet.</p>'}</div>
+      <form id="rF" class="row" style="flex-wrap:nowrap"><input id="rIn" placeholder="Reply to ${esc(NM[c.id])}…" autocomplete="off" maxlength="2000"><button>Send</button></form>`;
+    $('#rIn').value = typed; const box = $('#msgs'); box.scrollTop = box.scrollHeight;
+    if (c.unreadCoach) save(c.id, d => { d.unreadCoach = false; });
+    $('#rF').onsubmit = async e => { e.preventDefault(); const t = $('#rIn').value.trim(); if (!t) return; $('#rIn').value = ''; await save(c.id, d => { d.msgs = (d.msgs || []).concat([{ from: 'coach', t: t.slice(0, 2000), at: Date.now() }]).slice(-200); d.updated = Date.now(); d.unreadMember = true; d.unreadCoach = false; }); loadChats(); };
+  }
+  // Read the latest copy before writing so a member's new message is never overwritten.
+  async function save(uid, fn) {
+    const r = await sb.from('docs').select('data').eq('path', 'chats/' + uid).maybeSingle();
+    const d = JSON.parse(JSON.stringify((r.data && r.data.data) || { msgs: [] })); fn(d);
+    const { error } = await sb.from('docs').upsert({ path: 'chats/' + uid, coll: 'chats', doc_id: uid, data: d, updated_at: new Date().toISOString() });
+    if (error) alert(error.message);
+  }
+  function liveChats() {
+    sb.channel('admin-chats').on('postgres_changes', { event: '*', schema: 'public', table: 'docs', filter: 'coll=eq.chats' }, () => loadChats()).subscribe();
+    setInterval(loadChats, 30000); // fallback if realtime is unavailable
+  }
+  const _load = load; load = async () => { await _load(); loadChats(); liveChats(); };
   enter();
   fetch('icon.svg').then(r => r.text()).then(t => { $('#lg').innerHTML = t; }).catch(() => {});
 })();
