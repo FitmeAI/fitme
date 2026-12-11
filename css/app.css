@@ -672,3 +672,11 @@ body.light .ov{--bg:#050505;--card:#141414;--card2:#1f1f1f;--glass:#161616e6;--i
 .ytbox iframe{width:100%;border:0;border-radius:12px;margin-top:8px}
 
 .sheetov label.row{flex-wrap:nowrap;align-items:center;gap:8px}.sheetov .dev .tag,.sheetov .dev .btn{flex:none;white-space:nowrap}
+/* Chat attachments */
+.composer .attach{flex:none;width:48px;padding:0;display:grid;place-items:center;cursor:pointer}.composer .attach svg{width:20px;height:20px}
+.fchip{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:8px 10px;max-width:100%}
+.fchip>span{display:flex;flex-direction:column;min-width:0}.fchip b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fchip small{font-size:11px;color:var(--mute)}
+.fchip .fic{width:34px;height:34px;border-radius:9px;background:#1d6f42;color:#fff;display:grid;place-items:center;flex:none}.fchip .fic svg{width:18px;height:18px}
+.fchip .fx{margin-left:auto;background:none;border:0;color:var(--mute);font-size:16px;cursor:pointer;padding:4px 6px}
+.fchip.in-msg{margin-bottom:6px;background:#0002;border-color:#0003}
+.msg.me .fchip small{color:#2b3a00}.msg.me .fchip b{color:#111}

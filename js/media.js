@@ -65,7 +65,7 @@
   let LIB = null, libP = null; const POS = {};
   function loadLib() {
     if (LIB) return Promise.resolve(LIB);
-    return libP || (libP = fetch(base + 'data/videos.json?v=' + (window.FM_V || 55)).then(r => r.json()).then(j => {
+    return libP || (libP = fetch(base + 'data/videos.json?v=' + (window.FM_V || 57)).then(r => r.json()).then(j => {
       LIB = { byKey: {}, byEx: {}, list: j.videos || [] };
       LIB.list.forEach(x => { LIB.byKey[x.id] = x; (x.exercises || []).forEach(e => { (LIB.byEx[e] = LIB.byEx[e] || []).push(x); }); });
       window.dispatchEvent(new Event('fm:lib'));

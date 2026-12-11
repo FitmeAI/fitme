@@ -7,7 +7,7 @@ Deno.serve(async (req) => {
     const key = Deno.env.get("ANTHROPIC_API_KEY");
     if (!key) return new Response(JSON.stringify({ error: "not configured" }), { status: 503, headers: { ...cors, "Content-Type": "application/json" } });
     const { messages } = await req.json();
-    const msgs = (Array.isArray(messages) ? messages : []).slice(-14).map((m: any) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content || "").slice(0, 6000) }));
+    const msgs = (Array.isArray(messages) ? messages : []).slice(-14).map((m: any) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content || "").slice(0, 16000) }));
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },

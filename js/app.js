@@ -1514,17 +1514,29 @@ after.food = () => {
 };
 
 /* ---------- Coach chat ---------- */
-let sampler, sampleTried = false, chatBusy = false;
+let sampler, sampleTried = false, chatBusy = false, chatFile = null;
+const SHEET_IC = `<i class="fic">${icon('M4 3h11l5 5v13H4zM14 3v6h6M8 13h8M8 17h8M12 11v8')}</i>`;
+const withFile = m => m.file && m.file.text ? `${m.content}\n\n[The user attached the spreadsheet "${m.file.name}". Its contents, tab-separated:]\n${m.file.text}` : m.content;
 async function getSampler() { if (!sampleTried) { sampleTried = true; try { sampler = window.claude?.use ? await claude.use('sample') : null; } catch (e) { sampler = null; } } return sampler; }
 function vCoach() {
   return `<section class="stack"><h1>Your coach</h1><p class="muted">Ask anything: swap an exercise, adjust today, what to eat, how to fix your squat.</p>
-    <div class="chat" id="chat">${(S.chat.length ? S.chat : [{ role: 'assistant', content: `Hi ${S.profile.name}! I know your goal (${GOALS[S.profile.goal].n.toLowerCase()}), your schedule and your health notes. How are you feeling today?` }]).map(m => `<div class="msg ${m.role === 'user' ? 'me' : 'ai'}">${esc(m.content)}</div>`).join('')}</div>
+    <div class="chat" id="chat">${(S.chat.length ? S.chat : [{ role: 'assistant', content: `Hi ${S.profile.name}! I know your goal (${GOALS[S.profile.goal].n.toLowerCase()}), your schedule and your health notes. How are you feeling today? You can also attach an Excel or CSV sheet, like a workout log or diet plan.` }]).map(m => `<div class="msg ${m.role === 'user' ? 'me' : 'ai'}">${m.file ? `<span class="fchip in-msg">${SHEET_IC}<span><b>${esc(m.file.name)}</b><small>${esc(m.file.info)}</small></span></span>` : ''}${esc(m.content)}</div>`).join('')}</div>
     <div class="row">${['I feel tired today','Quick 15-minute session','Make today harder','Swap an exercise, my shoulder hurts','High-protein breakfast ideas'].map(q => `<button class="chip" data-ask2="${esc(q)}">${q}</button>`).join('')}</div>
-    <form class="composer" id="cf"><input class="in" id="ci" placeholder="Ask your coach…" autocomplete="off"><button class="btn" ${chatBusy ? 'disabled' : ''}>Send</button></form>
+    ${chatFile ? `<div class="fchip pend">${SHEET_IC}<span><b>${esc(chatFile.name)}</b><small>${esc(chatFile.info)}</small></span><button type="button" class="fx" id="cfx" aria-label="Remove attachment">✕</button></div>` : ''}
+    <form class="composer" id="cf"><label class="btn ghost attach" aria-label="Attach Excel or CSV" title="Attach Excel or CSV">${icon('M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9')}<input type="file" id="cfile" accept=".xlsx,.xlsm,.csv,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></label><input class="in" id="ci" placeholder="${chatFile ? 'What should I do with this sheet?' : 'Ask your coach…'}" autocomplete="off"><button class="btn" ${chatBusy ? 'disabled' : ''}>Send</button></form>
     ${S.chat.length ? '<button class="btn ghost sm" id="clr">Clear chat</button>' : ''}</section>`;
 }
 after.coach = () => {
-  $('#cf').addEventListener('submit', e => { e.preventDefault(); const v = $('#ci').value.trim(); if (v) sendChat(v); });
+  $('#cf').addEventListener('submit', e => { e.preventDefault(); const v = $('#ci').value.trim(); if (v || chatFile) sendChat(v || 'Please look at my spreadsheet and tell me what you see.'); });
+  $('#cfile').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const book = await FMSheets.read(f), sum = FMSheets.summary(book), rows = sum.reduce((a, x) => a + x.rows, 0);
+      chatFile = { name: f.name, text: FMSheets.toText(book), sum, info: `${book.sheets.length > 1 ? book.sheets.length + ' sheets · ' : ''}${rows} row${rows === 1 ? '' : 's'}${sum[0] && sum[0].cols.length ? ' · ' + sum[0].cols.length + ' columns' : ''}` };
+      render(); $('#ci')?.focus();
+    } catch (err) { toast(err.message || 'Could not read that file'); }
+  });
+  $('#cfx')?.addEventListener('click', () => { chatFile = null; render(); });
   document.querySelectorAll('[data-ask2]').forEach(b => b.addEventListener('click', () => sendChat(b.dataset.ask2)));
   $('#clr')?.addEventListener('click', () => { S.chat = []; save(); render(); });
   const c = $('#chat'); c.lastElementChild?.scrollIntoView({ block: 'nearest' });
@@ -1541,22 +1553,34 @@ ${(() => { const r = readiness(); return r ? `Wearable data (${r.latestKey}): re
 }
 async function sendChat(text) {
   if (chatBusy) return;
-  S.chat.push({ role: 'user', content: text }); chatBusy = true; render();
+  const um = { role: 'user', content: text }; if (chatFile) { um.file = chatFile; chatFile = null; }
+  S.chat.push(um); chatBusy = true; render();
   const box = $('#chat'); const out = document.createElement('div'); out.className = 'msg ai'; out.textContent = 'Thinking…'; box?.appendChild(out); out.scrollIntoView({ block: 'nearest' });
   const smp = await getSampler(); let reply = '';
   if (smp) {
     try {
-      const msgs = S.chat.slice(-12).map(m => ({ role: m.role, content: m.content }));
+      const msgs = S.chat.slice(-12).map((m, i, a) => ({ role: m.role, content: i >= a.length - 6 ? withFile(m) : m.content }));
       msgs[0] = { role: msgs[0].role, content: msgs[0].role === 'user' ? context() + '\n\nUser says: ' + msgs[0].content : msgs[0].content };
       if (msgs[0].role !== 'user') msgs.unshift({ role: 'user', content: context() + '\n\n(Conversation so far follows.)' }), msgs.splice(1, 0, { role: 'assistant', content: 'Understood.' });
       const r = await smp(msgs, { cache: false, onText: ({ text }) => { out.textContent = text; },
         tools: [{ name: 'adjust_today', description: "Change today's workout intensity. mode: recovery (swap to mobility), lighter (one set fewer), harder (one set more), normal (reset).", inputSchema: { type: 'object', properties: { mode: { type: 'string', enum: ['recovery', 'lighter', 'harder', 'normal'] } }, required: ['mode'] },
           execute: ({ mode }) => { if (mode === 'normal') delete S.mode[dkey()]; else S.mode[dkey()] = mode; save(); return { ok: true, today: dayPlan(new Date()).title }; } }] });
       reply = r.text;
-    } catch (e) { reply = e?.code === 'rate_limited' ? 'I’m getting a lot of questions right now. Try again in a minute.' : offline(text); }
-  } else reply = offline(text);
+    } catch (e) { reply = e?.code === 'rate_limited' ? 'I’m getting a lot of questions right now. Try again in a minute.' : (um.file ? sheetReply(um.file) : offline(text)); }
+  } else reply = um.file ? sheetReply(um.file) : offline(text);
   S.chat.push({ role: 'assistant', content: reply || offline(text) }); chatBusy = false; save();
   if (tab === 'coach') render();
+}
+// Without the AI connection the coach still reads the sheet on the device and summarises it.
+function sheetReply(f) {
+  const parts = (f.sum || []).map(x => {
+    if (!x.rows) return `Sheet "${x.sheet}" is empty.`;
+    const st = x.stats.slice(0, 6).map(c => `${c.col}: ${c.first} → ${c.last} (average ${c.avg}, range ${c.min}–${c.max})`).join('; ');
+    return `Sheet "${x.sheet}": ${x.rows} row${x.rows === 1 ? '' : 's'} with columns ${x.cols.slice(0, 8).join(', ')}${x.cols.length > 8 ? '…' : ''}.${st ? ' Numbers: ' + st + '.' : ''}`;
+  });
+  const w = (f.sum || []).flatMap(x => x.stats).find(c => /weight|kg|lb/i.test(c.col));
+  const trend = w ? ` Your ${w.col.toLowerCase()} went from ${w.first} to ${w.last}${w.last < w.first ? ', nice progress' : ''}.` : '';
+  return `I opened ${f.name}. ${parts.join(' ')}${trend} When the full AI coach is switched on I can go through it line by line and adjust your plan from it.`;
 }
 function offline(t) {
   const s = t.toLowerCase(), p = S.profile;
