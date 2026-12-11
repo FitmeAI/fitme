@@ -16,3 +16,11 @@ FitMe is a personal fitness coaching web app: mobile-number (SMS code) login, a 
 3. Put your project URL and publishable key in `js/config.js`.
 4. Host the folder (GitHub Pages: Settings → Pages → Deploy from branch `main`, root).
 5. The first person to log in becomes the coach admin.
+
+## Connected workout system (December 2026)
+Real-trainer exercise videos, music (Apple Music, Spotify, YouTube Music), TV casting and AirPlay, and iOS/Android
+apps with Capacitor. Start with [docs/CONNECTED_WORKOUT_PLAN.md](docs/CONNECTED_WORKOUT_PLAN.md). Setup guides:
+[Apple Music](docs/APPLE_MUSIC_SETUP.md), [Spotify](docs/SPOTIFY_SETUP.md), [YouTube](docs/YOUTUBE_INTEGRATION.md),
+[Google Cast](docs/GOOGLE_CAST_SETUP.md), [iOS](docs/APPLE_DEVELOPER_CONFIG.md), [Android](docs/ANDROID_CONFIG.md),
+[Deployment](docs/DEPLOYMENT.md), [Video library](docs/VIDEO_LIBRARY.md), [Testing report](docs/TESTING_REPORT.md),
+[Known limitations](docs/KNOWN_LIMITATIONS.md). Environment template: `.env.example`.

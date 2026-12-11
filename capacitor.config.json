@@ -1,0 +1,10 @@
+{
+  "appId": "ai.fitme.app",
+  "appName": "FitMe AI",
+  "webDir": "www",
+  "ios": { "contentInset": "never", "allowsLinkPreview": false, "limitsNavigationsToAppBoundDomains": false },
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 1200, "backgroundColor": "#000000", "showSpinner": false }
+  }
+}

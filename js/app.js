@@ -1301,13 +1301,14 @@ after.train = () => {
 function showEx(id) {
   const e = exById(id), ov = document.createElement('div'); ov.className = 'ov';
   ov.innerHTML = `<div class="in2 stack"><div class="ovbar"><button class="backbtn" data-x aria-label="Back">${icon('M15 5l-7 7 7 7')}<span>Back</span></button><h2>${esc(e.n)}</h2></div>
-    <div class="stage" style="color:var(--limeInk)">${fig(figKey(e.id, e.p), 'fig')}</div>
+    ${exStage(e)}
     <div class="row"><span class="tag">${esc(e.m)}</span><span class="tag">${LEVELS[e.lvl].n}</span><span class="tag">${[...e.eq].map(c => ({ g: 'Gym', d: 'Dumbbells', b: 'Bodyweight' })[c]).join(' · ')}</span></div>
     <div class="card"><h3>How to do it</h3><ol class="steps">${e.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>
     <div class="grid g2"><div class="card"><h3>Coaching cues</h3><ul class="steps">${e.cues.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div><div class="card"><h3>Common mistakes</h3><ul class="steps">${e.mistakes.map(s => `<li>${esc(s)}</li>`).join('') || '<li>Rushing the reps</li>'}</ul></div></div>
     ${e.avoid.some(a => S.profile.cond.includes(a)) ? '<div class="card warn"><p>Given your health answers, keep this light and pain-free, or swap it for an easier option.</p></div>' : ''}
     ${e.track ? `<button class="btn block" data-form="${e.track}">Check my form with AI</button>` : ''}</div>`;
   document.body.appendChild(ov);
+  window.FMMedia && FMMedia.wire(ov, fig(figKey(e.id, e.p), 'fig'));
   ov.querySelector('[data-x]').onclick = () => ov.remove();
   ov.querySelector('[data-form]')?.addEventListener('click', ev => { formEx = ev.target.dataset.form; ov.remove(); go('form'); });
 }
@@ -1346,6 +1347,7 @@ function startFlow(id) { openPlayer(D.flows.find(f => f.id === id).n, flowSteps(
 function startClass(id) { openPlayer(D.classes.find(c => c.id === id).n, classSteps(id)); }
 function openPlayer(title, steps) {
   PL = { title, steps, i: 0, t0: Date.now(), end: 0, paused: false, left: 0, log: [] };
+  if (window.FMMedia) { FMMedia.keepAwake(true); FMMedia.set('workout', { active: true, paused: false, title, steps: steps.length, step: 1 }); }
   const ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'player'; document.body.appendChild(ov);
   plStep(0);
 }
@@ -1359,17 +1361,21 @@ function plStep(i) {
     <div class="row between"><button class="btn ghost sm" id="plX">End</button><b>${esc(PL.title)}</b><button class="btn ghost sm" id="plV" aria-pressed="${voiceOn}">${voiceOn ? 'Voice on' : 'Voice off'}</button></div>
     <div class="bar"><i style="width:${pct}%"></i></div>
     <div class="row between small muted"><span>${esc(s.group)}</span><span class="num">${PL.i + 1} / ${PL.steps.length}</span></div>
-    <div class="stage" style="color:${s.type === 'rest' ? 'var(--sky)' : 'var(--limeInk)'}">${fig(s.fig, 'fig')}</div>
+    <div class="row between small muted plstat"><span>Done <b class="num">${plDoneCount()}</b> of ${plWorkCount()} moves</span><span class="num">${mmss(plLeft())} left of ${mmss(plTotal())}</span></div>
+    ${plStage(s, nxt)}
+    ${plMediaBar()}
+    <div id="plMini" class="plmini"></div>
     <div style="text-align:center"><h1>${esc(s.name)}</h1>${s.sub ? `<p class="muted">${esc(s.sub)}</p>` : ''}${s.set ? `<p class="muted">Set ${s.set} of ${s.sets}${s.rpe ? ' · ' + esc(s.rpe) : ''}</p>` : ''}${s.type === 'reps' && s.set === 1 && s.ex && overloadHint(s.ex.id, s.reps) ? `<p class="small" style="color:var(--lime)"><b>Coach:</b> ${esc(overloadHint(s.ex.id, s.reps))}</p>` : ''}</div>
     ${s.type === 'reps' ? `<div class="timer">${esc(s.reps)}<span style="font-size:24px"> reps</span></div>
       <div class="grid g2"><div><label class="f" for="lr">Reps done</label><input class="in" id="lr" type="number" inputmode="numeric" value="${parseInt(s.reps) || ''}"></div>${S.profile.where !== 'b' ? `<div><label class="f" for="lw">Weight (${S.profile.units === 'imperial' ? 'lb' : 'kg'})</label><input class="in" id="lw" type="number" inputmode="decimal" value="${esc(lastWeight(s.ex.id))}"></div>` : ''}</div>
       <button class="btn block" id="plDone">Set done</button>`
-      : `${s.calls ? `<div id="plCall" class="call">${esc(s.calls[0])}</div>` : ''}<div class="timer" id="plT">${mmss(s.sec)}</div><div class="row" style="justify-content:center"><button class="btn ghost" id="plP">Pause</button>${s.type === 'rest' ? '<button class="btn ghost" id="plAdd">+15s</button>' : ''}<button class="btn" id="plSkip">${s.type === 'rest' ? 'Skip rest' : 'Next'}</button></div>`}
+      : `${s.calls ? `<div id="plCall" class="call">${esc(s.calls[0])}</div>` : ''}<div class="timer" id="plT">${mmss(s.sec)}</div><div class="row" style="justify-content:center"><button class="btn ghost" id="plP">Pause</button><button class="btn ghost" id="plR" aria-label="Restart this exercise">Restart</button>${s.type === 'rest' ? '<button class="btn ghost" id="plAdd">+15s</button>' : ''}<button class="btn" id="plSkip">${s.type === 'rest' ? 'Skip rest' : 'Next'}</button></div>`}
     <div class="row between"><button class="btn ghost sm" id="plPrev" ${PL.i ? '' : 'disabled'}>Previous</button>${nxt ? `<span class="small muted">Next: ${esc(nxt.name)}</span>` : '<span class="small muted">Last one!</span>'}</div>
     ${s.ex ? `<details class="card"><summary>How to do it</summary><ol class="steps">${s.ex.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol><p class="small"><b>Cues:</b> ${s.ex.cues.map(esc).join(' · ')}</p>${s.ex.track ? `<button class="btn ghost sm" data-form2="${s.ex.track}">AI form check for this move</button>` : ''}</details>` : ''}
     ${s.tips ? `<div class="card"><ol class="steps">${s.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>` : ''}
   </div>`;
-  $('#plX').onclick = () => { if (PL.log.length || Date.now() - PL.t0 > 120000) plFinish(true); else { clearInterval(PL.tick); ov.remove(); PL = null; window.PROG_RUN = null; } };
+  plAfter(s);
+  $('#plX').onclick = () => { if (PL.log.length || Date.now() - PL.t0 > 120000) plFinish(true); else { clearInterval(PL.tick); ov.remove(); PL = null; window.PROG_RUN = null; plSave(); window.FMMedia && (FMMedia.set('workout', { active: false }), FMMedia.keepAwake(false)); } };
   $('#plV').onclick = () => { voiceOn = !voiceOn; if (voiceOn) say(s.name); plStep(PL.i); };
   $('#plPrev').onclick = () => plStep(PL.i - 1);
   ov.querySelector('[data-form2]')?.addEventListener('click', ev => { formEx = ev.target.dataset.form2; plFinish(true); go('form'); });
@@ -1378,7 +1384,7 @@ function plStep(i) {
     $('#plDone').onclick = () => { PL.log.push({ ex: s.ex.id, reps: +$('#lr').value || 0, kg: $('#lw') ? toKg(+$('#lw').value || 0) : 0 }); plStep(PL.i + 1); };
   } else {
     say(s.type === 'rest' ? `Rest. ${s.sec} seconds.` : `${s.name}. ${s.sec} seconds. Go!`);
-    PL.end = Date.now() + s.sec * 1000; PL.paused = false; PL.ci = -1; let warned = false;
+    PL.end = Date.now() + s.sec * 1000; PL.paused = false; PL.ci = -1; let warned = false; if (window.FMMedia) FMMedia.set('workout', s.type === 'rest' ? { rest: { endsAt: PL.end, seconds: s.sec }, timer: null } : { timer: { endsAt: PL.end, seconds: s.sec }, rest: null });
     PL.tick = setInterval(() => {
       if (PL.paused) return;
       const left = (PL.end - Date.now()) / 1000; const el = $('#plT'); if (!el) { clearInterval(PL.tick); return; }
@@ -1387,8 +1393,9 @@ function plStep(i) {
       if (!warned && left <= 3.5 && s.sec > 8) { warned = true; say(s.type === 'rest' ? 'Get ready' : 'Three, two, one'); }
       if (left <= 0) { clearInterval(PL.tick); plStep(PL.i + 1); }
     }, 200);
-    $('#plP').onclick = () => { PL.paused = !PL.paused; if (PL.paused) PL.left = PL.end - Date.now(); else PL.end = Date.now() + PL.left; $('#plP').textContent = PL.paused ? 'Resume' : 'Pause'; };
+    $('#plP').onclick = () => { PL.paused = !PL.paused; if (PL.paused) PL.left = PL.end - Date.now(); else PL.end = Date.now() + PL.left; $('#plP').textContent = PL.paused ? 'Resume' : 'Pause'; const v = ov.querySelector('video.exvid'); if (v) PL.paused ? v.pause() : v.play().catch(() => {}); plSave(); window.FMMedia && FMMedia.set('workout', { paused: PL.paused }); };
     $('#plSkip').onclick = () => plStep(PL.i + 1);
+    $('#plR').onclick = () => { PL.end = Date.now() + s.sec * 1000; PL.left = s.sec * 1000; warned = false; const v = ov.querySelector('video.exvid'); if (v) { v.currentTime = 0; v.play().catch(() => {}); } };
     $('#plAdd') && ($('#plAdd').onclick = () => { PL.end += 15000; });
   }
 }
@@ -1403,7 +1410,8 @@ function overloadHint(id, reps) {
 }
 function lastWeight(id) { for (let i = S.logs.workouts.length - 1; i >= 0; i--) { const s = (S.logs.workouts[i].sets || []).filter(x => x.ex === id && x.kg); if (s.length) { const k = s[s.length - 1].kg; return S.profile.units === 'imperial' ? Math.round(k * 2.2046) : k; } } return ''; }
 function plFinish(early) {
-  clearInterval(PL.tick);
+  clearInterval(PL.tick); const _pl = PL; PL = null; plSave(); PL = _pl;
+  if (window.FMMedia) { FMMedia.set('workout', { active: false }); FMMedia.keepAwake(false); }
   const min = Math.max(1, Math.round((Date.now() - PL.t0) / 60000)), vol = Math.round(PL.log.reduce((a, x) => a + x.reps * x.kg, 0));
   const kcal = Math.round(min * (S.profile.wkg * 0.075));
   S.logs.workouts.push({ d: dkey(), t: PL.title, min, sets: PL.log, vol, done: !early });
@@ -1981,7 +1989,7 @@ function gVWk() {
       <hr><h4 class="wkh">What you need</h4><div class="wkneed">${w.need.map(k => `<div class="wkn"><span>${icon(GWNEED[k][1])}</span>${GWNEED[k][0]}</div>`).join('')}</div>
       <hr><h4 class="wkh">Target areas</h4><div class="wkneed">${w.tgt.map(k => `<div class="wkn"><span class="wktgi" style="${bgph(GWTGT[k][1], 500)}"></span>${GWTGT[k][0]}</div>`).join('')}</div>
       <hr><div class="wkcoach"><span class="wkcl">${typeof FITME_LOGO !== 'undefined' ? FITME_LOGO : ''}</span><span class="grow"><b>Train with FitMe AI Coach</b><span class="small mute2">Animated demos and voice cues for every move</span></span></div>
-      ${w.sets.map(([r, ms], i) => `<h4 class="wkh">Set ${i + 1}${r > 1 ? ` · <em>Repeat ${r} times</em>` : ''}</h4><div class="wksets">${ms.map(([n, s, f]) => `<div class="wkmv"><span class="wkth">${fig(f)}</span><span class="grow"><b>${esc(n)}</b><span class="small mute2">${s} sec</span></span></div>`).join('')}</div>`).join('')}
+      ${w.sets.map(([r, ms], i) => `<h4 class="wkh">Set ${i + 1}${r > 1 ? ` · <em>Repeat ${r} times</em>` : ''}</h4><div class="wksets">${ms.map(([n, s, f]) => `<div class="wkmv"><span class="wkth">${wkThumb(n, f)}</span><span class="grow"><b>${esc(n)}</b><span class="small mute2">${s} sec</span></span></div>`).join('')}</div>`).join('')}
     </div>
     <div class="wkcta"><button class="wkstart" data-wks="${w.id}">Start workout ${icon('M7 4l13 8-13 8z')}</button></div></section>`;
 }
@@ -2004,6 +2012,146 @@ document.addEventListener('click', e => {
 });
 after.workouts = () => { const h = $('#gWkHero'); if (h) { h.scrollLeft = gWkHero * h.clientWidth; h.addEventListener('scroll', () => { const i = Math.round(h.scrollLeft / h.clientWidth); if (i !== gWkHero) { gWkHero = i; document.querySelectorAll('.wkdots i').forEach((d, j) => d.classList.toggle('on', j === i)); } }, { passive: true }); } };
 after.wk = () => { $('#wkFav')?.addEventListener('click', () => { S.wkFav = S.wkFav || {}; S.wkFav[gWkId] = !S.wkFav[gWkId]; save(); $('#wkFav').classList.toggle('on', !!S.wkFav[gWkId]); }); };
+
+/* ---------- Trainer videos, media bar, music and TV (uses js/media.js) ---------- */
+const FMM = () => window.FMMedia;
+function wkThumb(n, f) { const m = FMM(), v = m && m.videoFor(null, n); return v ? `<img src="${esc(v.thumbnail)}" alt="" loading="lazy">` : fig(f); }
+window.addEventListener('fm:lib', () => { if (['wk', 'workouts', 'wcat'].includes(tab)) render(); });
+function vidFor(s) { const m = FMM(); return m ? m.videoFor(s.ex ? s.ex.id : null, s.name) : null; }
+function plStage(s, nxt) {
+  const m = FMM();
+  if (s.type === 'rest') {
+    const nv = nxt && nxt.type !== 'rest' && vidFor(nxt);
+    return nv ? `<div class="stage vstage rest"><span class="vlab">Up next: ${esc(nxt.name)}</span>${m.videoHTML(nv, { credit: false })}</div>` : `<div class="stage" style="color:var(--sky)">${fig(s.fig, 'fig')}</div>`;
+  }
+  const v = vidFor(s);
+  return v ? `<div class="stage vstage" id="plStage">${m.videoHTML(v)}</div>` : `<div class="stage" id="plStage" style="color:var(--limeInk)">${fig(s.fig, 'fig')}</div>`;
+}
+function exStage(e) { const m = FMM(), v = m && m.videoFor(e.id, e.n); return v ? `<div class="stage vstage" id="exStage">${m.videoHTML(v)}</div>` : `<div class="stage" style="color:var(--limeInk)">${fig(figKey(e.id, e.p), 'fig')}</div>`; }
+function plMediaBar() {
+  const m = FMM(); if (!m) return '';
+  const q = m.state.video.quality, c = m.state.output;
+  return `<div class="mbar" role="toolbar" aria-label="Video and music controls">
+    <button class="mb" id="plFs" aria-label="Full screen">${icon('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')}<span>Full screen</span></button>
+    <button class="mb" id="plCC" aria-pressed="${m.captionsOn()}">${icon('M3 5h18v14H3zM7 12h3M14 12h3M7 15h10')}<span>Captions</span></button>
+    <label class="mb">${icon('M4 6h16M4 12h10M4 18h6')}<select id="plQ" aria-label="Video quality"><option value="auto"${q === 'auto' ? ' selected' : ''}>Auto</option><option value="720"${q === '720' ? ' selected' : ''}>720p</option><option value="480"${q === '480' ? ' selected' : ''}>480p</option></select></label>
+    <button class="mb${c.casting ? ' on' : ''}" id="plTV">${icon('M3 5h18v12H3zM8 21h8')}<span>${c.casting ? esc(c.name || 'TV') : 'TV'}</span></button>
+    <button class="mb${m.state.music.provider ? ' on' : ''}" id="plMu">${icon('M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z')}<span>Music</span></button>
+  </div>`;
+}
+const plWork = () => PL.steps.filter(x => x.type !== 'rest');
+const plWorkCount = () => plWork().length;
+const plDoneCount = () => PL.steps.slice(0, PL.i).filter(x => x.type !== 'rest').length;
+const plSec = x => x.type === 'reps' ? 45 : (x.sec || 0);
+const plTotal = () => PL.steps.reduce((a, x) => a + plSec(x), 0);
+const plLeft = () => PL.steps.slice(PL.i).reduce((a, x) => a + plSec(x), 0);
+function plAfter(s) {
+  const ov = $('#player'), m = FMM(); plSave(); if (!m) return;
+  m.wire(ov, fig(s.fig, 'fig'));
+  m.set('workout', { active: true, step: PL.i + 1, steps: PL.steps.length, title: PL.title, exercise: s.type === 'rest' ? null : { name: s.name, id: s.ex ? s.ex.id : null, video: (vidFor(s) || {}).id || null }, timer: s.type === 'time' ? { endsAt: PL.end, seconds: s.sec } : null, rest: s.type === 'rest' ? { endsAt: PL.end, seconds: s.sec } : null });
+  m.mediaSession(s.name, PL.title, { pause: () => $('#plP') && !PL.paused && $('#plP').click(), play: () => $('#plP') && PL.paused && $('#plP').click(), nexttrack: () => plStep(PL.i + 1), previoustrack: () => PL.i && plStep(PL.i - 1) });
+  $('#plFs') && ($('#plFs').onclick = () => m.fullscreen($('#plStage') || ov));
+  $('#plCC') && ($('#plCC').onclick = e => e.currentTarget.setAttribute('aria-pressed', m.toggleCaptions()));
+  $('#plQ') && ($('#plQ').onchange = e => m.setQuality(e.target.value));
+  $('#plTV') && ($('#plTV').onclick = () => openDevices());
+  $('#plMu') && ($('#plMu').onclick = () => openMusic());
+  musicMini();
+}
+// Survive a reload, a call or the app being killed: the player state is saved on every step.
+function plSave() { try { if (!PL) return localStorage.removeItem('fm_pl'); localStorage.setItem('fm_pl', JSON.stringify({ title: PL.title, i: PL.i, t0: PL.t0, log: PL.log, at: Date.now(), left: PL.paused ? PL.left : Math.max(0, PL.end - Date.now()), prog: window.PROG_RUN || null, steps: PL.steps.map(x => Object.assign({}, x, { ex: x.ex ? x.ex.id : undefined })) })); } catch (e) {} }
+function plRestoreOffer() {
+  let d; try { d = JSON.parse(localStorage.getItem('fm_pl') || 'null'); } catch (e) {}
+  if (!d || PL || Date.now() - d.at > 6 * 3600e3 || !S.profile) { if (d && !PL) localStorage.removeItem('fm_pl'); return; }
+  const b = document.createElement('div'); b.className = 'resume';
+  b.innerHTML = `<div><b>Resume your workout?</b><span>${esc(d.title)} · step ${d.i + 1} of ${d.steps.length}</span></div><button class="btn sm" id="rsY">Resume</button><button class="btn ghost sm" id="rsN" aria-label="Discard">✕</button>`;
+  document.body.appendChild(b);
+  b.querySelector('#rsN').onclick = () => { localStorage.removeItem('fm_pl'); b.remove(); };
+  b.querySelector('#rsY').onclick = () => {
+    b.remove(); const steps = d.steps.map(x => Object.assign({}, x, { ex: x.ex ? exById(x.ex) : undefined }));
+    openPlayer(d.title, steps); PL.t0 = d.t0; PL.log = d.log || []; window.PROG_RUN = d.prog; plStep(d.i);
+    if (PL.steps[d.i].type !== 'reps' && d.left > 0) PL.end = Date.now() + d.left;
+  };
+}
+
+function sheet(id, title, body) {
+  $('#' + id)?.remove();
+  const ov = document.createElement('div'); ov.className = 'ov sheetov'; ov.id = id;
+  ov.innerHTML = `<div class="in2 stack"><div class="ovbar"><button class="backbtn" data-x aria-label="Close">${icon('M15 5l-7 7 7 7')}<span>Back</span></button><h2>${esc(title)}</h2></div>${body}</div>`;
+  document.body.appendChild(ov); ov.querySelector('[data-x]').onclick = () => ov.remove(); return ov;
+}
+function openDevices() {
+  const m = FMM(), c = m.caps, o = m.state.output, hasVid = !!document.querySelector('video.exvid');
+  const row = (t, d, btn) => `<div class="card dev"><div><h3>${t}</h3><p class="small muted">${d}</p></div>${btn || ''}</div>`;
+  const ov = sheet('devices', 'Play on another screen', `
+    ${o.casting ? `<div class="card ok"><b>Casting to ${esc(o.name || 'your TV')}</b><p class="small">The trainer video plays on the TV. Timer and controls stay on this phone.</p><button class="btn ghost sm" id="dvStop">Stop casting</button></div>` : ''}
+    ${!hasVid ? '<p class="small muted">Open a workout or exercise with a trainer video first, then pick a screen.</p>' : ''}
+    ${row('Chromecast and Google TV', c.castSdk ? 'Sends the trainer video to a Chromecast or a TV with Chromecast built in, on the same Wi-Fi.' : 'Needs Chrome on Android or a computer. Not available in this browser.', c.castSdk ? `<button class="btn sm" id="dvCast" ${hasVid ? '' : 'disabled'}>Cast</button>` : '<span class="tag">Unavailable</span>')}
+    ${row('AirPlay (Apple TV, AirPlay TVs)', c.airplay ? 'Opens the AirPlay picker for the trainer video.' : 'Works in Safari on iPhone, iPad and Mac. Not available in this browser.', c.airplay ? `<button class="btn sm" id="dvAir" ${hasVid ? '' : 'disabled'}>AirPlay</button>` : '<span class="tag">Unavailable</span>')}
+    ${c.remotePlayback && !c.airplay ? row('Other screens', 'Lets the browser offer any screen it can reach for this video. What appears depends on your browser and TV.', `<button class="btn ghost sm" id="dvRemote" ${hasVid ? '' : 'disabled'}>Find screen</button>`) : ''}
+    ${row('Bluetooth headphones and speakers', 'Pair them in your phone or computer settings. FitMe voice cues and music then play through them automatically. A web page cannot list or connect Bluetooth audio devices itself.')}
+    ${row('Smart TV browser', 'On a TV with a web browser, open fitmeai.github.io/fitme and sign in. Not every TV browser plays video well.')}`);
+  ov.querySelector('#dvCast')?.addEventListener('click', () => m.castStart().then(() => { ov.remove(); toast('Casting'); }).catch(e => toast(e.message || 'Cast cancelled')));
+  ov.querySelector('#dvAir')?.addEventListener('click', () => m.airplay());
+  ov.querySelector('#dvRemote')?.addEventListener('click', () => m.remotePrompt().then(ok => ok || toast('No screen found')));
+  ov.querySelector('#dvStop')?.addEventListener('click', () => { m.castStop(); ov.remove(); });
+}
+const MUSIC_CATS = [['motiv', 'Motivational', 'motivational workout'], ['hi', 'High intensity', 'hiit workout'], ['cardio', 'Cardio', 'cardio running'], ['str', 'Strength training', 'gym strength training'], ['yoga', 'Yoga', 'yoga'], ['med', 'Meditation', 'meditation'], ['relax', 'Relaxation', 'relaxing chill']];
+function openMusic(cat, query) {
+  const m = FMM(), st = m.state.music, c = m.caps; cat = cat || localStorage.getItem('fm_mcat') || 'motiv';
+  const p = st.provider, api = p && m.providers[p], conn = !!(api && api.connected()), catName = MUSIC_CATS.find(x => x[0] === cat)[1];
+  const prov = (id, name, ok, note) => { const on = p === id, cn = m.providers[id].connected(); return `<button class="card prov${on ? ' on' : ''}" data-prov="${id}" ${ok ? '' : 'aria-disabled="true"'}><b>${name}</b><span class="small ${cn && id !== 'youtube' ? 'okt' : 'muted'}">${!ok ? 'Not set up yet' : id === 'youtube' ? 'Open or embed' : cn ? 'Connected' : 'Not connected'}</span><span class="small muted">${note}</span></button>`; };
+  const ov = sheet('music', 'Workout music', `
+    <div class="grid g3">${prov('apple', 'Apple Music', c.appleMusic, 'Plays inside FitMe')}${prov('spotify', 'Spotify', c.spotify, 'Remote for your Spotify app')}${prov('youtube', 'YouTube Music', true, 'Opens YouTube Music')}</div>
+    <div id="muNow"></div>
+    <div class="seg" role="tablist" aria-label="Music categories">${MUSIC_CATS.map(([k, n]) => `<button class="chip${k === cat && !query ? ' on' : ''}" data-mcat="${k}">${n}</button>`).join('')}</div>
+    <form class="row" id="muSearch"><input class="in" id="muQ" type="search" placeholder="Search playlists" value="${esc(query || '')}" aria-label="Search music"><button class="btn ghost sm">Search</button></form>
+    <div id="muBody"></div>
+    <label class="row small"><input type="checkbox" id="muDuck" ${st.duck ? 'checked' : ''}> Lower music while the coach speaks (Apple Music in FitMe only)</label>
+    <p class="small muted">Categories are labels for finding music in your own account, not a FitMe music catalogue. FitMe never downloads or records music, and Spotify audio is never mixed into FitMe videos.</p>`);
+  const body = ov.querySelector('#muBody'), q = query || MUSIC_CATS.find(x => x[0] === cat)[2];
+  ov.querySelectorAll('[data-mcat]').forEach(b => b.onclick = () => { localStorage.setItem('fm_mcat', b.dataset.mcat); openMusic(b.dataset.mcat); });
+  ov.querySelector('#muSearch').onsubmit = e => { e.preventDefault(); const v = ov.querySelector('#muQ').value.trim(); if (v) openMusic(cat, v); };
+  ov.querySelector('#muDuck').onchange = e => { m.set('music', { duck: e.target.checked }); localStorage.setItem('fm_duck', e.target.checked); musicPrefSync(); };
+  ov.querySelectorAll('[data-prov]').forEach(b => b.onclick = () => {
+    const id = b.dataset.prov; if (b.getAttribute('aria-disabled')) return toast(id === 'apple' ? 'Apple Music needs an Apple Developer MusicKit key first' : 'Spotify needs a Client ID first');
+    m.selectProvider(id); musicPrefSync(); openMusic(cat, query);
+  });
+  if (!p) { body.innerHTML = '<p class="muted">Pick a music service above.</p>'; return; }
+  if (p === 'youtube') {
+    body.innerHTML = `<a class="btn block" href="${m.youtube.url(q + ' music')}" target="_blank" rel="noopener">Open “${esc(query || catName)}” in YouTube Music</a>
+      <div class="card"><h3>Play a YouTube video here</h3><p class="small muted">Paste a YouTube video or playlist link. It plays in YouTube’s own player with its controls. This is a YouTube video, not YouTube Music, and some owners block playback outside YouTube.</p>
+      <form class="row" id="ytF"><input class="in" id="ytL" placeholder="https://www.youtube.com/watch?v=…" aria-label="YouTube link"><button class="btn sm">Load</button></form><div id="ytBox" class="ytbox"></div></div>
+      <p class="small muted">YouTube Music has no official API for other apps to sign in, search or control playback, so FitMe can only hand off to it.</p>`;
+    body.querySelector('#ytF').onsubmit = e => { e.preventDefault(); const box = document.createElement('div'); body.querySelector('#ytBox').replaceChildren(box); m.youtube.embed(box, body.querySelector('#ytL').value).then(() => musicMini()).catch(err => toast(err.message)); };
+    return;
+  }
+  if (!conn) { body.innerHTML = `<button class="btn block" id="muLogin">Connect ${api.name}</button><p class="small muted">${p === 'spotify' ? 'Spotify Premium is needed to control playback. Music plays in your Spotify app or on a Spotify Connect speaker, alongside FitMe.' : 'An Apple Music subscription is needed for full songs.'}</p>`; body.querySelector('#muLogin').onclick = () => api.connect().then(() => openMusic(cat, query)).catch(e => toast(e.message)); return; }
+  body.innerHTML = `<div class="row between"><b>${esc(query ? 'Results for “' + query + '”' : catName)}</b><button class="btn ghost sm" id="muMine">My playlists</button></div><div class="stack" id="muList"><p class="muted small">Loading playlists…</p></div><div class="row" style="justify-content:space-between"><span id="muCaps" class="small muted"></span><button class="btn ghost sm" id="muOut">Disconnect ${api.name}</button></div>`;
+  body.querySelector('#muOut').onclick = () => api.disconnect().then(() => { musicPrefSync(); openMusic(cat); });
+  api.getCapabilities().then(cp => { const el = $('#muCaps'); if (el) el.textContent = cp.note + (cp.premium === false ? ' Your account is not Premium, so controls are off.' : ''); });
+  const show = ls => { const el = $('#muList'); if (!el) return; el.innerHTML = ls.map(x => `<button class="card pl" data-pl="${esc(x.id)}">${x.art ? `<img src="${esc(x.art)}" alt="">` : '<i class="plart"></i>'}<span><b>${esc(x.name)}</b><span class="small muted">${esc(x.by || '')}</span></span></button>`).join('') || '<p class="muted small">No playlists found.</p>'; el.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => api.play(b.dataset.pl).then(() => { toast('Playing'); setTimeout(musicMini, 1200); }).catch(e => toast(e.message))); };
+  const fail = e => { const el = $('#muList'); if (el) el.innerHTML = `<p class="small">${esc(e.message)}</p>`; };
+  api.search(q).then(show).catch(fail);
+  body.querySelector('#muMine').onclick = () => api.getPlaylists().then(show).catch(fail);
+  musicMini();
+}
+// Now-playing card (inside the panel) and a mini-player in the workout player. Both read the provider; neither touches the video.
+function musicMini() {
+  const m = FMM(), api = m && m.provider(); if (!api || !api.connected()) return;
+  api.getCurrentTrack().then(t => {
+    const html = t ? `<div class="card mnow">${t.art ? `<img src="${esc(t.art)}" alt="">` : '<i class="plart"></i>'}<div class="mt"><b>${esc(t.name)}</b><span class="small muted">${esc(t.by || '')}${t.device ? ' · on ' + esc(t.device) : ''}</span></div>
+      <div class="row mctl"><button class="btn ghost sm" data-mc="previous" aria-label="Previous">${icon('M19 20 9 12l10-8zM5 19V5')}</button><button class="btn sm" data-mc="${m.state.music.playing ? 'pause' : 'resume'}" aria-label="${m.state.music.playing ? 'Pause' : 'Play'}">${m.state.music.playing ? icon('M6 4h4v16H6zM14 4h4v16h-4z') : icon('M6 4l14 8-14 8z')}</button><button class="btn ghost sm" data-mc="next" aria-label="Next">${icon('M5 4l10 8-10 8zM19 5v14')}</button><button class="btn ghost sm" data-mute aria-pressed="${!!m.state.music.muted}" aria-label="Mute">${icon(m.state.music.muted ? 'M11 5 6 9H2v6h4l5 4zM23 9l-6 6M17 9l6 6' : 'M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7')}</button><input type="range" min="0" max="100" value="70" data-vol aria-label="Music volume"></div></div>` : `<p class="small muted">${m.state.music.provider === 'spotify' ? 'Nothing playing. Open Spotify on a phone, computer or speaker, then pick a playlist.' : 'Pick a playlist to start.'}</p>`;
+    document.querySelectorAll('#muNow, #plMini').forEach(el => { el.innerHTML = html; el.querySelectorAll('[data-mc]').forEach(b => b.onclick = () => api[b.dataset.mc]().then(() => setTimeout(musicMini, 600)).catch(e => toast(e.message))); el.querySelector('[data-mute]')?.addEventListener('click', () => m.mute(!m.state.music.muted).then(musicMini).catch(e => toast(e.message))); el.querySelector('[data-vol]')?.addEventListener('change', e => api.setVolume(+e.target.value).catch(e2 => toast(e2.message))); });
+  }).catch(() => {});
+}
+// Preferences follow the account when Supabase is set up (table user_media_preferences); otherwise stay on this device.
+function musicPrefSync() {
+  const sb = window.FITME_SB, m = FMM(); if (!sb || !m) return;
+  sb.auth.getUser().then(({ data }) => { const u = data && data.user; if (!u) return; sb.from('user_media_preferences').upsert({ user_id: u.id, preferred_provider: m.state.music.provider, preferred_category: localStorage.getItem('fm_mcat'), music_enabled: !!m.state.music.provider, duck_music: m.state.music.duck, video_quality: m.state.video.quality, captions: m.captionsOn(), updated_at: new Date().toISOString() }, { onConflict: 'user_id' }).then(() => {}, () => {}); }).catch(() => {});
+}
+setTimeout(plRestoreOffer, 1200);
+// A call, Siri, or headphones unplugged pauses the workout timer (never the music, which the provider manages).
+window.addEventListener('fm:interrupt', e => { if (PL && !PL.paused && (e.detail === 'began' || e.detail === 'deviceDisconnected') && $('#plP')) { $('#plP').click(); toast(e.detail === 'began' ? 'Paused for the interruption' : 'Headphones disconnected, workout paused'); } });
 
 render();
 setTimeout(() => { if (S.profile) lvStart(); }, 1500);

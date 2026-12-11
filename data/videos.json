@@ -1,0 +1,1743 @@
+{
+ "version": 1,
+ "generated": "2026-12-11",
+ "videos": [
+  {
+   "id": "bwsquat",
+   "name": "Bodyweight squat",
+   "exercises": [
+    "bwsquat",
+    "jumpsquat",
+    "goblet",
+    "wallsit"
+   ],
+   "aliases": [
+    "squat"
+   ],
+   "muscle_group": "Legs, glutes",
+   "difficulty": "beginner",
+   "trainer_gender": "female",
+   "video_url": "video/bwsquat-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/bwsquat.jpg",
+   "front_view_url": "video/bwsquat-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Feet shoulder-width, toes slightly out",
+    "Sit hips back and down, chest up",
+    "Knees track over toes",
+    "Drive through the whole foot to stand"
+   ],
+   "reps": "12–15",
+   "duration_seconds": 40,
+   "rest_seconds": 45,
+   "equipment": [],
+   "safety": [
+    "Keep heels down",
+    "Stop above any painful depth"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "8837118",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/8837118/"
+   }
+  },
+  {
+   "id": "squat_m",
+   "name": "Barbell back squat",
+   "exercises": [
+    "backsquat",
+    "frontsquat",
+    "legpress"
+   ],
+   "aliases": [
+    "back squat",
+    "barbell squat"
+   ],
+   "muscle_group": "Legs, glutes",
+   "difficulty": "intermediate",
+   "trainer_gender": "male",
+   "video_url": "video/squat_m-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/squat_m.jpg",
+   "front_view_url": "video/squat_m-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "portrait",
+   "instructions": [
+    "Bar on upper back, hands just outside shoulders",
+    "Brace your core before each rep",
+    "Sit down between your hips",
+    "Stand up by pushing the floor away"
+   ],
+   "reps": "6–10",
+   "duration_seconds": null,
+   "rest_seconds": 90,
+   "equipment": [
+    "barbell",
+    "rack"
+   ],
+   "safety": [
+    "Set the safety pins at the bottom of your range",
+    "Keep your back neutral"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "35585574",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/35585574/"
+   }
+  },
+  {
+   "id": "pushup",
+   "name": "Push-up",
+   "exercises": [
+    "pushup",
+    "diamond",
+    "pikepush"
+   ],
+   "aliases": [
+    "push-up",
+    "push up",
+    "pushup"
+   ],
+   "muscle_group": "Chest, shoulders, triceps",
+   "difficulty": "beginner",
+   "trainer_gender": "female",
+   "video_url": "video/pushup-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/pushup.jpg",
+   "front_view_url": "video/pushup-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Hands under shoulders, body in one line",
+    "Lower your chest to just above the floor",
+    "Elbows about 45° from your body",
+    "Press back up without sagging"
+   ],
+   "reps": "8–12",
+   "duration_seconds": 40,
+   "rest_seconds": 60,
+   "equipment": [],
+   "safety": [
+    "Drop to your knees if your hips sag",
+    "Stop with wrist or shoulder pain"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "4367576",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/4367576/"
+   }
+  },
+  {
+   "id": "plank_m",
+   "name": "Push-up (male trainer)",
+   "exercises": [
+    "pushup",
+    "diamond"
+   ],
+   "aliases": [
+    "push-up",
+    "push up"
+   ],
+   "muscle_group": "Chest, shoulders, triceps",
+   "difficulty": "beginner",
+   "trainer_gender": "male",
+   "video_url": "video/plank_m-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/plank_m.jpg",
+   "front_view_url": "video/plank_m-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Hands under shoulders, body in one line",
+    "Lower your chest under control",
+    "Press back up, squeezing your glutes"
+   ],
+   "reps": "8–12",
+   "duration_seconds": 40,
+   "rest_seconds": 60,
+   "equipment": [],
+   "safety": [
+    "Keep your neck long",
+    "Elevate your hands to make it easier"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "4325592",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/4325592/"
+   }
+  },
+  {
+   "id": "inclinepush",
+   "name": "Incline push-up",
+   "exercises": [
+    "inclinepush",
+    "kneepush"
+   ],
+   "aliases": [
+    "incline push",
+    "knee push"
+   ],
+   "muscle_group": "Chest, triceps",
+   "difficulty": "beginner",
+   "trainer_gender": "male",
+   "video_url": "video/inclinepush-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/inclinepush.jpg",
+   "front_view_url": "video/inclinepush-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Hands on a box or bench",
+    "Walk feet back into a straight line",
+    "Lower your chest to the edge",
+    "Push away to straight arms"
+   ],
+   "reps": "10–15",
+   "duration_seconds": 40,
+   "rest_seconds": 45,
+   "equipment": [
+    "box or bench"
+   ],
+   "safety": [
+    "Use a stable surface that will not slide"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "6388865",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/6388865/"
+   }
+  },
+  {
+   "id": "plank",
+   "name": "Forearm plank",
+   "exercises": [
+    "plank"
+   ],
+   "aliases": [
+    "plank"
+   ],
+   "muscle_group": "Core",
+   "difficulty": "beginner",
+   "trainer_gender": "female",
+   "video_url": "video/plank-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/plank.jpg",
+   "front_view_url": "video/plank-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Forearms under shoulders",
+    "Legs straight, squeeze glutes",
+    "Pull belly button in, breathe steadily",
+    "Hold a straight line from head to heels"
+   ],
+   "reps": null,
+   "duration_seconds": 30,
+   "rest_seconds": 30,
+   "equipment": [],
+   "safety": [
+    "Lower your knees if your back arches",
+    "Do not hold your breath"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "6023273",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/6023273/"
+   }
+  },
+  {
+   "id": "sideplank",
+   "name": "Side plank",
+   "exercises": [
+    "sideplank"
+   ],
+   "aliases": [
+    "side plank"
+   ],
+   "muscle_group": "Obliques, core",
+   "difficulty": "intermediate",
+   "trainer_gender": "male",
+   "video_url": "video/sideplank-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/sideplank.jpg",
+   "front_view_url": "video/sideplank-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Elbow under shoulder, feet stacked",
+    "Lift hips into a straight line",
+    "Reach the top arm up",
+    "Hold, then switch sides"
+   ],
+   "reps": null,
+   "duration_seconds": 30,
+   "rest_seconds": 30,
+   "equipment": [],
+   "safety": [
+    "Bend the bottom knee for an easier version"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "6023266",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/6023266/"
+   }
+  },
+  {
+   "id": "revlunge",
+   "name": "Lunge",
+   "exercises": [
+    "revlunge",
+    "splitsquat",
+    "stepup"
+   ],
+   "aliases": [
+    "lunge",
+    "split squat"
+   ],
+   "muscle_group": "Legs, glutes",
+   "difficulty": "beginner",
+   "trainer_gender": "female",
+   "video_url": "video/revlunge-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/revlunge.jpg",
+   "front_view_url": "video/revlunge-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Step back into a long stance",
+    "Lower until both knees are near 90°",
+    "Front knee over the middle of the foot",
+    "Push through the front heel to return"
+   ],
+   "reps": "8–10 each leg",
+   "duration_seconds": 40,
+   "rest_seconds": 45,
+   "equipment": [],
+   "safety": [
+    "Hold a wall for balance if needed",
+    "Keep the front knee from caving in"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "8456658",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/8456658/"
+   }
+  },
+  {
+   "id": "walklunge",
+   "name": "Dumbbell walking lunge",
+   "exercises": [
+    "walklunge"
+   ],
+   "aliases": [
+    "walking lunge",
+    "dumbbell lunge"
+   ],
+   "muscle_group": "Legs, glutes",
+   "difficulty": "intermediate",
+   "trainer_gender": "male",
+   "video_url": "video/walklunge-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/walklunge.jpg",
+   "front_view_url": "video/walklunge-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "portrait",
+   "instructions": [
+    "Hold dumbbells at your sides",
+    "Step forward and lower the back knee",
+    "Drive up and step through to the next rep",
+    "Keep your torso tall"
+   ],
+   "reps": "10 each leg",
+   "duration_seconds": null,
+   "rest_seconds": 60,
+   "equipment": [
+    "dumbbells"
+   ],
+   "safety": [
+    "Clear the floor around you",
+    "Use lighter weights until balance is solid"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "35585591",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/35585591/"
+   }
+  },
+  {
+   "id": "jacks",
+   "name": "Jumping jacks",
+   "exercises": [
+    "jacks"
+   ],
+   "aliases": [
+    "jumping jack",
+    "jacks"
+   ],
+   "muscle_group": "Full body, cardio",
+   "difficulty": "beginner",
+   "trainer_gender": "female",
+   "video_url": "video/jacks-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/jacks.jpg",
+   "front_view_url": "video/jacks-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "portrait",
+   "instructions": [
+    "Start with feet together, arms down",
+    "Jump feet wide as arms swing overhead",
+    "Jump back to the start",
+    "Land softly on the balls of your feet"
+   ],
+   "reps": null,
+   "duration_seconds": 40,
+   "rest_seconds": 20,
+   "equipment": [],
+   "safety": [
+    "Step side to side instead of jumping for low impact"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "4764220",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/4764220/"
+   }
+  },
+  {
+   "id": "jacks_m",
+   "name": "Jumping jacks (male trainers)",
+   "exercises": [
+    "jacks"
+   ],
+   "aliases": [
+    "jumping jack",
+    "star jump"
+   ],
+   "muscle_group": "Full body, cardio",
+   "difficulty": "beginner",
+   "trainer_gender": "male",
+   "video_url": "video/jacks_m-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/jacks_m.jpg",
+   "front_view_url": "video/jacks_m-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Jump feet out as arms rise",
+    "Jump back together",
+    "Keep a steady rhythm"
+   ],
+   "reps": null,
+   "duration_seconds": 40,
+   "rest_seconds": 20,
+   "equipment": [],
+   "safety": [
+    "Land softly",
+    "Switch to step jacks if jumping hurts"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "6326725",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/6326725/"
+   }
+  },
+  {
+   "id": "stepjacks",
+   "name": "Jacks for older adults",
+   "exercises": [
+    "stepjacks",
+    "marching"
+   ],
+   "aliases": [
+    "step jack",
+    "low-impact jack"
+   ],
+   "muscle_group": "Full body, cardio",
+   "difficulty": "beginner",
+   "trainer_gender": "male",
+   "video_url": "video/stepjacks-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/stepjacks.jpg",
+   "front_view_url": "video/stepjacks-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "portrait",
+   "instructions": [
+    "Move feet out and in at an easy pace",
+    "Raise arms only as high as is comfortable",
+    "Keep breathing steadily"
+   ],
+   "reps": null,
+   "duration_seconds": 40,
+   "rest_seconds": 20,
+   "equipment": [],
+   "safety": [
+    "Hold onto a chair if balance is a concern"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "7299359",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/7299359/"
+   }
+  },
+  {
+   "id": "climbers",
+   "name": "Mountain climbers",
+   "exercises": [
+    "climbers",
+    "burpee"
+   ],
+   "aliases": [
+    "mountain climber",
+    "climber"
+   ],
+   "muscle_group": "Core, cardio",
+   "difficulty": "intermediate",
+   "trainer_gender": "female",
+   "video_url": "video/climbers-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/climbers.jpg",
+   "front_view_url": "video/climbers-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "portrait",
+   "instructions": [
+    "Start in a high plank",
+    "Drive one knee toward your chest",
+    "Switch legs quickly",
+    "Keep your hips level"
+   ],
+   "reps": null,
+   "duration_seconds": 30,
+   "rest_seconds": 30,
+   "equipment": [],
+   "safety": [
+    "Slow it down to keep your back flat"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "6525467",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/6525467/"
+   }
+  },
+  {
+   "id": "rdl",
+   "name": "Barbell deadlift",
+   "exercises": [
+    "deadlift",
+    "rdl",
+    "slrdl",
+    "swing"
+   ],
+   "aliases": [
+    "deadlift",
+    "rdl",
+    "hinge"
+   ],
+   "muscle_group": "Hamstrings, glutes, back",
+   "difficulty": "intermediate",
+   "trainer_gender": "female",
+   "video_url": "video/rdl-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/rdl.jpg",
+   "front_view_url": "video/rdl-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Bar over mid-foot, hinge to grip it",
+    "Flat back, chest proud",
+    "Push the floor away and stand tall",
+    "Lower by pushing hips back"
+   ],
+   "reps": "6–8",
+   "duration_seconds": null,
+   "rest_seconds": 90,
+   "equipment": [
+    "barbell"
+   ],
+   "safety": [
+    "Never round your lower back",
+    "Start light and learn the hinge first"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "7674502",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/7674502/"
+   }
+  },
+  {
+   "id": "dbbench",
+   "name": "Incline dumbbell press",
+   "exercises": [
+    "dbbench",
+    "inclinedb",
+    "bench",
+    "fly"
+   ],
+   "aliases": [
+    "bench press",
+    "chest press",
+    "incline"
+   ],
+   "muscle_group": "Chest, shoulders, triceps",
+   "difficulty": "intermediate",
+   "trainer_gender": "male",
+   "video_url": "video/dbbench-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/dbbench.jpg",
+   "front_view_url": "video/dbbench-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "portrait",
+   "instructions": [
+    "Lie on an incline bench, dumbbells at chest",
+    "Press up and slightly in",
+    "Lower slowly to chest level",
+    "Keep shoulder blades pulled back"
+   ],
+   "reps": "8–12",
+   "duration_seconds": null,
+   "rest_seconds": 75,
+   "equipment": [
+    "dumbbells",
+    "bench"
+   ],
+   "safety": [
+    "Use a spotter or lighter weights near failure"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "39058443",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/39058443/"
+   }
+  },
+  {
+   "id": "dbpress",
+   "name": "Seated dumbbell shoulder press",
+   "exercises": [
+    "dbpress",
+    "ohp",
+    "latraise"
+   ],
+   "aliases": [
+    "shoulder press",
+    "overhead press"
+   ],
+   "muscle_group": "Shoulders, triceps",
+   "difficulty": "intermediate",
+   "trainer_gender": "male",
+   "video_url": "video/dbpress-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/dbpress.jpg",
+   "front_view_url": "video/dbpress-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Sit tall with back supported",
+    "Dumbbells at shoulder height, palms forward",
+    "Press overhead without arching",
+    "Lower to ear level"
+   ],
+   "reps": "8–12",
+   "duration_seconds": null,
+   "rest_seconds": 75,
+   "equipment": [
+    "dumbbells",
+    "bench"
+   ],
+   "safety": [
+    "Stop with any shoulder pinching"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "4367541",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/4367541/"
+   }
+  },
+  {
+   "id": "dbrow",
+   "name": "One-arm dumbbell row",
+   "exercises": [
+    "dbrow",
+    "bbrow",
+    "cablerow",
+    "invrow"
+   ],
+   "aliases": [
+    "row"
+   ],
+   "muscle_group": "Lats, upper back",
+   "difficulty": "intermediate",
+   "trainer_gender": "male",
+   "video_url": "video/dbrow-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/dbrow.jpg",
+   "front_view_url": "video/dbrow-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Hand and knee on a bench, back flat",
+    "Pull the dumbbell to your hip",
+    "Squeeze your shoulder blade back",
+    "Lower with control"
+   ],
+   "reps": "10 each side",
+   "duration_seconds": null,
+   "rest_seconds": 60,
+   "equipment": [
+    "dumbbell",
+    "bench"
+   ],
+   "safety": [
+    "Do not twist your torso to lift heavier"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "5319435",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/5319435/"
+   }
+  },
+  {
+   "id": "bbcurl",
+   "name": "Barbell curl",
+   "exercises": [
+    "bbcurl",
+    "dbcurl"
+   ],
+   "aliases": [
+    "curl"
+   ],
+   "muscle_group": "Biceps",
+   "difficulty": "beginner",
+   "trainer_gender": "male",
+   "video_url": "video/bbcurl-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/bbcurl.jpg",
+   "front_view_url": "video/bbcurl-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Stand tall, grip shoulder-width",
+    "Elbows pinned to your sides",
+    "Curl up, then lower slowly",
+    "No swinging"
+   ],
+   "reps": "10–12",
+   "duration_seconds": null,
+   "rest_seconds": 60,
+   "equipment": [
+    "barbell"
+   ],
+   "safety": [
+    "Lighten the weight if you lean back"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "5319089",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/5319089/"
+   }
+  },
+  {
+   "id": "hammer",
+   "name": "Hammer curl",
+   "exercises": [
+    "hammer",
+    "dbcurl"
+   ],
+   "aliases": [
+    "hammer"
+   ],
+   "muscle_group": "Biceps, forearms",
+   "difficulty": "beginner",
+   "trainer_gender": "male",
+   "video_url": "video/hammer-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/hammer.jpg",
+   "front_view_url": "video/hammer-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "portrait",
+   "instructions": [
+    "Palms face each other",
+    "Curl without moving your elbows",
+    "Pause at the top",
+    "Lower all the way"
+   ],
+   "reps": "10–12",
+   "duration_seconds": null,
+   "rest_seconds": 60,
+   "equipment": [
+    "dumbbells"
+   ],
+   "safety": [
+    "Keep wrists straight"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "6455077",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/6455077/"
+   }
+  },
+  {
+   "id": "bridge",
+   "name": "Glute bridge",
+   "exercises": [
+    "bridge",
+    "hipthrust"
+   ],
+   "aliases": [
+    "bridge",
+    "hip thrust"
+   ],
+   "muscle_group": "Glutes, hamstrings",
+   "difficulty": "beginner",
+   "trainer_gender": "female",
+   "video_url": "video/bridge-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/bridge.jpg",
+   "front_view_url": "video/bridge-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Lie on your back, knees bent, feet flat",
+    "Drive through heels to lift hips",
+    "Squeeze glutes at the top",
+    "Lower slowly"
+   ],
+   "reps": "12–15",
+   "duration_seconds": 40,
+   "rest_seconds": 45,
+   "equipment": [
+    "mini band (optional)"
+   ],
+   "safety": [
+    "Do not over-arch your lower back"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "6525487",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/6525487/"
+   }
+  },
+  {
+   "id": "bicycle",
+   "name": "Bicycle crunch",
+   "exercises": [
+    "bicycle"
+   ],
+   "aliases": [
+    "bicycle"
+   ],
+   "muscle_group": "Abs, obliques",
+   "difficulty": "beginner",
+   "trainer_gender": "female",
+   "video_url": "video/bicycle-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/bicycle.jpg",
+   "front_view_url": "video/bicycle-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Hands lightly behind head",
+    "Bring elbow toward the opposite knee",
+    "Extend the other leg",
+    "Alternate smoothly"
+   ],
+   "reps": null,
+   "duration_seconds": 30,
+   "rest_seconds": 30,
+   "equipment": [],
+   "safety": [
+    "Do not pull on your neck"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "5025822",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/5025822/"
+   }
+  },
+  {
+   "id": "crunch",
+   "name": "Decline crunch",
+   "exercises": [
+    "legraise",
+    "deadbug"
+   ],
+   "aliases": [
+    "crunch",
+    "sit-up"
+   ],
+   "muscle_group": "Abs",
+   "difficulty": "intermediate",
+   "trainer_gender": "female",
+   "video_url": "video/crunch-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/crunch.jpg",
+   "front_view_url": "video/crunch-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Hook feet under the pad",
+    "Curl your ribs toward your hips",
+    "Lower with control"
+   ],
+   "reps": "12–15",
+   "duration_seconds": null,
+   "rest_seconds": 45,
+   "equipment": [
+    "decline bench"
+   ],
+   "safety": [
+    "Keep your chin off your chest"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "8472284",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/8472284/"
+   }
+  },
+  {
+   "id": "situp",
+   "name": "Curl-up",
+   "exercises": [
+    "legraise",
+    "deadbug",
+    "birddog"
+   ],
+   "aliases": [
+    "curl-up",
+    "sit up"
+   ],
+   "muscle_group": "Abs",
+   "difficulty": "beginner",
+   "trainer_gender": "male",
+   "video_url": "video/situp-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/situp.jpg",
+   "front_view_url": "video/situp-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Lie on your back, knees bent",
+    "Lift your shoulders by tightening your abs",
+    "Lower slowly"
+   ],
+   "reps": "12–15",
+   "duration_seconds": 30,
+   "rest_seconds": 30,
+   "equipment": [],
+   "safety": [
+    "Move only as far as is comfortable for your neck"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "6022669",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/6022669/"
+   }
+  },
+  {
+   "id": "toetouch",
+   "name": "Alternating toe touches",
+   "exercises": [
+    "legraise",
+    "pallof"
+   ],
+   "aliases": [
+    "toe touch"
+   ],
+   "muscle_group": "Abs",
+   "difficulty": "beginner",
+   "trainer_gender": "female",
+   "video_url": "video/toetouch-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/toetouch.jpg",
+   "front_view_url": "video/toetouch-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Lie on your back, legs raised",
+    "Reach one hand toward the opposite foot",
+    "Alternate sides with control"
+   ],
+   "reps": null,
+   "duration_seconds": 30,
+   "rest_seconds": 30,
+   "equipment": [],
+   "safety": [
+    "Bend your knees if your lower back lifts"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "6286160",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/6286160/"
+   }
+  },
+  {
+   "id": "tree",
+   "name": "Tree pose",
+   "exercises": [],
+   "aliases": [
+    "tree"
+   ],
+   "muscle_group": "Balance, legs",
+   "difficulty": "beginner",
+   "trainer_gender": "female",
+   "video_url": "video/tree-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/tree.jpg",
+   "front_view_url": "video/tree-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "portrait",
+   "instructions": [
+    "Stand tall, shift weight to one foot",
+    "Place the other foot on calf or thigh, never the knee",
+    "Bring palms together overhead",
+    "Breathe and hold"
+   ],
+   "reps": null,
+   "duration_seconds": 40,
+   "rest_seconds": 0,
+   "equipment": [
+    "mat"
+   ],
+   "safety": [
+    "Use a wall for balance"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "6152675",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/6152675/"
+   }
+  },
+  {
+   "id": "triangle",
+   "name": "Side stretch and triangle",
+   "exercises": [],
+   "aliases": [
+    "triangle",
+    "side stretch"
+   ],
+   "muscle_group": "Hips, obliques",
+   "difficulty": "beginner",
+   "trainer_gender": "male",
+   "video_url": "video/triangle-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/triangle.jpg",
+   "front_view_url": "video/triangle-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "portrait",
+   "instructions": [
+    "Wide stance, front toes forward",
+    "Reach long over the front leg",
+    "Lower the hand toward the shin",
+    "Lift the top arm and open the chest"
+   ],
+   "reps": null,
+   "duration_seconds": 40,
+   "rest_seconds": 0,
+   "equipment": [
+    "mat"
+   ],
+   "safety": [
+    "Keep both legs straight but not locked"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "6800185",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/6800185/"
+   }
+  },
+  {
+   "id": "stretch",
+   "name": "Standing hamstring stretch",
+   "exercises": [],
+   "aliases": [
+    "hamstring stretch"
+   ],
+   "muscle_group": "Hamstrings",
+   "difficulty": "beginner",
+   "trainer_gender": "female",
+   "video_url": "video/stretch-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/stretch.jpg",
+   "front_view_url": "video/stretch-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Rest one heel on a low step or bar",
+    "Keep the leg straight and hinge forward",
+    "Hold, then switch"
+   ],
+   "reps": null,
+   "duration_seconds": 40,
+   "rest_seconds": 0,
+   "equipment": [],
+   "safety": [
+    "Gentle tension only, never pain"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "6077273",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/6077273/"
+   }
+  },
+  {
+   "id": "stretch_m",
+   "name": "Seated toe reach",
+   "exercises": [],
+   "aliases": [
+    "toe reach",
+    "seated stretch",
+    "forward fold"
+   ],
+   "muscle_group": "Hamstrings, lower back",
+   "difficulty": "beginner",
+   "trainer_gender": "male",
+   "video_url": "video/stretch_m-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/stretch_m.jpg",
+   "front_view_url": "video/stretch_m-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Sit with legs wide",
+    "Reach toward one foot, then the other",
+    "Keep breathing slowly"
+   ],
+   "reps": null,
+   "duration_seconds": 40,
+   "rest_seconds": 0,
+   "equipment": [
+    "mat"
+   ],
+   "safety": [
+    "Bend your knees if you feel your back round a lot"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "6891848",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/6891848/"
+   }
+  },
+  {
+   "id": "armstretch",
+   "name": "Arm circles and reach",
+   "exercises": [],
+   "aliases": [
+    "arm circle",
+    "arm swing",
+    "shoulder roll"
+   ],
+   "muscle_group": "Shoulders",
+   "difficulty": "beginner",
+   "trainer_gender": "male",
+   "video_url": "video/armstretch-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/armstretch.jpg",
+   "front_view_url": "video/armstretch-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "portrait",
+   "instructions": [
+    "Stand tall, arms out",
+    "Circle arms forward, then back",
+    "Reach overhead and across"
+   ],
+   "reps": null,
+   "duration_seconds": 30,
+   "rest_seconds": 0,
+   "equipment": [],
+   "safety": [
+    "Small circles first, then bigger"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "37264420",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/37264420/"
+   }
+  },
+  {
+   "id": "warmup2",
+   "name": "Marching knee lifts",
+   "exercises": [
+    "marching",
+    "highknees"
+   ],
+   "aliases": [
+    "march",
+    "high knee",
+    "knee lift"
+   ],
+   "muscle_group": "Warm-up, cardio",
+   "difficulty": "beginner",
+   "trainer_gender": "female",
+   "video_url": "video/warmup2-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/warmup2.jpg",
+   "front_view_url": "video/warmup2-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "portrait",
+   "instructions": [
+    "Stand tall",
+    "Lift one knee to hip height",
+    "Swing the opposite arm",
+    "Alternate at a steady pace"
+   ],
+   "reps": null,
+   "duration_seconds": 40,
+   "rest_seconds": 0,
+   "equipment": [],
+   "safety": [
+    "Go slower if you feel unsteady"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "8402077",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/8402077/"
+   }
+  },
+  {
+   "id": "boxjump",
+   "name": "Box jump",
+   "exercises": [
+    "jumpsquat"
+   ],
+   "aliases": [
+    "box jump"
+   ],
+   "muscle_group": "Legs, power",
+   "difficulty": "advanced",
+   "trainer_gender": "female",
+   "video_url": "video/boxjump-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/boxjump.jpg",
+   "front_view_url": "video/boxjump-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Stand a foot from the box",
+    "Swing arms and jump up",
+    "Land softly with knees bent",
+    "Step down, do not jump down"
+   ],
+   "reps": "5–8",
+   "duration_seconds": null,
+   "rest_seconds": 75,
+   "equipment": [
+    "plyo box"
+   ],
+   "safety": [
+    "Start with a low box",
+    "Skip if you have knee or ankle pain"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "7674511",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/7674511/"
+   }
+  },
+  {
+   "id": "benchpress",
+   "name": "Barbell bench press",
+   "exercises": [
+    "bench",
+    "dbbench"
+   ],
+   "aliases": [
+    "bench press"
+   ],
+   "muscle_group": "Chest, triceps",
+   "difficulty": "intermediate",
+   "trainer_gender": "male",
+   "video_url": "video/benchpress-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/benchpress.jpg",
+   "front_view_url": "video/benchpress-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Eyes under the bar, feet planted",
+    "Lower to mid-chest",
+    "Press up in a slight arc"
+   ],
+   "reps": "6–10",
+   "duration_seconds": null,
+   "rest_seconds": 90,
+   "equipment": [
+    "barbell",
+    "bench"
+   ],
+   "safety": [
+    "Always use a spotter or safety arms"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "5320004",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/5320004/"
+   }
+  },
+  {
+   "id": "deadliftm",
+   "name": "Heavy deadlift",
+   "exercises": [
+    "deadlift"
+   ],
+   "aliases": [
+    "deadlift"
+   ],
+   "muscle_group": "Hamstrings, glutes, back",
+   "difficulty": "advanced",
+   "trainer_gender": "male",
+   "video_url": "video/deadliftm-{q}.mp4",
+   "qualities": [
+    "720",
+    "480"
+   ],
+   "thumbnail": "video/deadliftm.jpg",
+   "front_view_url": "video/deadliftm-{q}.mp4",
+   "side_view_url": null,
+   "orientation": "landscape",
+   "instructions": [
+    "Brace hard before you pull",
+    "Push the floor away",
+    "Lock out with glutes, not your back"
+   ],
+   "reps": "3–6",
+   "duration_seconds": null,
+   "rest_seconds": 120,
+   "equipment": [
+    "barbell"
+   ],
+   "safety": [
+    "Only lift heavy with good form"
+   ],
+   "clip_seconds": 8,
+   "license": {
+    "name": "Pexels License",
+    "url": "https://www.pexels.com/license/",
+    "commercial": true,
+    "editing": true,
+    "streaming": true,
+    "app_distribution": true,
+    "casting": true,
+    "attribution_required": false,
+    "pexels_id": "32115659",
+    "creator": "",
+    "title": "",
+    "source_url": "https://www.pexels.com/video/32115659/"
+   }
+  }
+ ]
+}

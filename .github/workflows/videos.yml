@@ -47,6 +47,8 @@ jobs:
           ls -la video | head -100
           du -sh video
       - name: Licence metadata (title, creator, page) from each Pexels page
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: |
           python3 - <<'PY'
           import re, json, subprocess, html
@@ -58,6 +60,13 @@ jobs:
               key, vid = r[0], r[1]
               if out.get(key, {}).get('creator'): continue
               try:
+                  import os
+                  k=os.environ.get('PEXELS_API_KEY')
+                  if k:
+                      j=json.loads(subprocess.run(['curl','-fsS','-H',f'Authorization: {k}',f'https://api.pexels.com/videos/videos/{vid}'],capture_output=True,text=True,timeout=40).stdout or '{}')
+                      if j.get('user'):
+                          out[key]={'pexels_id':vid,'title':'','creator':j['user'].get('name',''),'creator_url':j['user'].get('url',''),'source_url':j.get('url') or f'https://www.pexels.com/video/{vid}/'}
+                          print(key, out[key]); continue
                   h=subprocess.run(['curl','-fsSL','-A','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36','-w','\n%{url_effective}',f'https://www.pexels.com/video/{vid}/'],capture_output=True,text=True,timeout=40).stdout
                   url=h.rsplit('\n',1)[-1]
                   t=re.search(r'<meta property="og:title" content="([^"]+)"',h)

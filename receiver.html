@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!-- FitMe custom Google Cast receiver. Register this page's HTTPS URL in the Google Cast SDK Developer Console,
+     then put the Application ID in js/config.js (media.castAppId). Until then the sender uses Google's
+     Default Media Receiver, which plays the same trainer video without the FitMe overlay. -->
+<html lang="en"><head><meta charset="utf-8"><title>FitMe AI receiver</title>
+<script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+<style>
+  body{margin:0;background:#000;color:#f5f5f5;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  cast-media-player{--theme-hue:75;--progress-color:#c6ff2e;--splash-image:none}
+  #ov{position:fixed;left:48px;top:40px;display:flex;flex-direction:column;gap:6px;text-shadow:0 2px 8px #000}
+  #ov b{font-size:46px}#ov span{font-size:24px;color:#c6ff2e}
+  #logo{position:fixed;right:48px;top:40px;font-weight:800;font-size:28px;letter-spacing:.5px}#logo i{color:#c6ff2e;font-style:normal}
+</style></head><body>
+<cast-media-player></cast-media-player>
+<div id="ov"><b id="t"></b><span id="s"></span></div><div id="logo">FitMe <i>AI</i></div>
+<script>
+  const ctx = cast.framework.CastReceiverContext.getInstance(), pm = ctx.getPlayerManager();
+  pm.setMessageInterceptor(cast.framework.messages.MessageType.LOAD, req => {
+    const md = req.media.metadata || {}, w = (req.media.customData && req.media.customData.fitme && req.media.customData.fitme.workout) || {};
+    document.getElementById('t').textContent = md.title || '';
+    document.getElementById('s').textContent = w.active ? `${w.title} · step ${w.step} of ${w.steps}` : (md.subtitle || '');
+    req.media.contentType = req.media.contentType || 'video/mp4';
+    return req;
+  });
+  const opts = new cast.framework.CastReceiverOptions(); opts.disableIdleTimeout = false; opts.maxInactivity = 3600;
+  ctx.start(opts);
+</script></body></html>

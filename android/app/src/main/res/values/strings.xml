@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">FitMe AI</string>
+    <string name="title_activity_main">FitMe AI</string>
+    <string name="package_name">ai.fitme.app</string>
+    <string name="custom_url_scheme">ai.fitme.app</string>
+    <!-- Custom Google Cast receiver ID. Empty uses Google's Default Media Receiver. -->
+    <string name="fitme_cast_app_id" translatable="false"></string>
+</resources>
