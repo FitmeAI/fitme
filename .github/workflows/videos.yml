@@ -42,7 +42,8 @@ jobs:
             done
             mkdir -p video/.v2 && echo "$L" > "video/.v2/$key"
             echo "LEN $key source=${dur}s clip=${L}s"
-            ffmpeg -nostdin -v error -y -ss 2 -i "video/$key-720.mp4" -frames:v 1 -q:v 4 "video/$key.jpg"
+            ps=$(python3 -c "print(min(2.0, $L/2))")
+            ffmpeg -nostdin -v error -y -ss $ps -i "video/$key-720.mp4" -frames:v 1 -pix_fmt yuvj420p -q:v 4 "video/$key.jpg" || echo "FAILED poster $key"
             w=$(ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 "video/$key-720.mp4")
             printf '%s\t%s\t%s\t%s\n' "$key" "$id" "$creator" "$w" >> video/_meta.tsv.new
             echo "OK $key $id $w"
