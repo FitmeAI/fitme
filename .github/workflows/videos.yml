@@ -19,7 +19,7 @@ jobs:
         run: |
           mkdir -p video raw
           : > video/_meta.tsv.new
-          grep -v '^#' data/video_sources.txt | while read key id start; do
+          while read key id start; do
             [ -z "$key" ] && continue
             if [ -f "video/$key-720.mp4" ] && [ -f "video/$key.jpg" ]; then grep -P "^$key\t" video/_meta.tsv >> video/_meta.tsv.new 2>/dev/null || true; continue; fi
             src="raw/$key.mp4"; creator=""; url=""
@@ -36,13 +36,13 @@ jobs:
             dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$src" | cut -d. -f1)
             s=$start; [ "${dur:-0}" -lt $((start+8)) ] && s=0
             vf="scale='if(gt(iw,ih),-2,720)':'if(gt(iw,ih),720,-2)',fps=30"
-            ffmpeg -v error -y -ss $s -t 8 -i "$src" -an -vf "$vf" -c:v libx264 -profile:v main -preset slow -crf 27 -pix_fmt yuv420p -movflags +faststart "video/$key-720.mp4"
-            ffmpeg -v error -y -ss $s -t 8 -i "$src" -an -vf "scale='if(gt(iw,ih),-2,480)':'if(gt(iw,ih),480,-2)',fps=30" -c:v libx264 -profile:v main -preset slow -crf 29 -pix_fmt yuv420p -movflags +faststart "video/$key-480.mp4"
-            ffmpeg -v error -y -ss 2 -i "video/$key-720.mp4" -frames:v 1 -q:v 4 "video/$key.jpg"
+            ffmpeg -nostdin -v error -y -ss $s -t 8 -i "$src" -an -vf "$vf" -c:v libx264 -profile:v main -preset slow -crf 27 -pix_fmt yuv420p -movflags +faststart "video/$key-720.mp4"
+            ffmpeg -nostdin -v error -y -ss $s -t 8 -i "$src" -an -vf "scale='if(gt(iw,ih),-2,480)':'if(gt(iw,ih),480,-2)',fps=30" -c:v libx264 -profile:v main -preset slow -crf 29 -pix_fmt yuv420p -movflags +faststart "video/$key-480.mp4"
+            ffmpeg -nostdin -v error -y -ss 2 -i "video/$key-720.mp4" -frames:v 1 -q:v 4 "video/$key.jpg"
             w=$(ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 "video/$key-720.mp4")
             printf '%s\t%s\t%s\t%s\n' "$key" "$id" "$creator" "$w" >> video/_meta.tsv.new
             echo "OK $key $id $w"
-          done
+          done < <(grep -v "^#" data/video_sources.txt)
           mv video/_meta.tsv.new video/_meta.tsv
           ls -la video | head -100
           du -sh video
