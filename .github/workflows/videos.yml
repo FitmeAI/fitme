@@ -38,7 +38,7 @@ jobs:
             read s L F O < <(python3 -c "d=$dur; s=$start if d>=$start+12 else 0; L=min(30.0,d-s-0.05); F=round(min(0.7,L/5),2); print(s, round(L,3), F, round(L-2*F,3))")
             for q in 720 480; do
               crf=$([ $q = 720 ] && echo 26 || echo 28)
-              ffmpeg -nostdin -v error -y -ss $s -t $L -i "$src" -an -filter_complex "[0:v]scale='if(gt(iw,ih),-2,$q)':'if(gt(iw,ih),$q,-2)',fps=30,format=yuv420p,split[x][y];[x]trim=$F:$L,setpts=PTS-STARTPTS[body];[y]trim=0:$F,setpts=PTS-STARTPTS[head];[body][head]xfade=transition=fade:duration=$F:offset=$O[v]" -map "[v]" -c:v libx264 -profile:v main -preset slow -crf $crf -g 60 -movflags +faststart "video/$key-$q.mp4"
+              ffmpeg -nostdin -v error -y -ss $s -t $L -i "$src" -an -filter_complex "[0:v]scale='if(gt(iw,ih),-2,$q)':'if(gt(iw,ih),$q,-2)',fps=30,format=yuv420p,split[x][y];[x]trim=$F:$L,setpts=PTS-STARTPTS[body];[y]trim=0:$F,setpts=PTS-STARTPTS[head];[body][head]xfade=transition=fade:duration=$F:offset=$O,format=yuv420p[v]" -map "[v]" -c:v libx264 -profile:v main -preset slow -crf $crf -g 60 -movflags +faststart "video/$key-$q.mp4" || echo "FAILED encode $key $q"
             done
             mkdir -p video/.v2 && echo "$L" > "video/.v2/$key"
             echo "LEN $key source=${dur}s clip=${L}s"
