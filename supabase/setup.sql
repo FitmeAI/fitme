@@ -30,21 +30,26 @@ alter table public.admins enable row level security;
 alter table public.profiles enable row level security;
 alter table public.docs enable row level security;
 
+drop policy if exists admins_read on public.admins;
 create policy admins_read on public.admins for select to authenticated using (user_id = auth.uid() or public.is_admin());
+drop policy if exists profiles_self_rw on public.profiles;
 create policy profiles_self_rw on public.profiles for all to authenticated using (id = auth.uid() or public.is_admin()) with check (id = auth.uid() or public.is_admin());
 
 -- read rules
+drop policy if exists docs_read on public.docs;
 create policy docs_read on public.docs for select to authenticated using (
   coll = 'data/users/' || auth.uid()::text
   or coll in ('coaches','sessions','bookings')
   or (coll in ('chats','members') and (doc_id = auth.uid()::text or public.is_admin()))
 );
 -- write rules (insert / update / delete)
+drop policy if exists docs_insert on public.docs;
 create policy docs_insert on public.docs for insert to authenticated with check (
   (coll = 'data/users/' || auth.uid()::text and path = coll || '/' || doc_id)
   or (coll in ('coaches','sessions') and public.is_admin())
   or (coll in ('bookings','chats','members') and path = coll || '/' || doc_id and (doc_id = auth.uid()::text or public.is_admin()))
 );
+drop policy if exists docs_update on public.docs;
 create policy docs_update on public.docs for update to authenticated using (
   coll = 'data/users/' || auth.uid()::text
   or (coll in ('coaches','sessions') and public.is_admin())
@@ -54,13 +59,14 @@ create policy docs_update on public.docs for update to authenticated using (
   or (coll in ('coaches','sessions') and public.is_admin())
   or (coll in ('bookings','chats','members') and path = coll || '/' || doc_id and (doc_id = auth.uid()::text or public.is_admin()))
 );
+drop policy if exists docs_delete on public.docs;
 create policy docs_delete on public.docs for delete to authenticated using (
   coll = 'data/users/' || auth.uid()::text
   or (coll in ('coaches','sessions') and public.is_admin())
   or (coll in ('bookings','chats','members') and (doc_id = auth.uid()::text or public.is_admin()))
 );
 
-alter publication supabase_realtime add table public.docs;
+do $$ begin alter publication supabase_realtime add table public.docs; exception when duplicate_object then null; end $$;
 
 -- FitMe connected workout system: exercise video library, media preferences, music connections,
 -- playlists, device preferences and workout media sessions. Every table has RLS on.
@@ -90,7 +96,9 @@ create table if not exists public.exercise_videos (
 );
 alter table public.exercise_videos enable row level security;
 create index if not exists exercise_videos_exercises_idx on public.exercise_videos using gin (exercises);
+drop policy if exists exercise_videos_read on public.exercise_videos;
 create policy exercise_videos_read on public.exercise_videos for select using (published or public.is_admin());
+drop policy if exists exercise_videos_admin_write on public.exercise_videos;
 create policy exercise_videos_admin_write on public.exercise_videos for all using (public.is_admin()) with check (public.is_admin());
 
 create table if not exists public.user_media_preferences (
@@ -165,6 +173,7 @@ create index if not exists workout_media_sessions_user_idx on public.workout_med
 do $$ declare t text; begin
   foreach t in array array['user_media_preferences','user_music_connections','user_workout_playlists','user_device_preferences','workout_media_sessions'] loop
     execute format('alter table public.%I enable row level security', t);
+    execute format('drop policy if exists %I on public.%I', t || '_own', t);
     execute format('create policy %I on public.%I for all using (auth.uid() = user_id) with check (auth.uid() = user_id)', t || '_own', t);
   end loop;
 end $$;
