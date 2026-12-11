@@ -25,7 +25,7 @@
    "thumbnail": "video/bwsquat.jpg",
    "front_view_url": "video/bwsquat-{q}.mp4",
    "side_view_url": null,
-   "orientation": "landscape",
+   "orientation": "portrait",
    "instructions": [
     "Feet shoulder-width, toes slightly out",
     "Sit hips back and down, chest up",
@@ -40,7 +40,7 @@
     "Keep heels down",
     "Stop above any painful depth"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 12.617,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -50,10 +50,10 @@
     "app_distribution": true,
     "casting": true,
     "attribution_required": false,
-    "pexels_id": "8837118",
+    "pexels_id": "4838220",
     "creator": "",
     "title": "",
-    "source_url": "https://www.pexels.com/video/8837118/"
+    "source_url": "https://www.pexels.com/video/4838220/"
    }
   },
   {
@@ -97,7 +97,7 @@
     "Set the safety pins at the bottom of your range",
     "Keep your back neutral"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 13.85,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -152,7 +152,7 @@
     "Drop to your knees if your hips sag",
     "Stop with wrist or shoulder pain"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 29.881,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -204,7 +204,7 @@
     "Keep your neck long",
     "Elevate your hands to make it easier"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 26.448,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -258,7 +258,7 @@
    "safety": [
     "Use a stable surface that will not slide"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 30,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -309,7 +309,7 @@
     "Lower your knees if your back arches",
     "Do not hold your breath"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 9.315,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -359,7 +359,7 @@
    "safety": [
     "Bend the bottom knee for an easier version"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 8.568,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -413,7 +413,7 @@
     "Hold a wall for balance if needed",
     "Keep the front knee from caving in"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 12.11,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -467,7 +467,7 @@
     "Clear the floor around you",
     "Use lighter weights until balance is solid"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 12.45,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -518,7 +518,7 @@
    "safety": [
     "Step side to side instead of jumping for low impact"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 10.928,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -569,7 +569,7 @@
     "Land softly",
     "Switch to step jacks if jumping hurts"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 12.55,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -620,7 +620,7 @@
    "safety": [
     "Hold onto a chair if balance is a concern"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 10.36,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -658,7 +658,7 @@
    "thumbnail": "video/climbers.jpg",
    "front_view_url": "video/climbers-{q}.mp4",
    "side_view_url": null,
-   "orientation": "portrait",
+   "orientation": "landscape",
    "instructions": [
     "Start in a high plank",
     "Drive one knee toward your chest",
@@ -672,7 +672,7 @@
    "safety": [
     "Slow it down to keep your back flat"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 9.783,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -682,10 +682,10 @@
     "app_distribution": true,
     "casting": true,
     "attribution_required": false,
-    "pexels_id": "6525467",
+    "pexels_id": "8401255",
     "creator": "",
     "title": "",
-    "source_url": "https://www.pexels.com/video/6525467/"
+    "source_url": "https://www.pexels.com/video/8401255/"
    }
   },
   {
@@ -730,7 +730,7 @@
     "Never round your lower back",
     "Start light and learn the hinge first"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 12.59,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -788,7 +788,7 @@
    "safety": [
     "Use a spotter or lighter weights near failure"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 22.64,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -844,7 +844,7 @@
    "safety": [
     "Stop with any shoulder pinching"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 23.575,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -900,7 +900,7 @@
    "safety": [
     "Do not twist your torso to lift heavier"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 26.23,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -953,7 +953,7 @@
    "safety": [
     "Lighten the weight if you lean back"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 30,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -1006,7 +1006,7 @@
    "safety": [
     "Keep wrists straight"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 9.96,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -1060,7 +1060,7 @@
    "safety": [
     "Do not over-arch your lower back"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 6.648,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -1110,7 +1110,7 @@
    "safety": [
     "Do not pull on your neck"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 9.23,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -1163,7 +1163,7 @@
    "safety": [
     "Keep your chin off your chest"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 30,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -1215,7 +1215,7 @@
    "safety": [
     "Move only as far as is comfortable for your neck"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 11.832,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -1265,7 +1265,7 @@
    "safety": [
     "Bend your knees if your lower back lifts"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 12.831,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -1315,7 +1315,7 @@
    "safety": [
     "Use a wall for balance"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 10.53,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -1366,7 +1366,7 @@
    "safety": [
     "Keep both legs straight but not locked"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 30,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -1413,7 +1413,7 @@
    "safety": [
     "Gentle tension only, never pain"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 30,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -1464,7 +1464,7 @@
    "safety": [
     "Bend your knees if you feel your back round a lot"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 9.635,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -1513,7 +1513,7 @@
    "safety": [
     "Small circles first, then bigger"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 6.95,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -1566,7 +1566,7 @@
    "safety": [
     "Go slower if you feel unsteady"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 10.183,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -1619,7 +1619,7 @@
     "Start with a low box",
     "Skip if you have knee or ankle pain"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 14.99,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -1672,7 +1672,7 @@
    "safety": [
     "Always use a spotter or safety arms"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 15.55,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
@@ -1723,7 +1723,7 @@
    "safety": [
     "Only lift heavy with good form"
    ],
-   "clip_seconds": 8,
+   "clip_seconds": 25.31,
    "license": {
     "name": "Pexels License",
     "url": "https://www.pexels.com/license/",
