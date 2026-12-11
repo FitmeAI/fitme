@@ -165,7 +165,10 @@ const figFor = {
   wpullup:'hang',sacpull:'hang',straightarm:'hang',deadhang:'hang',legext:'chair',seatedcurl:'chair',abductor:'chair',seatedcalf:'chair',lyingcurl:'plank',nordic:'table',kickback:'table',cablecrunch:'table',
   cablelat:'star',leanlat:'star',revpec:'star',abwheel:'push',dragon:'boat',declinesit:'boat',sldl:'hinge',ghr:'hinge',pushpress:'press',arnold:'press',farmer:'stand',
 };
+const NO3D = (() => { try { const c = document.createElement('canvas'); return !(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return true; } })();
+if (NO3D) document.documentElement.classList.add('no3d');
 function fig(k, cls = '') {
+  if (!NO3D && !/\bfig\b/.test(cls)) return `<img class="fig3d ${cls}" data-snap="${P[k] ? k : 'stand'}" alt="">`;
   const q = P[k] || P.stand;
   const L = (a, b) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
   let s = `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true" data-k="${P[k] ? k : 'stand'}"><g stroke="currentColor" stroke-width="5.5" stroke-linecap="round" fill="none">`;

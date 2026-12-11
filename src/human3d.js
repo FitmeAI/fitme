@@ -139,7 +139,7 @@ function barbell(plates, len = 1.7) { const g = new THREE.Group(); g.add(cyl(.01
 function plate(r) { const p = cyl(r, .04, rubber()); return p; }
 function bench(a, b) {
   const g = new THREE.Group(), d = b.clone().sub(a), len = d.length(), mid = a.clone().add(b).multiplyScalar(.5);
-  const vert = Math.abs(d.y) > len * .7, top = new THREE.Mesh(new THREE.BoxGeometry(len, vert ? .05 : .07, vert ? 1.4 : .34), vert ? mat('wall', 0xf2f3f5, { metalness: 0, roughness: .9 }) : pad()); top.castShadow = top.receiveShadow = true;
+  const vert = Math.abs(d.y) > len * .7, top = new THREE.Mesh(new THREE.BoxGeometry(len, vert ? .05 : .07, vert ? .26 : .34), vert ? mat('frame', 0x3a3e45, { metalness: .6 }) : pad()); top.castShadow = top.receiveShadow = true;
   top.position.copy(mid); top.rotation.z = Math.atan2(d.y, d.x); g.add(top);
   if (Math.abs(d.y) < len * .5 && mid.y > .12) for (const t of [.1, .9]) { const p = a.clone().lerp(b, t), leg = new THREE.Mesh(new THREE.BoxGeometry(.04, p.y - .03, .22), mat('frame', 0x3a3e45, { metalness: .6 })); leg.position.set(p.x, (p.y - .03) / 2, 0); leg.castShadow = true; g.add(leg); }
   return g;
@@ -155,7 +155,7 @@ function buildProps(m, k, S) {
     let o = null, mode = 'move';
     if (t === 'db' || t === 'dbv' || t === 'kb') { o = t === 'kb' ? kettlebell() : dumbbell(t === 'dbv'); if (held.length) mode = 'hand'; }
     else if (t === 'bb') { o = barbell(true); if (held.length) mode = 'hands'; }
-    else if ((t === 'bar' || t === 'ln') && Math.abs(e[1] - e[3]) < 3 && Math.abs(e[2] - e[4]) > 20) { const p1 = P([e[1], Math.min(e[2], e[4])]); o = new THREE.Mesh(new THREE.BoxGeometry(.06, p1.y + .1, 1.6), mat('wall', 0xf2f3f5, { metalness: 0, roughness: .9 })); o.receiveShadow = true; o.position.set(p1.x + (m.front ? 0 : .02), (p1.y + .1) / 2, -.2); mode = 'fixed'; }
+    else if ((t === 'bar' || t === 'ln') && Math.abs(e[1] - e[3]) < 3 && Math.abs(e[2] - e[4]) > 55) { const p1 = P([e[1], Math.min(e[2], e[4])]); o = new THREE.Mesh(new THREE.BoxGeometry(.06, p1.y + .1, 1.6), mat('wall', 0xf2f3f5, { metalness: 0, roughness: .9 })); o.receiveShadow = true; o.position.set(p1.x + (m.front ? 0 : .02), (p1.y + .1) / 2, -.2); mode = 'fixed'; }
     else if (/band/.test(k) && (t === 'ln' || t === 'cb')) { if (t === 'cb') { o = cyl(.008, 1, mat('band', 0xe9d53a, { metalness: 0, roughness: .6 }), 'y'); mode = 'cable'; } }
     else if (t === 'bar' && !/hang|pullup|chinup|wpullup|muscle|hangingleg|toes|x_legraise/.test(k)) { o = barbell(true); mode = 'hands'; }
     else if (t === 'bar') { o = barbell(false, 1.3); mode = 'static'; { for (const z of [-.62, .62]) { const p = P([e[1], e[2]]); const post = cyl(.025, p.y, mat('frame', 0x3a3e45, { metalness: .6 }), 'y'); post.position.set(0, -p.y / 2, z); o.add(post); } } }
@@ -238,7 +238,7 @@ function draw(m, k, now, track) {
 // still thumbnails of any move: <img data-snap="poseKey">
 const SNAP = {};
 function snaps(m) {
-  const imgs = [...document.querySelectorAll('img[data-snap]:not([src])')]; if (!imgs.length) return false;
+  const all = [...document.querySelectorAll('img[data-snap]:not([src])')]; const imgs = all.filter(inView); if (!imgs.length) { const cached = all.filter(i => SNAP[i.dataset.snap]); cached.forEach(i => i.src = SNAP[i.dataset.snap]); return false; }
   const pr = renderer.getPixelRatio(), ow = canvas.width / pr, oh = canvas.height / pr, oa = cam.aspect;
   renderer.setSize(200, 200); cam.aspect = 1; cam.updateProjectionMatrix(); renderer.setClearColor(0xeceef1, 1);
   let n = 0;
@@ -255,7 +255,7 @@ function tick(now) {
   if (H.fixed != null) now = H.fixed; else if (++frame % 2) return; // ~30 fps
   if (!window.FIGANIM) return;
   const svg = [...document.querySelectorAll('.stage svg.fig[data-k]')].find(s => inView(s.parentNode));
-  const want = svg || document.querySelector('img[data-snap]:not([src])');
+  const want = svg || [...document.querySelectorAll('img[data-snap]:not([src])')].some(inView);
   if (!want) { if (canvas && canvas.parentNode) { canvas.parentNode.classList.remove('is3d'); canvas.remove(); } return; }
   const sex = window.__SEX === 'm' ? 'm' : 'f';
   load(sex); const m = cache[sex]; if (!m) return;
