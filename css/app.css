@@ -576,7 +576,7 @@ body.light .top .av{background:#f1f2f4;border-color:#e6e8ec;color:#111}
 .wkhero::-webkit-scrollbar{display:none}
 .wkslide{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:0 16px 6px;background:linear-gradient(#e9ebee,#fff 72%)}
 .wkslide .stage.wk3d{width:100%;min-height:240px;background:transparent!important;border:0;border-radius:0;padding:0}
-.wkslide .stage.wk3d:not(.is3d) svg.fig{width:200px;color:#9aa0a8}
+.wkslide .stage.wk3d:not(.is3d) svg.fig{width:200px;color:#4d6b00}
 .wkbadge{background:#fff;border-radius:8px;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:.06em;box-shadow:0 2px 10px #0000000f}
 .wkslide h2{font-size:20px}
 .wkmeta{display:flex;gap:16px;justify-content:center;color:#55595f;font-size:14px}
@@ -638,3 +638,5 @@ html:not(.no3d) .stage:not(.is3d){background:radial-gradient(120% 90% at 50% 20%
 html:not(.no3d) .stage:not(.is3d)>svg.fig{opacity:0}
 html:not(.no3d) .stage:not(.is3d)::after{content:"Loading your coach…";position:absolute;color:#6b7078;font-size:13px;font-weight:600}
 .stage{position:relative}
+.wkth{display:grid;place-items:center;color:#4d6b00}.wkth svg{width:54px;height:54px}
+.wkslide .stage.wk3d svg.fig{width:200px;color:#4d6b00}

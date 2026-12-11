@@ -165,7 +165,7 @@ const figFor = {
   wpullup:'hang',sacpull:'hang',straightarm:'hang',deadhang:'hang',legext:'chair',seatedcurl:'chair',abductor:'chair',seatedcalf:'chair',lyingcurl:'plank',nordic:'table',kickback:'table',cablecrunch:'table',
   cablelat:'star',leanlat:'star',revpec:'star',abwheel:'push',dragon:'boat',declinesit:'boat',sldl:'hinge',ghr:'hinge',pushpress:'press',arnold:'press',farmer:'stand',
 };
-const NO3D = (() => { try { const c = document.createElement('canvas'); return !(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return true; } })();
+const NO3D = true; // 3D coach switched off: the original animated figures are used everywhere
 if (NO3D) document.documentElement.classList.add('no3d');
 function fig(k, cls = '') {
   if (!NO3D && !/\bfig\b/.test(cls)) return `<img class="fig3d ${cls}" data-snap="${P[k] ? k : 'stand'}" alt="">`;
@@ -1980,8 +1980,8 @@ function gVWk() {
       <p class="mute2">${esc(w.d)}</p>
       <hr><h4 class="wkh">What you need</h4><div class="wkneed">${w.need.map(k => `<div class="wkn"><span>${icon(GWNEED[k][1])}</span>${GWNEED[k][0]}</div>`).join('')}</div>
       <hr><h4 class="wkh">Target areas</h4><div class="wkneed">${w.tgt.map(k => `<div class="wkn"><span class="wktgi" style="${bgph(GWTGT[k][1], 500)}"></span>${GWTGT[k][0]}</div>`).join('')}</div>
-      <hr><div class="wkcoach"><span class="wkcl">${typeof FITME_LOGO !== 'undefined' ? FITME_LOGO : ''}</span><span class="grow"><b>Train with FitMe AI Coach</b><span class="small mute2">3D demos and voice cues for every move</span></span></div>
-      ${w.sets.map(([r, ms], i) => `<h4 class="wkh">Set ${i + 1}${r > 1 ? ` · <em>Repeat ${r} times</em>` : ''}</h4><div class="wksets">${ms.map(([n, s, f]) => `<div class="wkmv"><img class="wkth" data-snap="${f}" alt=""><span class="grow"><b>${esc(n)}</b><span class="small mute2">${s} sec</span></span></div>`).join('')}</div>`).join('')}
+      <hr><div class="wkcoach"><span class="wkcl">${typeof FITME_LOGO !== 'undefined' ? FITME_LOGO : ''}</span><span class="grow"><b>Train with FitMe AI Coach</b><span class="small mute2">Animated demos and voice cues for every move</span></span></div>
+      ${w.sets.map(([r, ms], i) => `<h4 class="wkh">Set ${i + 1}${r > 1 ? ` · <em>Repeat ${r} times</em>` : ''}</h4><div class="wksets">${ms.map(([n, s, f]) => `<div class="wkmv"><span class="wkth">${fig(f)}</span><span class="grow"><b>${esc(n)}</b><span class="small mute2">${s} sec</span></span></div>`).join('')}</div>`).join('')}
     </div>
     <div class="wkcta"><button class="wkstart" data-wks="${w.id}">Start workout ${icon('M7 4l13 8-13 8z')}</button></div></section>`;
 }
